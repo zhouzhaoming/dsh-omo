@@ -1,0 +1,226 @@
+{
+  "SECOND": {
+    "session": "1be28b18-088d-4018-89c2-6b923925ed0b",
+    "parent": "session-752cda02-6b40-424e-8423-f341772715f6",
+    "tags": [
+      "SECOND",
+      "AGAIN"
+    ],
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-think",
+        "high"
+      ],
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "calls": []
+  },
+  "ERROR": {
+    "session": "372d853f-52be-44b7-9364-1c0e2e250276",
+    "parent": "session-752cda02-6b40-424e-8423-f341772715f6",
+    "tags": [
+      "ERROR",
+      "RECOVERED"
+    ],
+    "turns": [
+      "error",
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-think",
+        "high"
+      ],
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "calls": []
+  },
+  "NEST": {
+    "session": "54c25431-6137-449a-a86d-e8ffac35b24f",
+    "parent": "session-752cda02-6b40-424e-8423-f341772715f6",
+    "tags": [
+      "NEST"
+    ],
+    "turns": [
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "calls": [
+      {
+        "tool": "subagent",
+        "target": "explore",
+        "returned": "d5becb01-417d-43eb-8321-80385ef1acec",
+        "rejected": false,
+        "denied": false
+      }
+    ]
+  },
+  "FIRST": {
+    "session": "85b60962-ae36-4833-8da7-4865ee2523a7",
+    "parent": "session-752cda02-6b40-424e-8423-f341772715f6",
+    "tags": [
+      "FIRST",
+      "MORE"
+    ],
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-think",
+        "high"
+      ],
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "calls": []
+  },
+  "GRANDCHILD": {
+    "session": "d5becb01-417d-43eb-8321-80385ef1acec",
+    "parent": "54c25431-6137-449a-a86d-e8ffac35b24f",
+    "tags": [
+      "GRANDCHILD"
+    ],
+    "turns": [
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "calls": []
+  },
+  "FOREIGN": {
+    "session": "session-3fd7e919-091c-4008-bcf0-f9926e97b292",
+    "tags": [
+      "FOREIGN"
+    ],
+    "turns": [
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "calls": [
+      {
+        "tool": "subagent",
+        "target": "85b60962-ae36-4833-8da7-4865ee2523a7",
+        "rejected": true,
+        "denied": true
+      }
+    ]
+  },
+  "ROOT": {
+    "session": "session-752cda02-6b40-424e-8423-f341772715f6",
+    "tags": [
+      "ROOT",
+      "RESUME",
+      "RETRY",
+      "DUPLICATE"
+    ],
+    "turns": [
+      "completed",
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "calls": [
+      {
+        "tool": "subagent",
+        "target": "oracle",
+        "returned": "85b60962-ae36-4833-8da7-4865ee2523a7",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "oracle",
+        "returned": "1be28b18-088d-4018-89c2-6b923925ed0b",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "reviewer",
+        "returned": "54c25431-6137-449a-a86d-e8ffac35b24f",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "oracle",
+        "returned": "372d853f-52be-44b7-9364-1c0e2e250276",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "85b60962-ae36-4833-8da7-4865ee2523a7",
+        "returned": "85b60962-ae36-4833-8da7-4865ee2523a7",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "372d853f-52be-44b7-9364-1c0e2e250276",
+        "returned": "372d853f-52be-44b7-9364-1c0e2e250276",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "1be28b18-088d-4018-89c2-6b923925ed0b",
+        "returned": "1be28b18-088d-4018-89c2-6b923925ed0b",
+        "rejected": false,
+        "denied": false
+      },
+      {
+        "tool": "subagent",
+        "target": "1be28b18-088d-4018-89c2-6b923925ed0b",
+        "rejected": true,
+        "denied": false
+      }
+    ]
+  }
+}

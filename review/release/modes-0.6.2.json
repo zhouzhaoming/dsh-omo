@@ -1,0 +1,125 @@
+{
+  "ENFORCE": {
+    "id": "session-12441453-b474-492b-939f-4f448ac792e6",
+    "role": "off",
+    "turns": [
+      "completed"
+    ],
+    "children": [],
+    "errors": 0,
+    "ENFORCERetirements": 0
+  },
+  "CHILD": {
+    "id": "session-1c2e7bbc-8138-4536-afab-63e3a9f95aa7",
+    "role": "sisyphus",
+    "turns": [
+      "completed"
+    ],
+    "children": [
+      {
+        "id": "1fdf8f13-820b-4ec0-bb06-0b4534bac741",
+        "role": "atlas"
+      }
+    ],
+    "errors": 0,
+    "request": {
+      "stamp": "ATLAS",
+      "model": "omo-fixture",
+      "effort": null,
+      "write": true,
+      "delegate": true
+    }
+  },
+  "OFF": {
+    "id": "session-44172dc8-a701-496c-b865-b318c7c28abf",
+    "role": "off",
+    "turns": [
+      "completed"
+    ],
+    "children": [],
+    "errors": 0,
+    "OFFRetirements": 0
+  },
+  "REOPEN": {
+    "id": "session-722efbfc-2112-4192-bb6f-8a5b00d460c2",
+    "role": "off",
+    "turns": [
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "children": [],
+    "errors": 0,
+    "RETURNRetirements": 1,
+    "NEXTRetirements": 1
+  },
+  "PRIMARY": {
+    "id": "session-7b93d61b-9dcc-4e13-b941-4ebdfa0c3942",
+    "role": "sisyphus",
+    "turns": [
+      "completed"
+    ],
+    "children": [],
+    "errors": 1
+  },
+  "ALL": {
+    "id": "session-8ba6965b-7e6a-461d-ae83-72715e3be7c1",
+    "role": "sisyphus",
+    "turns": [
+      "completed"
+    ],
+    "children": [
+      {
+        "id": "dac0be29-6568-4af9-97bf-9f7ecf4daf2e",
+        "role": "inspector"
+      }
+    ],
+    "errors": 0,
+    "request": {
+      "stamp": "CUSTOM",
+      "model": "omo-think",
+      "effort": "high",
+      "write": true,
+      "delegate": true
+    }
+  },
+  "ULW": {
+    "id": "session-be1b562c-85a8-4c27-ae46-c51c6de7f107",
+    "role": "sisyphus",
+    "turns": [
+      "completed"
+    ],
+    "children": [
+      {
+        "id": "ea8d3a6b-9188-4ac7-bb51-43015bfc7d52",
+        "role": "explore"
+      },
+      {
+        "id": "97251546-da24-4cc2-8db5-a326bb0ae5bf",
+        "role": "metis"
+      }
+    ],
+    "errors": 0
+  },
+  "READONLY": {
+    "id": "session-f2e3dab9-3015-4386-9401-b5f2d886d650",
+    "role": "sisyphus",
+    "turns": [
+      "completed"
+    ],
+    "children": [
+      {
+        "id": "8ef855fd-2043-4a24-8c97-a100a6ecd463",
+        "role": "oracle"
+      }
+    ],
+    "errors": 0,
+    "request": {
+      "stamp": "ORACLE",
+      "model": "omo-fixture",
+      "effort": null,
+      "write": false,
+      "delegate": false
+    }
+  }
+}

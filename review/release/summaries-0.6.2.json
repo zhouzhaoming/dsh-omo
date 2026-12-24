@@ -1,0 +1,332 @@
+{
+  "ORACLE": {
+    "id": "68dd65a0-9d7d-4c36-b4cb-609f49cb4523",
+    "parent": "session-7a4e6bca-d613-44b1-a307-72e5e1cea625",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "8f9197bf-c67c-4afe-862f-3ebd869730e1",
+        "route": [
+          "gpt-5.5-omo-test",
+          "medium"
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "HOOK": {
+    "id": "session-29be03e7-5d7a-41bc-b35c-43aed2dd4058",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "f9468b34-0d11-48e8-94b8-54807d51456f",
+        "route": [
+          "omo-think",
+          "high"
+        ],
+        "sections": 0,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "MODEL": {
+    "id": "session-2d3ecf3e-5905-47c3-8a0e-48becdfd3a02",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "94d98dd4-ea99-4f6f-8df1-97dd8ec1e599",
+        "route": [
+          "gemini-local-fixture",
+          null
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "OFF": {
+    "id": "session-504dc594-57be-491d-870e-d020458bab3c",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "5e8d4d4b-42f6-4d0f-91bb-8dc8fe8713df",
+        "route": [
+          "omo-fixture",
+          null
+        ],
+        "sections": 0,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "DEFAULT": {
+    "id": "session-551a5f5e-1727-4dfe-bd89-66222038a3ca",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "9225dcbd-9fba-4535-b2f5-4f083e4ceb54",
+        "route": [
+          "omo-fixture",
+          null
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "EFFORT": {
+    "id": "session-66e3b496-120a-4477-ac12-c2cc6816870f",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "9fb7241c-a12b-4469-9f95-c51617bfb7e0",
+        "route": [
+          "omo-think",
+          "low"
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "ROUTE": {
+    "id": "session-69686e18-72ac-4c03-983f-50cf32c6d426",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "5688c74f-bb7e-4be4-a34b-f77823a24fc2",
+        "route": [
+          "omo-think",
+          "high"
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "CHILD": {
+    "id": "session-7a4e6bca-d613-44b1-a307-72e5e1cea625",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "0773440f-6f6c-4a30-9ba9-2f4b8dec78dd",
+        "route": [
+          "omo-think",
+          "high"
+        ],
+        "sections": 8,
+        "delegates": [
+          "68dd65a0-9d7d-4c36-b4cb-609f49cb4523"
+        ],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "BAD": {
+    "id": "session-b58c4419-e40a-41f3-9678-237a7b0e81cc",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "973082db-736a-43f5-b3eb-d69d2208a69b",
+        "route": [
+          "omo-fixture",
+          null
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "REOPEN": {
+    "id": "session-e67e5903-961f-4035-83a2-733cc8f314e1",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "8ac8812a-b12d-446b-9f7b-9b34d04662be",
+        "route": [
+          "omo-think",
+          "high"
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      },
+      {
+        "id": "5aaf19a5-2f67-458c-93d6-b57db90f2cfa",
+        "route": [
+          "omo-think",
+          "high"
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  },
+  "UNKNOWN": {
+    "id": "session-f7f7476b-b5c3-47a1-878a-21cdbc7bbdd2",
+    "turns": [
+      "completed"
+    ],
+    "entries": [
+      {
+        "id": "67b78deb-f91d-4874-a6ba-d36151dd1a60",
+        "route": [
+          "omo-fixture",
+          null
+        ],
+        "sections": 8,
+        "delegates": [],
+        "continued": true
+      }
+    ],
+    "primary": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ]
+  }
+}

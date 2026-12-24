@@ -1,0 +1,269 @@
+{
+  "data": {
+    "REOPEN": {
+      "id": "session-12dcb5d1-8899-495c-b437-d653f2cb70cc",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "hasTools": true,
+      "ids": [
+        "0784f56a-ad50-4f20-a8ea-500b2ac21f5f",
+        "0784f56a-ad50-4f20-a8ea-500b2ac21f5f"
+      ],
+      "replies": [
+        {
+          "id": "0784f56a-ad50-4f20-a8ea-500b2ac21f5f",
+          "status": "completed",
+          "elapsedMs": 96,
+          "output": "OMO_SMOKE"
+        },
+        {
+          "id": "0784f56a-ad50-4f20-a8ea-500b2ac21f5f",
+          "status": "completed",
+          "elapsedMs": 493,
+          "output": "OMO_SMOKE"
+        }
+      ],
+      "cancelled": [],
+      "notices": [
+        {
+          "id": "0784f56a-ad50-4f20-a8ea-500b2ac21f5f",
+          "reason": "completed"
+        },
+        {
+          "id": "0784f56a-ad50-4f20-a8ea-500b2ac21f5f",
+          "reason": "completed"
+        }
+      ]
+    },
+    "OFF": {
+      "id": "session-51466329-168a-4e1f-b17e-b8322d816e54",
+      "turns": [
+        "completed"
+      ],
+      "hasTools": false,
+      "ids": [],
+      "replies": [],
+      "cancelled": [],
+      "notices": []
+    },
+    "ERROR": {
+      "id": "session-75575ada-976f-4b16-be4b-4019a27c5703",
+      "turns": [
+        "completed"
+      ],
+      "hasTools": true,
+      "ids": [
+        "42e5ee33-d0f2-4f40-b390-cdd3b88033e7"
+      ],
+      "replies": [
+        {
+          "id": "42e5ee33-d0f2-4f40-b390-cdd3b88033e7",
+          "status": "error",
+          "elapsedMs": 85
+        }
+      ],
+      "cancelled": [],
+      "notices": [
+        {
+          "id": "42e5ee33-d0f2-4f40-b390-cdd3b88033e7",
+          "reason": "error"
+        }
+      ]
+    },
+    "CANCEL": {
+      "id": "session-841a29d5-8be4-470b-8b8e-b0d362ebf777",
+      "turns": [
+        "completed"
+      ],
+      "hasTools": true,
+      "ids": [
+        "4b0bd32c-f899-483a-a071-0026baa383c8"
+      ],
+      "replies": [
+        {
+          "id": "4b0bd32c-f899-483a-a071-0026baa383c8",
+          "status": "aborted",
+          "elapsedMs": 120
+        }
+      ],
+      "cancelled": [
+        "4b0bd32c-f899-483a-a071-0026baa383c8"
+      ],
+      "notices": [
+        {
+          "id": "4b0bd32c-f899-483a-a071-0026baa383c8",
+          "reason": "aborted"
+        }
+      ]
+    },
+    "FAST": {
+      "id": "session-b3685acd-8735-40b9-915b-ad2033c176dd",
+      "turns": [
+        "completed"
+      ],
+      "hasTools": true,
+      "ids": [
+        "c8041b1d-563b-49cc-ba4c-5ce44cc99f56"
+      ],
+      "replies": [
+        {
+          "id": "c8041b1d-563b-49cc-ba4c-5ce44cc99f56",
+          "status": "completed",
+          "elapsedMs": 101,
+          "output": "OMO_SMOKE"
+        }
+      ],
+      "cancelled": [],
+      "notices": [
+        {
+          "id": "c8041b1d-563b-49cc-ba4c-5ce44cc99f56",
+          "reason": "completed"
+        }
+      ]
+    },
+    "TIMERS": {
+      "id": "session-f0dea200-ad9f-4b0c-8fa3-968e83bee3f8",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "hasTools": true,
+      "ids": [
+        "b4b2e731-ece1-4fc4-a445-567bde5e9ca0",
+        "8017f9d0-d494-4174-a326-8faf52a9a7a2",
+        "6c130f50-2c09-40fe-90be-caec89fe9a2e",
+        "3d61c0c4-98bb-486a-b49c-b13a7ae04d61"
+      ],
+      "replies": [
+        {
+          "id": "8017f9d0-d494-4174-a326-8faf52a9a7a2",
+          "status": "aborted",
+          "elapsedMs": 62838,
+          "timeoutKey": "messageStalenessTimeoutMs"
+        },
+        {
+          "id": "6c130f50-2c09-40fe-90be-caec89fe9a2e",
+          "status": "aborted",
+          "elapsedMs": 62654,
+          "timeoutKey": "staleTimeoutMs"
+        },
+        {
+          "id": "3d61c0c4-98bb-486a-b49c-b13a7ae04d61",
+          "status": "completed",
+          "elapsedMs": 68115,
+          "output": "LIVE step step step step step step step step"
+        },
+        {
+          "id": "b4b2e731-ece1-4fc4-a445-567bde5e9ca0",
+          "status": "completed",
+          "output": "OMO_SMOKE"
+        },
+        {
+          "id": "b4b2e731-ece1-4fc4-a445-567bde5e9ca0",
+          "status": "completed",
+          "output": "OMO_SMOKE"
+        }
+      ],
+      "cancelled": [],
+      "notices": [
+        {
+          "id": "b4b2e731-ece1-4fc4-a445-567bde5e9ca0",
+          "reason": "completed"
+        },
+        {
+          "id": "8017f9d0-d494-4174-a326-8faf52a9a7a2",
+          "reason": "aborted",
+          "timeoutKey": "messageStalenessTimeoutMs"
+        },
+        {
+          "id": "6c130f50-2c09-40fe-90be-caec89fe9a2e",
+          "reason": "aborted",
+          "timeoutKey": "staleTimeoutMs"
+        },
+        {
+          "id": "3d61c0c4-98bb-486a-b49c-b13a7ae04d61",
+          "reason": "completed"
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "id": "0784f56a-ad50-4f20-a8ea-500b2ac21f5f",
+      "parent": "session-12dcb5d1-8899-495c-b437-d653f2cb70cc",
+      "key": "REOPEN",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "tools": []
+    },
+    {
+      "id": "3d61c0c4-98bb-486a-b49c-b13a7ae04d61",
+      "parent": "session-f0dea200-ad9f-4b0c-8fa3-968e83bee3f8",
+      "key": "STREAM",
+      "turns": [
+        "completed"
+      ],
+      "tools": []
+    },
+    {
+      "id": "42e5ee33-d0f2-4f40-b390-cdd3b88033e7",
+      "parent": "session-75575ada-976f-4b16-be4b-4019a27c5703",
+      "key": "ERROR",
+      "turns": [
+        "error"
+      ],
+      "tools": []
+    },
+    {
+      "id": "4b0bd32c-f899-483a-a071-0026baa383c8",
+      "parent": "session-841a29d5-8be4-470b-8b8e-b0d362ebf777",
+      "key": "CANCEL",
+      "turns": [
+        "aborted"
+      ],
+      "tools": []
+    },
+    {
+      "id": "6c130f50-2c09-40fe-90be-caec89fe9a2e",
+      "parent": "session-f0dea200-ad9f-4b0c-8fa3-968e83bee3f8",
+      "key": "TOOLED",
+      "turns": [
+        "aborted"
+      ],
+      "tools": [
+        "glob"
+      ]
+    },
+    {
+      "id": "8017f9d0-d494-4174-a326-8faf52a9a7a2",
+      "parent": "session-f0dea200-ad9f-4b0c-8fa3-968e83bee3f8",
+      "key": "NEVER",
+      "turns": [
+        "aborted"
+      ],
+      "tools": []
+    },
+    {
+      "id": "b4b2e731-ece1-4fc4-a445-567bde5e9ca0",
+      "parent": "session-f0dea200-ad9f-4b0c-8fa3-968e83bee3f8",
+      "key": "FAST",
+      "turns": [
+        "completed"
+      ],
+      "tools": []
+    },
+    {
+      "id": "c8041b1d-563b-49cc-ba4c-5ce44cc99f56",
+      "parent": "session-b3685acd-8735-40b9-915b-ad2033c176dd",
+      "key": "FAST",
+      "turns": [
+        "completed"
+      ],
+      "tools": []
+    }
+  ]
+}

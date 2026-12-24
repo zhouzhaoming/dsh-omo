@@ -1,0 +1,669 @@
+{
+  "MISMATCH": {
+    "session": "session-1854097f-b366-44b4-87f2-ed86e773a0ea",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "role": "atlas"
+    },
+    "results": [],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": true,
+        "native": false
+      }
+    ]
+  },
+  "CHILD": {
+    "session": "session-25188c78-8b15-405c-a9ce-c63e2fa78d06",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "role": "oracle",
+      "model": {
+        "provider": "omo-fixture",
+        "model": "omo-think",
+        "reasoningEffort": "high"
+      }
+    },
+    "results": [],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-think",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": true,
+        "blocked": false,
+        "native": false
+      }
+    ],
+    "children": [
+      {
+        "session": "2c990ff8-eeab-4afc-a635-0cbc0ea30a0f",
+        "parent": "session-25188c78-8b15-405c-a9ce-c63e2fa78d06",
+        "turns": [
+          "completed"
+        ],
+        "metadata": {
+          "argumentHint": "QA_GESTURE_HINT",
+          "license": "MIT",
+          "compatibility": "DSH",
+          "source": "QA",
+          "role": "oracle",
+          "model": {
+            "provider": "omo-fixture",
+            "model": "omo-think",
+            "reasoningEffort": "high"
+          }
+        },
+        "results": [],
+        "injected": [],
+        "requests": [
+          [
+            "omo-think",
+            "high"
+          ]
+        ]
+      }
+    ]
+  },
+  "ALLOW": {
+    "session": "session-27467620-2663-4e14-9f90-ed8f48c16821",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA"
+    },
+    "results": [
+      {
+        "tool": "skill",
+        "failed": true,
+        "error": "Error: skill \"qa-other\" is unknown or no longer available"
+      }
+    ],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "ARGS": {
+    "session": "session-34d0b485-39ac-461b-aaa9-e2796aed6f97",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA"
+    },
+    "results": [
+      {
+        "tool": "skill",
+        "failed": false
+      }
+    ],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "DENY": {
+    "session": "session-3b61234d-9a39-46d5-aa6c-3d5813372cca",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "allowedTools": [
+        "read"
+      ]
+    },
+    "results": [
+      {
+        "tool": "glob",
+        "failed": true,
+        "error": "Error: OMO skill does not allow tool: glob"
+      }
+    ],
+    "injected": [
+      "qa-check"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "DISABLE": {
+    "session": "session-5686a1dc-7536-49bf-b9a9-453606bb7cd6",
+    "turns": [
+      "completed"
+    ],
+    "results": [
+      {
+        "tool": "skill",
+        "failed": true,
+        "error": "Error: skill \"qa-check\" is unknown or no longer available"
+      }
+    ],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": false,
+        "description": false,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": false,
+        "description": false,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "OVERRIDE": {
+    "session": "session-5e652bf1-8e66-409f-b312-8ceafbfc01d6",
+    "turns": [
+      "completed"
+    ],
+    "results": [
+      {
+        "tool": "skill",
+        "failed": true,
+        "error": "Error: skill \"qa-check\" is unknown or no longer available"
+      }
+    ],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": false,
+        "description": false,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": false,
+        "description": false,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "FREE": {
+    "session": "session-5e7d34c6-3c86-4c7f-a8e4-2ac6544d5309",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA"
+    },
+    "results": [
+      {
+        "tool": "glob",
+        "failed": false
+      }
+    ],
+    "injected": [
+      "qa-check"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "EMPTY": {
+    "session": "session-6245564f-25fa-427f-9f65-3b3ee4b2e02d",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "allowedTools": []
+    },
+    "results": [
+      {
+        "tool": "glob",
+        "failed": true,
+        "error": "Error: OMO skill does not allow tool: glob"
+      }
+    ],
+    "injected": [
+      "qa-check"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "MODEL": {
+    "session": "session-7493f6b9-ab6c-49d0-bfab-9fbc5eaaa635",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "model": {
+        "provider": "omo-fixture",
+        "model": "omo-think",
+        "reasoningEffort": "high"
+      }
+    },
+    "results": [],
+    "injected": [
+      "qa-check"
+    ],
+    "requests": [
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-think",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "DIRECT": {
+    "session": "session-8b9fd735-2577-4c1c-82d3-84ebe8ab14d4",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA"
+    },
+    "results": [],
+    "injected": [
+      "qa-check"
+    ],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": true,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "UNKNOWN": {
+    "session": "session-9b13a695-d587-4942-a293-78cb29abc30c",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "role": "mystery"
+    },
+    "results": [],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": true,
+        "native": false
+      }
+    ]
+  },
+  "NATIVE": {
+    "session": "session-af58e6ac-30e7-4ec7-9510-7a274bb8746b",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "model": {
+        "provider": "omo-fixture",
+        "model": "omo-think",
+        "reasoningEffort": "high"
+      }
+    },
+    "results": [
+      {
+        "tool": "skill",
+        "failed": false
+      }
+    ],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      },
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": true
+      }
+    ]
+  },
+  "OFF": {
+    "session": "session-b0309f35-05f9-455c-87a0-1ad17479fef0",
+    "turns": [
+      "completed"
+    ],
+    "results": [],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": false,
+        "description": false,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "EXCLUDED": {
+    "session": "session-cda007cf-f926-46e9-bc26-36bb82981847",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "role": "oracle"
+    },
+    "results": [],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": false,
+        "description": false,
+        "body": false,
+        "delegated": false,
+        "blocked": false,
+        "native": false
+      }
+    ]
+  },
+  "GATED": {
+    "session": "session-ed28a969-78c2-45e4-93a0-81b1fd3f80d8",
+    "turns": [
+      "completed"
+    ],
+    "metadata": {
+      "argumentHint": "QA_GESTURE_HINT",
+      "license": "MIT",
+      "compatibility": "DSH",
+      "source": "QA",
+      "role": "oracle"
+    },
+    "results": [],
+    "injected": [],
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "observations": [
+      {
+        "model": "omo-fixture",
+        "hint": true,
+        "description": true,
+        "body": false,
+        "delegated": false,
+        "blocked": true,
+        "native": false
+      }
+    ]
+  }
+}

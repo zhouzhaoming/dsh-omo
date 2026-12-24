@@ -1,0 +1,2241 @@
+{
+  "MAIL": {
+    "session": "session-01a95899-b4ff-4157-8e58-a6a5afbf9695",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "94baf09b-51b0-4762-9456-967c6c46ff7e",
+          "runtimeState": {
+            "teamRunId": "94baf09b-51b0-4762-9456-967c6c46ff7e",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-01a95899-b4ff-4157-8e58-a6a5afbf9695",
+            "createdAt": 1798075353884,
+            "members": [
+              {
+                "sessionId": "session-01a95899-b4ff-4157-8e58-a6a5afbf9695",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "2a3799db-aaa2-4d8c-991c-c5f964b864d0",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 42,
+              "maxWallClockMinutes": 17,
+              "maxMemberTurns": 27
+            }
+          }
+        }
+      },
+      {
+        "tool": "send_message",
+        "failed": true,
+        "value": "Error: OMO message payload limit exceeded."
+      },
+      {
+        "tool": "send_message",
+        "failed": true,
+        "value": "Error: OMO recipient unread limit exceeded."
+      },
+      {
+        "tool": "send_message",
+        "failed": false,
+        "value": "message delivered to agent worker"
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "94baf09b-51b0-4762-9456-967c6c46ff7e",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-01a95899-b4ff-4157-8e58-a6a5afbf9695",
+          "createdAt": 1798075353884,
+          "members": [
+            {
+              "sessionId": "session-01a95899-b4ff-4157-8e58-a6a5afbf9695",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "2a3799db-aaa2-4d8c-991c-c5f964b864d0",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "completed",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 42,
+            "maxWallClockMinutes": 17,
+            "maxMemberTurns": 27
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "94baf09b-51b0-4762-9456-967c6c46ff7e",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "2a3799db-aaa2-4d8c-991c-c5f964b864d0",
+        "parent": "session-01a95899-b4ff-4157-8e58-a6a5afbf9695",
+        "turns": [
+          "completed",
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ],
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "TOOL": {
+    "session": "session-0484abc0-b87e-4fef-881e-f60970f69e3f",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "FAILED": {
+    "session": "session-07b24aa2-cf98-41a9-a8e1-bee54ba5f3c9",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "c0d11bc9-008f-4bac-bca7-becb59897f33",
+          "runtimeState": {
+            "teamRunId": "c0d11bc9-008f-4bac-bca7-becb59897f33",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-07b24aa2-cf98-41a9-a8e1-bee54ba5f3c9",
+            "createdAt": 1798075332009,
+            "members": [
+              {
+                "sessionId": "session-07b24aa2-cf98-41a9-a8e1-bee54ba5f3c9",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "59297ff7-2113-4943-b577-95c8cb4276a7",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "c0d11bc9-008f-4bac-bca7-becb59897f33",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-07b24aa2-cf98-41a9-a8e1-bee54ba5f3c9",
+          "createdAt": 1798075332009,
+          "members": [
+            {
+              "sessionId": "session-07b24aa2-cf98-41a9-a8e1-bee54ba5f3c9",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "59297ff7-2113-4943-b577-95c8cb4276a7",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "error",
+              "status": "errored",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "c0d11bc9-008f-4bac-bca7-becb59897f33",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "59297ff7-2113-4943-b577-95c8cb4276a7",
+        "parent": "session-07b24aa2-cf98-41a9-a8e1-bee54ba5f3c9",
+        "turns": [
+          "error"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "FLOW": {
+    "session": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "runtimeState": {
+            "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+            "createdAt": 1798075311343,
+            "members": [
+              {
+                "sessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "ca3b3ed9-0ab9-40d3-b5ed-f7e06a92534c",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "runtimeState": {
+            "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+            "createdAt": 1798075311343,
+            "members": [
+              {
+                "sessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "ca3b3ed9-0ab9-40d3-b5ed-f7e06a92534c",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick",
+                "outcome": "completed"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_list",
+        "failed": false,
+        "value": [
+          {
+            "name": "qa-run",
+            "scope": "project",
+            "status": "active",
+            "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+            "memberCount": 2
+          }
+        ]
+      },
+      {
+        "tool": "team_task_create",
+        "failed": false,
+        "value": {
+          "id": "task-1",
+          "revision": 1,
+          "subject": "QA board",
+          "description": "Check native state",
+          "status": "pending",
+          "blockedBy": [],
+          "writeScopes": [],
+          "ready": true,
+          "writeScopeWarnings": []
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+          "createdAt": 1798075311343,
+          "members": [
+            {
+              "sessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "ca3b3ed9-0ab9-40d3-b5ed-f7e06a92534c",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "completed",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 1,
+            "pending": 1,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": true,
+        "value": "Error: Unknown team run in this session."
+      },
+      {
+        "tool": "team_approve_shutdown",
+        "failed": true,
+        "value": "Error: shutdown request missing"
+      },
+      {
+        "tool": "team_shutdown_request",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "targetMemberName": "worker",
+          "status": "shutdown_requested"
+        }
+      },
+      {
+        "tool": "team_shutdown_request",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "targetMemberName": "worker",
+          "status": "shutdown_requested"
+        }
+      },
+      {
+        "tool": "team_reject_shutdown",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "status": "shutdown_rejected",
+          "rejectedBy": "lead",
+          "reason": "one check pending"
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": true,
+        "value": "Error: members still active"
+      },
+      {
+        "tool": "team_shutdown_request",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "targetMemberName": "worker",
+          "status": "shutdown_requested"
+        }
+      },
+      {
+        "tool": "team_approve_shutdown",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "status": "shutdown_approved",
+          "approverName": "lead"
+        }
+      },
+      {
+        "tool": "team_approve_shutdown",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "status": "shutdown_approved",
+          "approverName": "lead"
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+          "createdAt": 1798075311343,
+          "members": [
+            {
+              "sessionId": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "ca3b3ed9-0ab9-40d3-b5ed-f7e06a92534c",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "shutdown_approved",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [
+            {
+              "memberId": "worker",
+              "requesterName": "lead",
+              "requestedAt": 1798075314922,
+              "rejectedAt": 1798075315948,
+              "rejectedReason": "one check pending"
+            },
+            {
+              "memberId": "worker",
+              "requesterName": "lead",
+              "requestedAt": 1798075316965,
+              "approvedAt": 1798075317490
+            }
+          ],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 1,
+            "pending": 1,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "254b0066-6bf7-4974-afc1-8dcbb0a2eab2",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      },
+      {
+        "tool": "team_list",
+        "failed": false,
+        "value": []
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "ca3b3ed9-0ab9-40d3-b5ed-f7e06a92534c",
+        "parent": "session-263ba41f-cba9-41b9-a41f-2fe913e336b0",
+        "turns": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [
+          "shutdown_request",
+          "shutdown_request"
+        ],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ],
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ],
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "MEMBER": {
+    "session": "session-364e30ea-1c55-43d1-b045-c7c0ffab34b5",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "8f6260b3-99cf-4203-a499-e3660db2d05b",
+          "runtimeState": {
+            "teamRunId": "8f6260b3-99cf-4203-a499-e3660db2d05b",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-364e30ea-1c55-43d1-b045-c7c0ffab34b5",
+            "createdAt": 1798075325690,
+            "members": [
+              {
+                "sessionId": "session-364e30ea-1c55-43d1-b045-c7c0ffab34b5",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "26d1a478-a942-4ff9-9bce-949378c68baf",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_shutdown_request",
+        "failed": false,
+        "value": {
+          "teamRunId": "8f6260b3-99cf-4203-a499-e3660db2d05b",
+          "memberName": "worker",
+          "requesterName": "lead",
+          "targetMemberName": "worker",
+          "status": "shutdown_requested"
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "8f6260b3-99cf-4203-a499-e3660db2d05b",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-364e30ea-1c55-43d1-b045-c7c0ffab34b5",
+          "createdAt": 1798075325690,
+          "members": [
+            {
+              "sessionId": "session-364e30ea-1c55-43d1-b045-c7c0ffab34b5",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 1
+            },
+            {
+              "sessionId": "26d1a478-a942-4ff9-9bce-949378c68baf",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "shutdown_approved",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [
+            {
+              "memberId": "worker",
+              "requesterName": "lead",
+              "requestedAt": 1798075326321,
+              "approvedAt": 1798075326385
+            }
+          ],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "8f6260b3-99cf-4203-a499-e3660db2d05b",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [
+      "shutdown_approved"
+    ],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "26d1a478-a942-4ff9-9bce-949378c68baf",
+        "parent": "session-364e30ea-1c55-43d1-b045-c7c0ffab34b5",
+        "turns": [
+          "completed",
+          "completed"
+        ],
+        "modes": [],
+        "results": [
+          {
+            "tool": "team_approve_shutdown",
+            "failed": false,
+            "value": {
+              "teamRunId": "8f6260b3-99cf-4203-a499-e3660db2d05b",
+              "memberName": "worker",
+              "requesterName": "lead",
+              "status": "shutdown_approved",
+              "approverName": "worker"
+            }
+          }
+        ],
+        "mail": [
+          "shutdown_request"
+        ],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ],
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ],
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "FORCE": {
+    "session": "session-3de4cde3-0b4d-43a3-9619-ae92d352ad27",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "1fa71cc6-5f7e-4cf6-b8ea-fe869bea0afc",
+          "runtimeState": {
+            "teamRunId": "1fa71cc6-5f7e-4cf6-b8ea-fe869bea0afc",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-3de4cde3-0b4d-43a3-9619-ae92d352ad27",
+            "createdAt": 1798075334975,
+            "members": [
+              {
+                "sessionId": "session-3de4cde3-0b4d-43a3-9619-ae92d352ad27",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "7a23df3c-5916-473a-97d7-9eec04961a94",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": true,
+        "value": "Error: members still active"
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "1fa71cc6-5f7e-4cf6-b8ea-fe869bea0afc",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "7a23df3c-5916-473a-97d7-9eec04961a94",
+        "parent": "session-3de4cde3-0b4d-43a3-9619-ae92d352ad27",
+        "turns": [
+          "aborted"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "OFF": {
+    "session": "session-4b6dd0f5-f76c-4ff0-b0e7-1052b114829c",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "mail": [],
+    "tools": [],
+    "header": false,
+    "requests": []
+  },
+  "DENIED": {
+    "session": "session-75363788-2f98-4c53-9632-39a07aaf3c2e",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": true,
+        "value": "Error: Native team member delegation failed: OMO permission denied: subagent"
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "KEYWORD": {
+    "session": "session-9198bced-27c7-44de-9a40-7ed20ffe81b0",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "ce844f6f-ee16-4e19-854a-e06613318797",
+          "runtimeState": {
+            "teamRunId": "ce844f6f-ee16-4e19-854a-e06613318797",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-9198bced-27c7-44de-9a40-7ed20ffe81b0",
+            "createdAt": 1798075329146,
+            "members": [
+              {
+                "sessionId": "session-9198bced-27c7-44de-9a40-7ed20ffe81b0",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "fd4630c7-1648-402a-8966-bfc0158f5fb9",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "ce844f6f-ee16-4e19-854a-e06613318797",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-9198bced-27c7-44de-9a40-7ed20ffe81b0",
+          "createdAt": 1798075329146,
+          "members": [
+            {
+              "sessionId": "session-9198bced-27c7-44de-9a40-7ed20ffe81b0",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "fd4630c7-1648-402a-8966-bfc0158f5fb9",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "completed",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "ce844f6f-ee16-4e19-854a-e06613318797",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "fd4630c7-1648-402a-8966-bfc0158f5fb9",
+        "parent": "session-9198bced-27c7-44de-9a40-7ed20ffe81b0",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "GUARD": {
+    "session": "session-9384b39c-d4d4-4739-984e-514460e65c57",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "cba1f838-ae56-49a9-ab64-0da3a276021b",
+          "runtimeState": {
+            "teamRunId": "cba1f838-ae56-49a9-ab64-0da3a276021b",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-9384b39c-d4d4-4739-984e-514460e65c57",
+            "createdAt": 1798075358287,
+            "members": [
+              {
+                "sessionId": "session-9384b39c-d4d4-4739-984e-514460e65c57",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "501f0885-e3ad-409d-af29-41a8f12f04b7",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_shutdown_request",
+        "failed": true,
+        "value": "Error: DSH send_message failed: OMO permission denied: send_message"
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "cba1f838-ae56-49a9-ab64-0da3a276021b",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-9384b39c-d4d4-4739-984e-514460e65c57",
+          "createdAt": 1798075358287,
+          "members": [
+            {
+              "sessionId": "session-9384b39c-d4d4-4739-984e-514460e65c57",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "501f0885-e3ad-409d-af29-41a8f12f04b7",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "completed",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "cba1f838-ae56-49a9-ab64-0da3a276021b",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "501f0885-e3ad-409d-af29-41a8f12f04b7",
+        "parent": "session-9384b39c-d4d4-4739-984e-514460e65c57",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "DEFAULT": {
+    "session": "session-95e0f063-7483-432b-8e4a-033e1c50fd7b",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "mail": [],
+    "tools": [],
+    "header": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "LIMIT": {
+    "session": "session-9c1ddbfc-1efd-4421-9827-4f40695cf55c",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": true,
+        "value": "Error: Team member limit exceeded (including the lead)."
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "READONLY": {
+    "session": "session-cd9f854a-6ab9-4921-ac1f-cc365c124f4b",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "mail": [],
+    "tools": [],
+    "header": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "CAPACITY": {
+    "session": "session-d783b4b2-1a95-4792-b679-ace19c7839b9",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": true,
+        "value": "Error: Native DSH subagent capacity exceeded."
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "ROUTE": {
+    "session": "session-e0bf01d0-bee9-488f-a8b2-13bb59967403",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": true,
+        "value": "Error: Agent 'oracle' is read-only (cannot write files). Team members must write to mailbox inbox files. Use delegate-task with subagent_type: 'oracle' for read-only analysis instead."
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ]
+  },
+  "HOOK": {
+    "session": "session-f436c655-8bab-4c7c-bb73-004d53319ad1",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true,
+      false
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "5376f0de-6f3f-4bec-a923-ebee1e52afc6",
+          "runtimeState": {
+            "teamRunId": "5376f0de-6f3f-4bec-a923-ebee1e52afc6",
+            "teamName": "qa-run",
+            "status": "active",
+            "leadSessionId": "session-f436c655-8bab-4c7c-bb73-004d53319ad1",
+            "createdAt": 1798075344215,
+            "members": [
+              {
+                "sessionId": "session-f436c655-8bab-4c7c-bb73-004d53319ad1",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "8ec60e6e-46bd-4e07-89d4-34ccbe8cd5b2",
+                "name": "worker",
+                "address": "worker",
+                "role": "sisyphus-junior",
+                "category": "quick"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "5376f0de-6f3f-4bec-a923-ebee1e52afc6",
+          "teamName": "qa-run",
+          "status": "active",
+          "leadSessionId": "session-f436c655-8bab-4c7c-bb73-004d53319ad1",
+          "createdAt": 1798075344215,
+          "members": [
+            {
+              "sessionId": "session-f436c655-8bab-4c7c-bb73-004d53319ad1",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "8ec60e6e-46bd-4e07-89d4-34ccbe8cd5b2",
+              "name": "worker",
+              "address": "worker",
+              "role": "sisyphus-junior",
+              "category": "quick",
+              "outcome": "completed",
+              "status": "completed",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "5376f0de-6f3f-4bec-a923-ebee1e52afc6",
+          "teamName": "qa-run",
+          "deleted": true
+        }
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "8ec60e6e-46bd-4e07-89d4-34ccbe8cd5b2",
+        "parent": "session-f436c655-8bab-4c7c-bb73-004d53319ad1",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-think",
+            "high",
+            [
+              "quick"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "NAMED": {
+    "session": "session-fb577494-a9c1-4174-8fdd-c75073576d13",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true
+    ],
+    "results": [
+      {
+        "tool": "team_create",
+        "failed": false,
+        "value": {
+          "teamRunId": "b8563325-3b6e-4290-8c65-62388e8d8eb6",
+          "runtimeState": {
+            "teamRunId": "b8563325-3b6e-4290-8c65-62388e8d8eb6",
+            "teamName": "reviews",
+            "status": "active",
+            "leadSessionId": "session-fb577494-a9c1-4174-8fdd-c75073576d13",
+            "createdAt": 1798075321311,
+            "members": [
+              {
+                "sessionId": "session-fb577494-a9c1-4174-8fdd-c75073576d13",
+                "name": "lead",
+                "address": "lead",
+                "role": "sisyphus"
+              },
+              {
+                "sessionId": "157853bc-5b6d-416d-931e-8f5aa8f36c71",
+                "name": "analyst",
+                "address": "analyst",
+                "role": "atlas"
+              }
+            ],
+            "shutdownRequests": [],
+            "bounds": {
+              "maxMembers": 8,
+              "maxParallelMembers": 8,
+              "maxMessagesPerRun": 10000,
+              "maxWallClockMinutes": 120,
+              "maxMemberTurns": 500
+            }
+          }
+        }
+      },
+      {
+        "tool": "team_list",
+        "failed": false,
+        "value": [
+          {
+            "name": "reviews",
+            "scope": "user",
+            "status": "active",
+            "teamRunId": "b8563325-3b6e-4290-8c65-62388e8d8eb6",
+            "memberCount": 2
+          }
+        ]
+      },
+      {
+        "tool": "team_status",
+        "failed": false,
+        "value": {
+          "teamRunId": "b8563325-3b6e-4290-8c65-62388e8d8eb6",
+          "teamName": "reviews",
+          "status": "active",
+          "leadSessionId": "session-fb577494-a9c1-4174-8fdd-c75073576d13",
+          "createdAt": 1798075321311,
+          "members": [
+            {
+              "sessionId": "session-fb577494-a9c1-4174-8fdd-c75073576d13",
+              "name": "lead",
+              "address": "lead",
+              "role": "sisyphus",
+              "status": "running",
+              "activity": "running",
+              "unreadMessages": 0
+            },
+            {
+              "sessionId": "157853bc-5b6d-416d-931e-8f5aa8f36c71",
+              "name": "analyst",
+              "address": "analyst",
+              "role": "atlas",
+              "outcome": "completed",
+              "status": "completed",
+              "activity": "inactive",
+              "unreadMessages": 0
+            }
+          ],
+          "shutdownRequests": [],
+          "bounds": {
+            "maxMembers": 8,
+            "maxParallelMembers": 8,
+            "maxMessagesPerRun": 10000,
+            "maxWallClockMinutes": 120,
+            "maxMemberTurns": 500
+          },
+          "tasks": {
+            "total": 0,
+            "pending": 0,
+            "in_progress": 0,
+            "completed": 0,
+            "deleted": 0
+          },
+          "concurrency": {
+            "running": 0,
+            "limit": 8
+          }
+        }
+      },
+      {
+        "tool": "team_delete",
+        "failed": false,
+        "value": {
+          "teamRunId": "b8563325-3b6e-4290-8c65-62388e8d8eb6",
+          "teamName": "reviews",
+          "deleted": true
+        }
+      },
+      {
+        "tool": "team_task_list",
+        "failed": false,
+        "value": {
+          "tasks": []
+        }
+      },
+      {
+        "tool": "team_list",
+        "failed": false,
+        "value": [
+          {
+            "name": "reviews",
+            "scope": "user",
+            "status": "not-started",
+            "memberCount": 2
+          }
+        ]
+      }
+    ],
+    "mail": [],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "header": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ],
+      [
+        "omo-fixture",
+        null,
+        []
+      ]
+    ],
+    "children": [
+      {
+        "session": "157853bc-5b6d-416d-931e-8f5aa8f36c71",
+        "parent": "session-fb577494-a9c1-4174-8fdd-c75073576d13",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "mail": [],
+        "tools": [
+          "team_approve_shutdown",
+          "team_list",
+          "team_reject_shutdown",
+          "team_status",
+          "team_task_create",
+          "team_task_get",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "header": false,
+        "requests": [
+          [
+            "omo-fixture",
+            null,
+            []
+          ]
+        ]
+      }
+    ]
+  }
+}

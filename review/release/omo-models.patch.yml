@@ -1,0 +1,51 @@
+# DSH 模型绑定示例。仅引用已配置的提供商和模型，不含凭据。
+# 新会话以原生 DeepSeek Flash 为基础，开启 OMO 时按角色路由。
+# 关闭 OMO 会恢复该会话上一次使用的原生模型及等级。
+- id: agent-default-model
+  config:
+    provider: ylzrt
+    model: deepseek-v4-flash
+    reasoningEffort: high
+- id: dsh-omo
+  config:
+    defaultRole: sisyphus
+    roles:
+      sisyphus:
+        model: {provider: rt-openai, model: gpt-6.2-sol-reverse}
+      hephaestus:
+        model: {provider: rt-openai, model: gpt-6.2-sol-reverse}
+      prometheus:
+        model: {provider: rt-openai, model: gpt-6.2-sol-reverse}
+      atlas:
+        model: {provider: rt-openai, model: gpt-6.2-sol-reverse}
+      oracle:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      explore:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      librarian:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      multimodal-looker:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      metis:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      momus:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      sisyphus-junior:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+    categories:
+      visual-engineering:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      ultrabrain:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      deep:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      artistry:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      quick:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      unspecified-low:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      unspecified-high:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}
+      writing:
+        model: {provider: ylzrt, model: GLM-5.3-Flash, reasoningEffort: low}

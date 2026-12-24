@@ -1,0 +1,38 @@
+{
+  "BEFORE": {
+    "session": "session-6ddbe697-9d13-4a15-a617-b91358a82dcc",
+    "callId": "call_omo_1798075205901301800",
+    "results": 1,
+    "started": 0,
+    "turn": [
+      "interrupted",
+      "completed"
+    ],
+    "error": true,
+    "matched": true
+  },
+  "AFTER": {
+    "session": "session-810b8c48-1b7c-4ce3-a82e-5943650de907",
+    "callId": "call_omo_1798075208862087700",
+    "results": 1,
+    "started": 1,
+    "turn": [
+      "interrupted",
+      "completed"
+    ],
+    "error": true,
+    "matched": true
+  },
+  "BALANCED": {
+    "session": "session-ff452e60-59b6-4b89-a4b8-f7e288d931de",
+    "callId": "call_omo_1798075212052129300",
+    "results": 1,
+    "started": 1,
+    "turn": [
+      "completed",
+      "completed"
+    ],
+    "error": false,
+    "matched": true
+  }
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "session": "session-46e86653-9805-4df0-b63e-95eafc2d6c04",
+    "backend": "terminal-bash / pwsh",
+    "permission": "workspace-write",
+    "tools": [
+      "terminal_open"
+    ],
+    "failures": [
+      "Error: PTY shell exited during startup"
+    ],
+    "valueReceived": false
+  },
+  {
+    "session": "session-f721af1c-c6fa-47f2-b829-77a583db5e99",
+    "backend": "terminal-bash / powershell.exe",
+    "permission": "workspace-write",
+    "tools": [
+      "terminal_open"
+    ],
+    "failures": [
+      "Error: PTY shell exited during startup"
+    ],
+    "valueReceived": false
+  },
+  {
+    "session": "session-89d1f7de-684a-4f26-9fe9-678143848f77",
+    "backend": "terminal-panel / powershell.exe",
+    "permission": "workspace-write",
+    "tools": [
+      "terminal_open"
+    ],
+    "failures": [
+      "Error: The terminal shell exited during startup"
+    ],
+    "valueReceived": false
+  },
+  {
+    "session": "session-b5ebddfd-ec9f-42c4-900f-eacf5ec0299a",
+    "backend": "terminal-panel / powershell.exe",
+    "permission": "danger-full-access",
+    "tools": [
+      "terminal_open",
+      "terminal_send",
+      "terminal_send",
+      "terminal_list",
+      "terminal_read",
+      "terminal_close",
+      "terminal_list"
+    ],
+    "failures": [
+      "Error: terminal cleanup failed; surviving pid: 0"
+    ],
+    "valueReceived": false
+  }
+]

@@ -1,0 +1,35 @@
+# Test-only loopback providers for the sample model identifiers. Never used by the bundle.
+- id: llm-pi-ai
+  disabled: false
+  config:
+    providers:
+      rt-openai:
+        displayName: Loopback main
+        apiKeyEnv: DSH_OMO_SMOKE_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:18733/v1
+        models:
+          - id: gpt-6.2-sol-reverse
+            name: Loopback GPT
+            contextWindow: 262144
+            maxTokens: 4096
+      ylzrt:
+        displayName: Loopback native
+        apiKeyEnv: DSH_OMO_SMOKE_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:18733/v1
+        compat:
+          supportsReasoningEffort: true
+        models:
+          - id: GLM-5.3-Flash
+            name: Loopback GLM
+            contextWindow: 262144
+            maxTokens: 4096
+            reasoningEfforts:
+              low: low
+          - id: deepseek-v4-flash
+            name: Loopback DeepSeek
+            contextWindow: 262144
+            maxTokens: 4096
+            reasoningEfforts:
+              high: high

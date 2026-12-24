@@ -1,0 +1,1208 @@
+{
+  "VARIANT": {
+    "session": "session-0786fd73-fe66-4c88-8cf8-0380edccd50b",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-5.5-omo-test",
+        "medium"
+      ]
+    ],
+    "appends": []
+  },
+  "PERMISSION": {
+    "session": "session-146a7a4a-5b0d-4908-912b-aff40c8da205",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true
+    ],
+    "results": [
+      {
+        "tool": "team_task_create",
+        "failed": true,
+        "value": "Error: OMO permission denied: team_task_create"
+      }
+    ],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "SELF": {
+    "session": "session-24f42582-bcfc-45bf-9d11-9db611979597",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": true,
+        "value": "Error: 规划智能体不能再次委派给规划智能体。"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-think",
+        "high"
+      ],
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "appends": []
+  },
+  "SIX": {
+    "session": "session-298f774c-70a6-43ea-b0ac-d28e26c1fc70",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-6",
+        "high"
+      ]
+    ],
+    "appends": []
+  },
+  "STAY": {
+    "session": "session-33641914-1dd9-4d36-a556-346d89483cda",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [
+      "keep"
+    ],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-5.2",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "RESUME": {
+    "session": "session-686cf90c-c011-41d1-81f7-efbe1bd3dec6",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": false,
+        "value": "{\"output\":[{\"type\":\"text\",\"text\":\"OMO_SMOKE\"}],\"stopReason\":\"completed\"}\nsession_id: 4365a3a5-4d18-43eb-8196-f60106be4415\n\nto continue: subagent(session_id=\"4365a3a5-4d18-43eb-8196-f60106be4415\", description=\"Continue\", run_in_background=true, prompt=\"...\")"
+      },
+      {
+        "tool": "subagent",
+        "failed": false,
+        "value": "{\"stopReason\":\"completed\",\"output\":[{\"type\":\"text\",\"text\":\"OMO_SMOKE\"}]}\nsession_id: 4365a3a5-4d18-43eb-8196-f60106be4415\n\nto continue: subagent(session_id=\"4365a3a5-4d18-43eb-8196-f60106be4415\", description=\"Continue\", run_in_background=true, prompt=\"...\")"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": [],
+    "children": [
+      {
+        "session": "4365a3a5-4d18-43eb-8196-f60106be4415",
+        "parent": "session-686cf90c-c011-41d1-81f7-efbe1bd3dec6",
+        "turns": [
+          "completed",
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "tools": [],
+        "todoWrites": 0,
+        "routingNotice": [],
+        "plan": true,
+        "custom": false,
+        "format": true,
+        "board": false,
+        "requests": [
+          [
+            "omo-think",
+            "high"
+          ],
+          [
+            "omo-think",
+            "high"
+          ]
+        ],
+        "appends": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "PLAN": {
+    "session": "session-6a727281-bd26-4d98-8f00-b3cd414acc2a",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": false,
+        "value": "{\"output\":[{\"type\":\"text\",\"text\":\"OMO_SMOKE\"}],\"stopReason\":\"completed\"}\nsession_id: 42ee5074-63ff-4a4a-aa71-16aaf7f929bf\n\nto continue: subagent(session_id=\"42ee5074-63ff-4a4a-aa71-16aaf7f929bf\", description=\"Continue\", run_in_background=true, prompt=\"...\")"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": [],
+    "children": [
+      {
+        "session": "42ee5074-63ff-4a4a-aa71-16aaf7f929bf",
+        "parent": "session-6a727281-bd26-4d98-8f00-b3cd414acc2a",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [
+          {
+            "tool": "write",
+            "failed": true,
+            "value": "Error: Prometheus 仅可进行规划、只读咨询和写入工作区内 .omo 下的 Markdown 计划文件。"
+          }
+        ],
+        "tools": [],
+        "todoWrites": 0,
+        "routingNotice": [],
+        "plan": true,
+        "custom": false,
+        "format": true,
+        "board": false,
+        "requests": [
+          [
+            "omo-think",
+            "high"
+          ],
+          [
+            "omo-think",
+            "high"
+          ]
+        ],
+        "appends": [
+          true
+        ]
+      }
+    ]
+  },
+  "UNBOUND": {
+    "session": "session-8dc4a81f-5423-4e85-97aa-a2289842d7ba",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [
+      "keep"
+    ],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-5.2",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "ROLE": {
+    "session": "session-90b364ae-ebf5-4190-a53d-a3651d752243",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": true,
+        "value": "Error: Unknown, disabled or non-auxiliary role: plan\n\n [task CALL FAILED - IMMEDIATE RETRY REQUIRED]\n\n **Error Type**: unknown_agent\n **Fix**: Use a valid agent from the Available agents list in the error message\n \n **Action**: Retry task NOW with corrected parameters.\n\n Example of CORRECT call:\n ```\n subagent(\n   description=\"Task description\",\n   prompt=\"Detailed prompt...\",\n   category=\"unspecified-low\",  // OR subagent_type=\"explore\"\n   run_in_background=true,\n   load_skills=[]\n )\n ```\n "
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "HOOK": {
+    "session": "session-924dc4ac-7eae-4173-be45-ea3526147847",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true
+    ],
+    "results": [
+      {
+        "tool": "todo_write",
+        "failed": false,
+        "value": "Updated todo list: 0 pending, 0 in progress, 1 completed."
+      },
+      {
+        "tool": "todo_read",
+        "failed": false,
+        "value": "QA_LEGACY_READER"
+      }
+    ],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "todoWrites": 1,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": false,
+    "board": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "NATIVE": {
+    "session": "session-9bc221c2-cf72-425d-9f4c-9090a713a1eb",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true
+    ],
+    "results": [
+      {
+        "tool": "team_task_create",
+        "failed": false,
+        "value": {
+          "id": "task-1",
+          "revision": 1,
+          "subject": "QA native board",
+          "description": "QA native task",
+          "status": "pending",
+          "blockedBy": [],
+          "writeScopes": [],
+          "ready": true,
+          "writeScopeWarnings": [],
+          "thread_id": "session-9bc221c2-cf72-425d-9f4c-9090a713a1eb"
+        }
+      },
+      {
+        "tool": "todo_read",
+        "failed": true,
+        "value": "Error: TodoRead is DISABLED because experimental.task_system is enabled.\n\n**ACTION REQUIRED**: Use Task tools to inspect work state. TodoWrite is still allowed so the live todo panel keeps updating, but reads belong to the task system.\n\n**Use these tools instead of TodoRead:**\n- team_task_list: List active tasks with dependency info\n- team_task_get: Get full task details\n- team_task_create: Create new task with auto-generated ID\n- team_task_update: Update status, assign owner, add dependencies\n\n"
+      }
+    ],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "NOTDD": {
+    "session": "session-a4370f79-24d4-41b9-bf75-4a1b20d20e53",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": false,
+        "value": "{\"output\":[{\"type\":\"text\",\"text\":\"OMO_SMOKE\"}],\"stopReason\":\"completed\"}\nsession_id: 2ffd4263-b00f-4080-b08d-2f3266e0c3ea\n\nto continue: subagent(session_id=\"2ffd4263-b00f-4080-b08d-2f3266e0c3ea\", description=\"Continue\", run_in_background=true, prompt=\"...\")"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": [],
+    "children": [
+      {
+        "session": "2ffd4263-b00f-4080-b08d-2f3266e0c3ea",
+        "parent": "session-a4370f79-24d4-41b9-bf75-4a1b20d20e53",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "tools": [],
+        "todoWrites": 0,
+        "routingNotice": [],
+        "plan": true,
+        "custom": false,
+        "format": true,
+        "board": false,
+        "requests": [
+          [
+            "omo-think",
+            "high"
+          ]
+        ],
+        "appends": [
+          false
+        ]
+      }
+    ]
+  },
+  "MAIN": {
+    "session": "session-a5d96256-4f05-48a1-9033-3a663b797abf",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "appends": []
+  },
+  "REPLACE": {
+    "session": "session-aa952449-e654-45c7-9286-f1fb0e2dc214",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": true,
+        "value": "Error: Unknown, disabled or non-auxiliary role: plan\n\n [task CALL FAILED - IMMEDIATE RETRY REQUIRED]\n\n **Error Type**: unknown_agent\n **Fix**: Use a valid agent from the Available agents list in the error message\n \n **Action**: Retry task NOW with corrected parameters.\n\n Example of CORRECT call:\n ```\n subagent(\n   description=\"Task description\",\n   prompt=\"Detailed prompt...\",\n   category=\"unspecified-low\",  // OR subagent_type=\"explore\"\n   run_in_background=true,\n   load_skills=[]\n )\n ```\n "
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "STANDARD": {
+    "session": "session-afc59f50-c9cd-4a3d-92d1-65589ef13cf7",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "todo_write",
+        "failed": false,
+        "value": "Updated todo list: 0 pending, 0 in progress, 1 completed."
+      },
+      {
+        "tool": "todo_read",
+        "failed": false,
+        "value": "QA_LEGACY_READER"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 1,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "GPTDISABLED": {
+    "session": "session-b0d544c2-f7fa-43a0-b8f2-1e99fe946a33",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-5.2",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "BOARD": {
+    "session": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0",
+    "turns": [
+      "completed"
+    ],
+    "modes": [
+      true
+    ],
+    "results": [
+      {
+        "tool": "team_task_create",
+        "failed": false,
+        "value": {
+          "id": "task-1",
+          "revision": 1,
+          "subject": "Prepare",
+          "description": "Read fixture",
+          "status": "pending",
+          "blockedBy": [],
+          "writeScopes": [
+            "src"
+          ],
+          "ready": true,
+          "writeScopeWarnings": [],
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_create",
+        "failed": false,
+        "value": {
+          "id": "task-2",
+          "revision": 1,
+          "subject": "Validate",
+          "description": "Verify fixture",
+          "status": "pending",
+          "blockedBy": [
+            "task-1"
+          ],
+          "writeScopes": [],
+          "ready": false,
+          "writeScopeWarnings": [],
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_update",
+        "failed": true,
+        "value": "Error: team task \"task-2\" has unfinished dependencies; complete them before claiming"
+      },
+      {
+        "tool": "team_task_list",
+        "failed": false,
+        "value": {
+          "tasks": [
+            {
+              "id": "task-1",
+              "revision": 1,
+              "subject": "Prepare",
+              "description": "Read fixture",
+              "status": "pending",
+              "blockedBy": [],
+              "writeScopes": [
+                "src"
+              ],
+              "ready": true,
+              "writeScopeWarnings": [],
+              "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+            },
+            {
+              "id": "task-2",
+              "revision": 1,
+              "subject": "Validate",
+              "description": "Verify fixture",
+              "status": "pending",
+              "blockedBy": [
+                "task-1"
+              ],
+              "writeScopes": [],
+              "ready": false,
+              "writeScopeWarnings": [],
+              "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "team_task_get",
+        "failed": false,
+        "value": {
+          "id": "task-1",
+          "revision": 1,
+          "subject": "Prepare",
+          "description": "Read fixture",
+          "status": "pending",
+          "blockedBy": [],
+          "writeScopes": [
+            "src"
+          ],
+          "ready": true,
+          "writeScopeWarnings": [],
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_update",
+        "failed": false,
+        "value": {
+          "id": "task-1",
+          "revision": 2,
+          "subject": "Prepare",
+          "description": "Read fixture",
+          "status": "in_progress",
+          "blockedBy": [],
+          "writeScopes": [
+            "src"
+          ],
+          "ready": false,
+          "writeScopeWarnings": [],
+          "owner": "lead",
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_update",
+        "failed": true,
+        "value": "Error: stale team task \"task-1\" revision 1; current revision is 2"
+      },
+      {
+        "tool": "team_task_update",
+        "failed": false,
+        "value": {
+          "id": "task-1",
+          "revision": 3,
+          "subject": "Prepare",
+          "description": "Read fixture",
+          "status": "completed",
+          "blockedBy": [],
+          "writeScopes": [
+            "src"
+          ],
+          "ready": false,
+          "writeScopeWarnings": [],
+          "owner": "lead",
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_get",
+        "failed": false,
+        "value": {
+          "id": "task-2",
+          "revision": 1,
+          "subject": "Validate",
+          "description": "Verify fixture",
+          "status": "pending",
+          "blockedBy": [
+            "task-1"
+          ],
+          "writeScopes": [],
+          "ready": true,
+          "writeScopeWarnings": [],
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_update",
+        "failed": false,
+        "value": {
+          "id": "task-2",
+          "revision": 2,
+          "subject": "Validate",
+          "description": "Verify fixture",
+          "status": "in_progress",
+          "blockedBy": [
+            "task-1"
+          ],
+          "writeScopes": [],
+          "ready": false,
+          "writeScopeWarnings": [],
+          "owner": "lead",
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_update",
+        "failed": false,
+        "value": {
+          "id": "task-2",
+          "revision": 3,
+          "subject": "Validate",
+          "description": "Verify fixture",
+          "status": "completed",
+          "blockedBy": [
+            "task-1"
+          ],
+          "writeScopes": [],
+          "ready": false,
+          "writeScopeWarnings": [],
+          "owner": "lead",
+          "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+        }
+      },
+      {
+        "tool": "team_task_list",
+        "failed": false,
+        "value": {
+          "tasks": [
+            {
+              "id": "task-1",
+              "revision": 3,
+              "subject": "Prepare",
+              "description": "Read fixture",
+              "status": "completed",
+              "blockedBy": [],
+              "writeScopes": [
+                "src"
+              ],
+              "ready": false,
+              "writeScopeWarnings": [],
+              "owner": "lead",
+              "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+            },
+            {
+              "id": "task-2",
+              "revision": 3,
+              "subject": "Validate",
+              "description": "Verify fixture",
+              "status": "completed",
+              "blockedBy": [
+                "task-1"
+              ],
+              "writeScopes": [],
+              "ready": false,
+              "writeScopeWarnings": [],
+              "owner": "lead",
+              "thread_id": "session-c4e0b9f8-8c7c-4249-8a2a-b2d2d4e9eca0"
+            }
+          ]
+        }
+      }
+    ],
+    "tools": [
+      "team_approve_shutdown",
+      "team_create",
+      "team_delete",
+      "team_list",
+      "team_reject_shutdown",
+      "team_shutdown_request",
+      "team_status",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": true,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "UNSUPPORTED": {
+    "session": "session-ca3aeee2-796c-4331-a45b-9cc003d00d38",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-6-disabled",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "OFF": {
+    "session": "session-cc2ffbdd-ac11-4c93-934f-2e7e3ba62a85",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "todo_write",
+        "failed": false,
+        "value": "Updated todo list: 0 pending, 0 in progress, 1 completed."
+      },
+      {
+        "tool": "todo_read",
+        "failed": false,
+        "value": "QA_LEGACY_READER"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 1,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": false,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "DISABLE": {
+    "session": "session-d62312f7-9123-4ea7-85cb-e88760f11661",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": true,
+        "value": "Error: Unknown, disabled or non-auxiliary role: plan\n\n [task CALL FAILED - IMMEDIATE RETRY REQUIRED]\n\n **Error Type**: unknown_agent\n **Fix**: Use a valid agent from the Available agents list in the error message\n \n **Action**: Retry task NOW with corrected parameters.\n\n Example of CORRECT call:\n ```\n subagent(\n   description=\"Task description\",\n   prompt=\"Detailed prompt...\",\n   category=\"unspecified-low\",  // OR subagent_type=\"explore\"\n   run_in_background=true,\n   load_skills=[]\n )\n ```\n "
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": []
+  },
+  "CUSTOM": {
+    "session": "session-f008e619-9e00-4eb9-8034-07db8fd39e5c",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [
+      {
+        "tool": "subagent",
+        "failed": false,
+        "value": "{\"output\":[{\"type\":\"text\",\"text\":\"OMO_SMOKE\"}],\"stopReason\":\"completed\"}\nsession_id: ddd3051f-dbd0-41d0-8cf7-56eb478a7943\n\nto continue: subagent(session_id=\"ddd3051f-dbd0-41d0-8cf7-56eb478a7943\", description=\"Continue\", run_in_background=true, prompt=\"...\")"
+      }
+    ],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": [],
+    "children": [
+      {
+        "session": "ddd3051f-dbd0-41d0-8cf7-56eb478a7943",
+        "parent": "session-f008e619-9e00-4eb9-8034-07db8fd39e5c",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "tools": [],
+        "todoWrites": 0,
+        "routingNotice": [],
+        "plan": false,
+        "custom": true,
+        "format": true,
+        "board": false,
+        "requests": [
+          [
+            "omo-fixture",
+            null
+          ]
+        ],
+        "appends": []
+      }
+    ]
+  },
+  "SWITCH": {
+    "session": "session-f3268d1b-3ebc-4a31-bad3-8ef372e514e0",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [
+      "redirect"
+    ],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-5.5-omo-test",
+        "high"
+      ]
+    ],
+    "appends": []
+  },
+  "HIGH": {
+    "session": "session-f3b26e9c-7c60-43d3-adcf-f967be2bdd30",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "gpt-5.5-omo-test",
+        "high"
+      ]
+    ],
+    "appends": []
+  },
+  "MENTION": {
+    "session": "session-fcd9014d-9a53-4c36-82f5-58da6244fd62",
+    "turns": [
+      "completed"
+    ],
+    "modes": [],
+    "results": [],
+    "tools": [],
+    "todoWrites": 0,
+    "routingNotice": [],
+    "plan": false,
+    "custom": false,
+    "format": true,
+    "board": false,
+    "requests": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "appends": [],
+    "children": [
+      {
+        "session": "78273dad-0e02-401e-a06b-63412b8bc826",
+        "parent": "session-fcd9014d-9a53-4c36-82f5-58da6244fd62",
+        "turns": [
+          "completed"
+        ],
+        "modes": [],
+        "results": [],
+        "tools": [],
+        "todoWrites": 0,
+        "routingNotice": [],
+        "plan": true,
+        "custom": false,
+        "format": true,
+        "board": false,
+        "requests": [
+          [
+            "omo-think",
+            "high"
+          ]
+        ],
+        "appends": [
+          true
+        ]
+      }
+    ]
+  }
+}

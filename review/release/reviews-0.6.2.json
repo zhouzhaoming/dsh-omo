@@ -1,0 +1,226 @@
+{
+  "data": {
+    "WINDOWS": {
+      "id": "session-0b834aab-b80b-4242-ae7d-624347b0b887",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "c0149757-b4ae-4d37-952e-2ad9298392ba",
+          "review": {
+            "verdict": "okay",
+            "planPath": ".omo/plans/qa.md",
+            "reviewedAt": "2026-12-24T01:20:12.705Z",
+            "model": "omo-fixture/omo-think",
+            "planHash": "c7febefec0af147dda108e5c68a6d329743002b9ec02fcfbf627238cabfb1ade",
+            "durationMs": 159,
+            "reviewerOutput": "**[OKAY]**\nQA_REVIEW_BODY"
+          }
+        }
+      ]
+    },
+    "REJECT": {
+      "id": "session-25be3fbe-37aa-4e87-ae60-1884f799a02c",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "74a9e1cc-8b39-48fa-9022-ec84b0da27a3",
+          "review": {
+            "verdict": "reject",
+            "planPath": ".omo/plans/qa.md",
+            "reviewedAt": "2026-12-24T01:19:51.914Z",
+            "model": "omo-fixture/omo-think",
+            "planHash": "c7febefec0af147dda108e5c68a6d329743002b9ec02fcfbf627238cabfb1ade",
+            "durationMs": 144,
+            "reviewerOutput": "**[REJECT]**\nQA_REVIEW_BODY"
+          }
+        }
+      ]
+    },
+    "OTHER": {
+      "id": "session-7d90282f-ab5a-47b5-bf2e-ce77333262f7",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "373e2c4a-fd55-4ed1-8bcd-69395f7a5f94",
+          "review": null
+        }
+      ]
+    },
+    "TWO": {
+      "id": "session-80b57438-45da-46b4-b7c3-9557a607f81b",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "3165683a-f069-4902-b248-2e6dab30adde",
+          "review": null
+        }
+      ]
+    },
+    "FORGE": {
+      "id": "session-86bb7879-1523-48b9-baeb-dcf5fa6ee057",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "info": [],
+      "instructionCounts": [
+        1,
+        1,
+        1
+      ]
+    },
+    "DUPLICATE": {
+      "id": "session-91d9a09c-345f-4662-82ce-12591f533ceb",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "2220ddef-0b9e-4a53-82e5-e30c96baa384",
+          "review": {
+            "verdict": "okay",
+            "planPath": ".omo/plans/qa.md",
+            "reviewedAt": "2026-12-24T01:19:54.870Z",
+            "model": "omo-fixture/omo-think",
+            "planHash": "c7febefec0af147dda108e5c68a6d329743002b9ec02fcfbf627238cabfb1ade",
+            "durationMs": 134,
+            "reviewerOutput": "**[OKAY]**\nQA_REVIEW_BODY"
+          }
+        }
+      ]
+    },
+    "OUTSIDE": {
+      "id": "session-b40a2593-440b-449b-9903-72e60b966010",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "56388be1-d3df-428d-81f3-5c7bd90b0d6f",
+          "review": null
+        }
+      ]
+    },
+    "OFF": {
+      "id": "session-e631bb63-50fa-4348-9223-f5236f2e3060",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "6950d0cf-d4ff-40d6-8d84-5d3bc7654fd4",
+          "review": null
+        }
+      ]
+    },
+    "OKAY": {
+      "id": "session-e9dc405c-b190-4f2d-b3b9-91e62606409f",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "8d50b070-fde5-486d-8776-d3e0f39421f9",
+          "review": {
+            "verdict": "okay",
+            "planPath": ".omo/plans/qa.md",
+            "reviewedAt": "2026-12-24T01:19:46.181Z",
+            "model": "omo-fixture/omo-think",
+            "planHash": "c7febefec0af147dda108e5c68a6d329743002b9ec02fcfbf627238cabfb1ade",
+            "durationMs": 140,
+            "reviewerOutput": "**[OKAY]**\nQA_REVIEW_BODY"
+          }
+        },
+        {
+          "id": "8d50b070-fde5-486d-8776-d3e0f39421f9",
+          "review": {
+            "verdict": "okay",
+            "planPath": ".omo/plans/qa.md",
+            "reviewedAt": "2026-12-24T01:19:46.181Z",
+            "model": "omo-fixture/omo-think",
+            "planHash": "c7febefec0af147dda108e5c68a6d329743002b9ec02fcfbf627238cabfb1ade",
+            "durationMs": 140,
+            "reviewerOutput": "**[OKAY]**\nQA_REVIEW_BODY"
+          }
+        }
+      ]
+    },
+    "MISSING": {
+      "id": "session-f0d1a51c-4130-4666-92b6-db7bb417c9ae",
+      "turns": [
+        "completed"
+      ],
+      "info": [
+        {
+          "id": "1cd5e1a6-c5bc-4df5-94b9-958798de7ab9",
+          "review": null
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "key": "MISSING",
+      "parent": "session-f0d1a51c-4130-4666-92b6-db7bb417c9ae",
+      "id": "1cd5e1a6-c5bc-4df5-94b9-958798de7ab9",
+      "model": "omo-think"
+    },
+    {
+      "key": "DUPLICATE",
+      "parent": "session-91d9a09c-345f-4662-82ce-12591f533ceb",
+      "id": "2220ddef-0b9e-4a53-82e5-e30c96baa384",
+      "model": "omo-think"
+    },
+    {
+      "key": "TWO",
+      "parent": "session-80b57438-45da-46b4-b7c3-9557a607f81b",
+      "id": "3165683a-f069-4902-b248-2e6dab30adde",
+      "model": "omo-think"
+    },
+    {
+      "key": "OTHER",
+      "parent": "session-7d90282f-ab5a-47b5-bf2e-ce77333262f7",
+      "id": "373e2c4a-fd55-4ed1-8bcd-69395f7a5f94",
+      "model": "omo-fixture"
+    },
+    {
+      "key": "OUTSIDE",
+      "parent": "session-b40a2593-440b-449b-9903-72e60b966010",
+      "id": "56388be1-d3df-428d-81f3-5c7bd90b0d6f",
+      "model": "omo-think"
+    },
+    {
+      "key": "OFF",
+      "parent": "session-e631bb63-50fa-4348-9223-f5236f2e3060",
+      "id": "6950d0cf-d4ff-40d6-8d84-5d3bc7654fd4",
+      "model": "omo-think"
+    },
+    {
+      "key": "REJECT",
+      "parent": "session-25be3fbe-37aa-4e87-ae60-1884f799a02c",
+      "id": "74a9e1cc-8b39-48fa-9022-ec84b0da27a3",
+      "model": "omo-think"
+    },
+    {
+      "key": "OKAY",
+      "parent": "session-e9dc405c-b190-4f2d-b3b9-91e62606409f",
+      "id": "8d50b070-fde5-486d-8776-d3e0f39421f9",
+      "model": "omo-think"
+    },
+    {
+      "key": "WINDOWS",
+      "parent": "session-0b834aab-b80b-4242-ae7d-624347b0b887",
+      "id": "c0149757-b4ae-4d37-952e-2ad9298392ba",
+      "model": "omo-think"
+    }
+  ]
+}

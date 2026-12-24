@@ -1,0 +1,334 @@
+{
+  "WAIT": {
+    "session": "session-1ad1d9c1-a049-4d8b-870a-e84a717aa534",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "limits": [
+      4096,
+      835
+    ],
+    "turns": [
+      "aborted",
+      "completed"
+    ],
+    "stops": [
+      {
+        "kind": "hook",
+        "reason": "OMO model stream timeout"
+      }
+    ],
+    "errors": [],
+    "notifications": [
+      "OMO · 已切换至 gpt-5.5-omo-test"
+    ],
+    "childCompleted": false
+  },
+  "WAIT_OFF": {
+    "session": "session-32cd02ab-d56d-4d41-b24e-e27e2d5c8549",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "limits": [
+      4096
+    ],
+    "turns": [
+      "completed"
+    ],
+    "stops": [],
+    "errors": [],
+    "notifications": [],
+    "childCompleted": false
+  },
+  "MODEL": {
+    "session": "session-458f57d6-02e4-41d1-a1fd-bcdeff9bffff",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "limits": [
+      4096,
+      835
+    ],
+    "turns": [
+      "error",
+      "completed"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [
+      "OMO · 已切换至 gpt-5.5-omo-test"
+    ],
+    "childCompleted": false
+  },
+  "DISABLED_PROVIDER": {
+    "session": "session-4dc28901-c4bf-41e2-bcdd-c9b102963011",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "limits": [
+      4096,
+      835
+    ],
+    "turns": [
+      "error",
+      "completed"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [
+      "OMO · 已切换至 gpt-5.5-omo-test"
+    ],
+    "childCompleted": false
+  },
+  "PRECEDENCE": {
+    "session": "session-6ae5fee7-c1f1-4d45-9eef-fa757fe0a042",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "limits": [
+      4096
+    ],
+    "turns": [
+      "error"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [],
+    "childCompleted": false
+  },
+  "DISABLED": {
+    "session": "session-802e87a2-770b-4098-9aa0-b8ce2aa025d6",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "limits": [
+      4096
+    ],
+    "turns": [
+      "error"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [],
+    "childCompleted": false
+  },
+  "CHILD": {
+    "session": "session-961708b6-df18-4c30-8367-844de2eb3b93",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "limits": [
+      4096
+    ],
+    "turns": [
+      "completed"
+    ],
+    "stops": [],
+    "errors": [],
+    "notifications": [],
+    "childCompleted": true,
+    "child": {
+      "session": "7cc956f9-4cf2-4a10-9b98-1695b712b0fa",
+      "parent": "session-961708b6-df18-4c30-8367-844de2eb3b93",
+      "models": [
+        "omo-think",
+        "gpt-5.5-omo-test"
+      ],
+      "efforts": [
+        "low",
+        "medium"
+      ],
+      "limits": [
+        4096,
+        835
+      ],
+      "turns": [
+        "aborted",
+        "completed"
+      ],
+      "stops": [
+        {
+          "kind": "hook",
+          "reason": "OMO first prompt timeout"
+        }
+      ],
+      "errors": [],
+      "notifications": [
+        "OMO · 已切换至 gpt-5.5-omo-test"
+      ],
+      "childCompleted": false
+    }
+  },
+  "WAIT_NO_ROUTE": {
+    "session": "session-98cd30eb-0648-41df-896e-0913462f9e28",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "limits": [
+      4096
+    ],
+    "turns": [
+      "completed"
+    ],
+    "stops": [],
+    "errors": [],
+    "notifications": [],
+    "childCompleted": false
+  },
+  "CHILD_OFF": {
+    "session": "session-a742158c-23a3-4cfd-8800-b0c4abdac6f3",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "limits": [
+      4096
+    ],
+    "turns": [
+      "completed"
+    ],
+    "stops": [],
+    "errors": [],
+    "notifications": [],
+    "childCompleted": true,
+    "child": {
+      "session": "81cdb9cb-dd42-4127-99a5-e75a7ac2ff7f",
+      "parent": "session-a742158c-23a3-4cfd-8800-b0c4abdac6f3",
+      "models": [
+        "omo-think"
+      ],
+      "efforts": [
+        "low"
+      ],
+      "limits": [
+        4096
+      ],
+      "turns": [
+        "completed"
+      ],
+      "stops": [],
+      "errors": [],
+      "notifications": [],
+      "childCompleted": false
+    }
+  },
+  "MISSING": {
+    "session": "session-c31ce720-05a7-4afa-be02-379a99b6cb93",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "limits": [
+      4096,
+      835
+    ],
+    "turns": [
+      "error",
+      "completed"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [
+      "OMO · 已切换至 gpt-5.5-omo-test"
+    ],
+    "childCompleted": false
+  },
+  "SILENT": {
+    "session": "session-e46670c8-c790-44a2-b437-cb181ad6904c",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "limits": [
+      4096,
+      835
+    ],
+    "turns": [
+      "error",
+      "completed"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [],
+    "childCompleted": false
+  },
+  "BUILTIN": {
+    "session": "session-f54e1db0-d49b-4b21-811b-5fd9dacba436",
+    "models": [
+      "omo-think",
+      "gpt-5.6-sol"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "limits": [
+      4096,
+      4096
+    ],
+    "turns": [
+      "error",
+      "completed"
+    ],
+    "stops": [],
+    "errors": [
+      503
+    ],
+    "notifications": [
+      "OMO · 已切换至 gpt-5.6-sol"
+    ],
+    "childCompleted": false
+  }
+}

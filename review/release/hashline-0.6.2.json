@@ -1,0 +1,423 @@
+{
+  "DENY": {
+    "session": "session-00839a53-a2f5-40c9-a463-5a168b4dc56f",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": "Error: OMO permission denied: edit",
+        "old": "first\nsecond\n}\nlast",
+        "updated": "first\nnew\n}\nlast",
+        "diffs": 0
+      }
+    ],
+    "bytes": 24
+  },
+  "MIXED": {
+    "session": "session-196e8791-2a74-4d0f-a0f3-9b2acc5b7ca4",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": "Error: Use file_path and edits only. Do not combine LINE#ID with literal edit or file operations.",
+        "old": "second",
+        "updated": "wrong",
+        "diffs": 0
+      }
+    ],
+    "bytes": 24
+  },
+  "DEFAULT": {
+    "session": "session-2d147a21-37a8-4bae-b454-5b3a36f4f334",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      false
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "second",
+        "updated": "literal",
+        "diffs": 1
+      }
+    ],
+    "bytes": 25
+  },
+  "STALE": {
+    "session": "session-3ace71b9-f840-4e1e-befd-9bdfc7ed4a4e",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "first\nsecond\n}\nlast",
+        "updated": "first\nnew\n}\nlast",
+        "diffs": 1
+      },
+      {
+        "name": "edit",
+        "error": "Error: Read this exact file path first. Use a window without truncated lines.",
+        "diffs": 0
+      }
+    ],
+    "bytes": 21
+  },
+  "OFF": {
+    "session": "session-5473b3cc-76d5-4912-974e-d205d9e67d3f",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "schema": [
+      false
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "second",
+        "updated": "literal",
+        "diffs": 1
+      },
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [],
+        "lines": 4,
+        "truncated": false
+      }
+    ],
+    "bytes": 25
+  },
+  "LITERAL": {
+    "session": "session-66249cd7-bac4-449d-b135-e46be875f176",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "second",
+        "updated": "literal",
+        "diffs": 1
+      }
+    ],
+    "bytes": 25
+  },
+  "PARTIAL": {
+    "session": "session-6858b550-f1f6-411d-a056-dba398dc6afe",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "2#BB",
+          "3#RZ"
+        ],
+        "lines": 2,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": "Error: Read the file boundary before an unanchored insertion.",
+        "diffs": 0
+      }
+    ],
+    "bytes": 24
+  },
+  "WRITE": {
+    "session": "session-77b42bf9-7800-49ab-896c-56ac1948e6d6",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "write",
+        "error": null,
+        "notice": "File written successfully. 2 lines written."
+      }
+    ],
+    "bytes": 7
+  },
+  "GUESS": {
+    "session": "session-7ee99a34-9d2f-4d30-91f1-4eb202eaf3a4",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": "Error: LINE#ID mismatch. Re-read before editing. Current anchor: 2#BB",
+        "diffs": 0
+      }
+    ],
+    "bytes": 24
+  },
+  "WINDOW": {
+    "session": "session-8be536a7-15e2-4158-b306-d03adb3da253",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "2#BB",
+          "3#RZ"
+        ],
+        "lines": 2,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "\nsecond\n}\n",
+        "updated": "\nmiddle\n",
+        "diffs": 1
+      }
+    ],
+    "bytes": 21
+  },
+  "HOOK": {
+    "session": "session-a4fca802-51ac-4e64-9f6b-736595db0a12",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "schema": [
+      false
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "second",
+        "updated": "literal",
+        "diffs": 1
+      },
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [],
+        "lines": 4,
+        "truncated": false
+      }
+    ],
+    "bytes": 25
+  },
+  "READONLY": {
+    "session": "session-b3f9242a-e975-4f40-8da1-bd5c69496a57",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": "Error: Prometheus 仅可进行规划、只读咨询和写入工作区内 .omo 下的 Markdown 计划文件。",
+        "old": "first\nsecond\n}\nlast",
+        "updated": "first\nnew\n}\nlast",
+        "diffs": 0
+      }
+    ],
+    "bytes": 24
+  },
+  "LONG": {
+    "session": "session-bd961b08-a539-4dcf-9752-56a244e16f3b",
+    "turns": [
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [],
+        "lines": 1,
+        "truncated": true
+      }
+    ],
+    "bytes": 10000
+  },
+  "BATCH": {
+    "session": "session-c94cc69c-ac29-4579-a2be-1ffd414581bb",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "schema": [
+      true
+    ],
+    "records": [
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#KM",
+          "2#BB",
+          "3#RZ",
+          "4#HZ"
+        ],
+        "lines": 4,
+        "truncated": false
+      },
+      {
+        "name": "edit",
+        "error": null,
+        "old": "first\nsecond\n}\nlast",
+        "updated": "start\nfirst\nnew\n}\nafter\nlast",
+        "diffs": 1
+      },
+      {
+        "name": "read",
+        "error": null,
+        "anchors": [
+          "1#QR",
+          "2#KM",
+          "3#BJ",
+          "4#NN",
+          "5#KX",
+          "6#HZ"
+        ],
+        "lines": 6,
+        "truncated": false
+      }
+    ],
+    "bytes": 35
+  }
+}

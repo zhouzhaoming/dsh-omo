@@ -1,0 +1,52 @@
+{
+  "id": "session-0154b6de-485d-4fdd-9ed7-388ff96d33ef",
+  "commands": [
+    "omo-wake",
+    "omo",
+    "omo"
+  ],
+  "outcomes": [
+    {
+      "kind": "error",
+      "text": "该角色限制了子智能体委派，请检查 DSH 中的 OMO 工具权限。"
+    },
+    {
+      "kind": "success",
+      "text": "atlas"
+    },
+    {
+      "kind": "success",
+      "text": "off"
+    }
+  ],
+  "values": [
+    {
+      "tag": "OMO_TEST_SWITCH_MAIN",
+      "provider": "omo-fixture",
+      "model": "omo-think",
+      "reasoningEffort": "high",
+      "temperature": 0.17,
+      "maxTokens": 2084,
+      "omo": true,
+      "retired": false
+    },
+    {
+      "tag": "OMO_TEST_SWITCH_ATLAS",
+      "provider": "omo-fixture",
+      "model": "omo-think",
+      "reasoningEffort": "low",
+      "temperature": 0.33,
+      "maxTokens": 1908,
+      "omo": true,
+      "retired": false
+    },
+    {
+      "tag": "OMO_TEST_SWITCH_OFF",
+      "provider": "omo-fixture",
+      "model": "omo-fixture",
+      "maxTokens": 4096,
+      "omo": false,
+      "retired": true
+    }
+  ]
+}

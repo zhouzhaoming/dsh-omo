@@ -1,0 +1,937 @@
+{
+  "OVERFLOW": {
+    "session": "session-1345b492-3906-4793-9008-d58163febafd",
+    "models": [
+      "omo-fixture",
+      "omo-fixture"
+    ],
+    "efforts": [
+      null,
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "todo_write",
+      "read",
+      "glob"
+    ],
+    "summaries": [
+      "omo-think"
+    ],
+    "attemptCodes": [
+      "CONTEXT_WINDOW_EXCEEDED"
+    ],
+    "prunes": 1,
+    "compactions": 1,
+    "checkpoint": true,
+    "roleAfter": true,
+    "pruned": true,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "SKILL_POLICY_INTERNAL": {
+    "session": "session-29efe77c-9869-43d7-b3a4-bfd65558cc32",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "!skill"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "PRESSURE": {
+    "session": "session-44bcbbe8-9561-4e51-9f55-e14ac73aea43",
+    "models": [
+      "omo-fixture",
+      "omo-fixture"
+    ],
+    "efforts": [
+      null,
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "todo_write"
+    ],
+    "summaries": [
+      "omo-think"
+    ],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 1,
+    "checkpoint": true,
+    "roleAfter": true,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "BROWSER_PROVIDER": {
+    "session": "session-49309299-02ab-4d37-996d-39fe11e9cd1a",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "skill"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "BREAK_TOTAL": {
+    "session": "session-4940d764-09ff-406a-8d6c-eb70bc058f5b",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": true,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "subagent"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false,
+    "child": {
+      "session": "639a7a99-3caf-457c-b174-02f3d5652ed3",
+      "parent": "session-4940d764-09ff-406a-8d6c-eb70bc058f5b",
+      "tools": [
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob"
+      ],
+      "outcome": "aborted",
+      "turns": [
+        "aborted"
+      ],
+      "continued": false
+    }
+  },
+  "THINK_EXPLICIT": {
+    "session": "session-56300f70-287e-4495-9559-cbce5815b8c1",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        "low"
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "ROUTE_DENY": {
+    "session": "session-5becacd6-618f-46de-82bc-273035947e02",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        "low"
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "error"
+    ],
+    "failures": [
+      [
+        "SERVER",
+        503
+      ]
+    ],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [
+      "SERVER"
+    ],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "BREAK_DISABLED": {
+    "session": "session-5ca8280a-7d6f-4853-b511-f194e583545f",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "subagent"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false,
+    "child": {
+      "session": "e9bc333a-39c9-43f4-a52f-037909a2392d",
+      "parent": "session-5ca8280a-7d6f-4853-b511-f194e583545f",
+      "tools": [
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob"
+      ],
+      "outcome": "completed",
+      "turns": [
+        "completed"
+      ],
+      "continued": false
+    }
+  },
+  "THINK_CODE": {
+    "session": "session-60f4fc5a-c4ce-4547-87cc-df788be91694",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "SKILL_POLICY_PUBLIC": {
+    "session": "session-635c0c32-f9a9-4e4b-839c-3f6988900ba7",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "skill"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": true,
+    "hiddenLeaked": false
+  },
+  "SHELL_READ": {
+    "session": "session-64aebd90-bec2-4798-96f5-2d066f522e01",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": true,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "pwsh"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "ROUTE_DISABLED": {
+    "session": "session-64ee3c83-7d3a-43a7-b2e0-90fbe045c99a",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "low"
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        "low"
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "error"
+    ],
+    "failures": [
+      [
+        "SERVER",
+        503
+      ]
+    ],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [
+      "SERVER"
+    ],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "SHELL_OFF": {
+    "session": "session-674ed5cc-d3e2-42a0-9be1-68a487b945f0",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "pwsh"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "BROWSER_UNSELECTED": {
+    "session": "session-8f0d597d-04e7-4bf6-83a6-3108f983ccd0",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "!skill"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "ROUTE_ONE": {
+    "session": "session-94b0bd27-7d0c-45c0-8b70-2b3a6856e572",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        "low"
+      ],
+      [
+        "gpt-5.5-omo-test",
+        "medium"
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "error",
+      "error"
+    ],
+    "failures": [
+      [
+        "SERVER",
+        503
+      ],
+      [
+        "SERVER",
+        503
+      ]
+    ],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [
+      "SERVER",
+      "SERVER"
+    ],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "GIT_DEFAULT": {
+    "session": "session-9c19f8ea-24fb-4439-8eac-954f2f6c5657",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": true,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "skill"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "THINK_NATIVE": {
+    "session": "session-9d0bf8f3-5cda-48d6-a10d-a2875bee616c",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      "high"
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        null
+      ],
+      [
+        "omo-think",
+        "high"
+      ],
+      [
+        "omo-think",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "ROUTE_TWO": {
+    "session": "session-b9655bfd-e923-420d-a109-0748fceeb999",
+    "models": [
+      "omo-think",
+      "gpt-5.5-omo-test",
+      "omo-fixture"
+    ],
+    "efforts": [
+      "low",
+      "medium",
+      null
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        "low"
+      ],
+      [
+        "gpt-5.5-omo-test",
+        "medium"
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "error",
+      "error",
+      "completed"
+    ],
+    "failures": [
+      [
+        "SERVER",
+        503
+      ],
+      [
+        "SERVER",
+        503
+      ]
+    ],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [
+      "SERVER",
+      "SERVER"
+    ],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "THINK_UNSUPPORTED": {
+    "session": "session-d3f562cd-a46f-4404-9924-853d7e0994ae",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "BREAK_REPEAT": {
+    "session": "session-e17c7b97-b34d-44a1-87aa-5a89434b34fa",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": true,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "subagent",
+      "subagent",
+      "subagent"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false,
+    "child": {
+      "session": "68cc438b-044c-452d-8953-d0e36b5164c9",
+      "parent": "session-e17c7b97-b34d-44a1-87aa-5a89434b34fa",
+      "tools": [
+        "glob",
+        "glob",
+        "glob",
+        "glob",
+        "glob"
+      ],
+      "outcome": "aborted",
+      "turns": [
+        "aborted",
+        "completed"
+      ],
+      "continued": true
+    },
+    "newChild": {
+      "session": "5672a2f0-2fc3-4b0d-86c2-33d0689fa233",
+      "parent": "session-e17c7b97-b34d-44a1-87aa-5a89434b34fa",
+      "tools": [],
+      "outcome": "completed",
+      "turns": [
+        "completed"
+      ],
+      "continued": false
+    }
+  },
+  "THINK_DISABLED": {
+    "session": "session-e75eb2a9-5bae-4bb9-a9c3-27fa23717b64",
+    "models": [
+      "omo-think"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [
+      [
+        "omo-think",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "GIT_CONFIG": {
+    "session": "session-f439bd20-f26e-457e-8847-73aa90d41719",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": true,
+    "footer": true,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "skill"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  },
+  "PRESSURE_OFF": {
+    "session": "session-fd46dfbe-2532-43f8-ad35-6b6b625de1cd",
+    "models": [
+      "omo-fixture"
+    ],
+    "efforts": [
+      null
+    ],
+    "nativeSelection": [],
+    "shellHint": false,
+    "breakerNotified": false,
+    "git": false,
+    "footer": false,
+    "coauthor": false,
+    "turns": [
+      "completed"
+    ],
+    "failures": [],
+    "tools": [
+      "todo_write",
+      "read",
+      "glob"
+    ],
+    "summaries": [],
+    "attemptCodes": [],
+    "prunes": 0,
+    "compactions": 0,
+    "checkpoint": false,
+    "roleAfter": false,
+    "pruned": false,
+    "description": true,
+    "visible": false,
+    "hiddenLeaked": false
+  }
+}

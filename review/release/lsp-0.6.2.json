@@ -1,0 +1,67 @@
+{
+  "terminalDenial": {
+    "session": "session-ebe9eaa0-93cb-48e1-842c-304139e36fc8",
+    "denyGuard": true
+  },
+  "board": {
+    "session": "session-ff0dd932-fbbd-497c-a76c-5661eabb3146",
+    "tools": [
+      "team_task_create",
+      "team_task_create",
+      "!team_task_update",
+      "team_task_list",
+      "team_task_get",
+      "team_task_update",
+      "!team_task_update",
+      "team_task_update",
+      "team_task_get",
+      "team_task_update",
+      "team_task_update",
+      "team_task_list"
+    ],
+    "blockedClaimRejected": true,
+    "staleRevisionRejected": true,
+    "completed": [
+      {
+        "id": "task-1",
+        "status": "completed",
+        "revision": 3
+      },
+      {
+        "id": "task-2",
+        "status": "completed",
+        "revision": 3
+      }
+    ]
+  },
+  "image": {
+    "session": "session-18f753b6-1fee-45f2-89cf-dcbf14734e31",
+    "original": [
+      1024,
+      512
+    ],
+    "requested": [
+      256,
+      128
+    ],
+    "requestImageMaxDimension": 256,
+    "received": true,
+    "encodedBytes": 461
+  },
+  "lsp": {
+    "regular": "session-beaebc27-04af-4932-a2b5-320e2e68ca23",
+    "parent": "session-f2592523-f7a4-43a9-ac95-e61469d2d3a6",
+    "explore": "cd5209a3-bee8-4488-8bb4-5ed31a21117b",
+    "available": [
+      "mcp__lsp__diagnostics",
+      "mcp__lsp__find_references",
+      "mcp__lsp__goto_definition",
+      "mcp__lsp__prepare_rename",
+      "mcp__lsp__status",
+      "mcp__lsp__symbols"
+    ],
+    "foundDefinition": true,
+    "diagnosedInvalidAssignment": true,
+    "fileUnchanged": true
+  }
+}

@@ -1,0 +1,1475 @@
+{
+  "host": "0.3.0-rc.4",
+  "profile": "headless",
+  "source": "native DSH sessions + local model fixture",
+  "count": 48,
+  "childCount": 12,
+  "results": {
+    "UNREAD_WRITE": {
+      "session": "session-00f9879e-c59f-4086-b015-521b33aa460b",
+      "tools": "!write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "ROTATE": {
+      "session": "session-02ac3302-c331-4755-a141-4493872e6ded",
+      "tools": "subagent,subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "f6d14252-882b-4df4-aa0d-9005eb029f3d",
+        "c73b95cf-8d05-44c1-b248-5633b85d238f"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "f6d14252-882b-4df4-aa0d-9005eb029f3d",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        },
+        {
+          "id": "c73b95cf-8d05-44c1-b248-5633b85d238f",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "high",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "EDIT_ERROR": {
+      "session": "session-04fde8b0-f4a9-4899-82f9-ee5b7dfbd0bc",
+      "tools": "!edit",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "JOB_CANCEL": {
+      "session": "session-1457c5a4-01ae-405b-b6f7-37c8010058a4",
+      "tools": "pwsh,job_list,job_kill,job_output",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "INVALID": {
+      "session": "session-15890b0c-2b71-43e1-a046-7b0bdd281d45",
+      "tools": "!subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": true,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "GOAL_GET": {
+      "session": "session-1883b30b-ddd4-4fc9-8ca4-efa34c6f0800",
+      "tools": "get_goal,update_goal",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "845b2823-ce49-4b0b-b595-3acaa0010808",
+        "f77de95a-7835-4532-9c93-62e396451a0c"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "845b2823-ce49-4b0b-b595-3acaa0010808",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "high",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        },
+        {
+          "id": "f77de95a-7835-4532-9c93-62e396451a0c",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "REMINDERS": {
+      "session": "session-1d5f27bc-9d16-4ff5-89c6-a4f30a2fc7e1",
+      "tools": "glob,glob,glob,glob",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 3,
+        "category": 1,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "FALLBACK_OPTIONS": {
+      "session": "session-217664ff-56bf-44c2-9b79-f411765a155a",
+      "tools": "",
+      "turns": [
+        "error",
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "temperature": 0.13,
+          "maxTokens": 2801
+        },
+        {
+          "provider": "omo-fixture",
+          "model": "gpt-5.5-omo-test",
+          "reasoningEffort": "medium",
+          "temperature": 0.39,
+          "maxTokens": 2321
+        }
+      ],
+      "childRequests": []
+    },
+    "DELEGATE": {
+      "session": "session-2475f6e0-d4a5-45c7-bf97-13da263af46f",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "cd6e7e80-4952-4286-bb6c-84ee1ac5ca54"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "cd6e7e80-4952-4286-bb6c-84ee1ac5ca54",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "high",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "NO_REMINDERS": {
+      "session": "session-2761b81a-5f0e-4ac3-853e-8847b71292ce",
+      "tools": "glob,glob,glob,glob",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "NOTEPAD_DENY": {
+      "session": "session-2db3ace9-2125-4e4e-b282-e695b02cadb8",
+      "tools": "!write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "TODO": {
+      "session": "session-35c1cf08-f915-4554-88c1-9d0673376885",
+      "tools": "todo_write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "IMAGE": {
+      "session": "session-3851e852-d228-44c6-9ea2-b2f1eee497be",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "71ab3c34-5cb1-46b9-aed3-325ec8c0daf5"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "71ab3c34-5cb1-46b9-aed3-325ec8c0daf5",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-fixture",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": [
+            "read_image"
+          ]
+        }
+      ]
+    },
+    "SISYPHUS_DISABLED": {
+      "session": "session-54d5786f-fbeb-46e1-84d6-50bd795b312d",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "DISABLED_KEYWORD": {
+      "session": "session-575450aa-0c29-4c9c-9dfb-841291b30124",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "EXPANSION_FILTER": {
+      "session": "session-65939a47-2bae-4f45-9e8f-144973548f20",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "BUDGET": {
+      "session": "session-66201181-a747-4592-ae8d-a6055a0a5984",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "e9315be2-514a-4e7a-9069-90a937459330"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "e9315be2-514a-4e7a-9069-90a937459330",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "temperature": 0.27,
+              "maxTokens": 1777
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "READ_WRITE": {
+      "session": "session-66e8701c-9063-41a4-bddd-6d1248536f9e",
+      "tools": "read,write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "MCP_NATIVE": {
+      "session": "session-69c098ab-a3c9-496d-aa48-65a2c5eaf674",
+      "tools": "read,mcp__websearch__web_search_exa,mcp__context7__resolve-library-id,mcp__context7__query-docs,mcp__grep_app__searchGitHub,mcp__lsp__lsp_diagnostics",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        },
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "MCP_RESTRICTED": {
+      "session": "session-6a659309-8294-486f-8f29-c36d52ac3011",
+      "tools": "read,mcp__websearch__web_search_exa,mcp__grep_app__searchGitHub",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 2,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "GLOB": {
+      "session": "session-709ea3d6-c5e2-4d1a-a8df-acdda1b872c1",
+      "tools": "glob",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 1,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "HEPHAESTUS_OVERRIDE": {
+      "session": "session-7227ec37-1200-4074-a0d7-1a3b94435792",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "high",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "MCP_GROUP": {
+      "session": "session-8b21e359-fbab-4ba6-8fd1-249a5b611495",
+      "tools": "read,mcp__websearch__web_search_exa,mcp__context7__resolve-library-id,mcp__context7__query-docs,mcp__grep_app__searchGitHub,mcp__lsp__lsp_diagnostics",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 3,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        },
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "PLAN_FORMAT": {
+      "session": "session-8f0ec076-80ff-4e33-aa8b-d82a124c03ea",
+      "tools": "write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 2,
+        "normalized": true,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "EMPTY": {
+      "session": "session-90df83b8-0fc9-4aaa-8cea-bf1d7abcad90",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "1da0f8d9-4ebb-4ec9-b947-3645adffe447"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": true
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "1da0f8d9-4ebb-4ec9-b947-3645adffe447",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "high",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": [
+            "read"
+          ]
+        }
+      ]
+    },
+    "MCP_ERR": {
+      "session": "session-9ab89271-ed09-4b97-bea6-302a5022205c",
+      "tools": "read,!mcp__context7__query-docs",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        },
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "MCP_JSON": {
+      "session": "session-9f9c771b-9731-4f4c-a419-b41797a7455c",
+      "tools": "read,!mcp__context7__query-docs",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": true,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        },
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "PLANNER_DENY": {
+      "session": "session-a617a63e-387c-46c5-8df2-286c4984841c",
+      "tools": "!write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "DISABLED_HOOK": {
+      "session": "session-b1576cb1-c97c-468d-b59b-0f8d5f028429",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "LIMITED": {
+      "session": "session-b1f0b700-4515-4544-8cf4-7dc24a932c4b",
+      "tools": "!subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "SKILL_DEBUGGING": {
+      "session": "session-b45f9a35-ccb8-4778-b529-0575af13b25a",
+      "tools": "skill",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "GOAL_CREATE": {
+      "session": "session-b9b1da8f-b5e9-4c68-a5d9-b7cebb0a6aa2",
+      "tools": "create_goal,update_goal",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "HEPHAESTUS_BLOCKED": {
+      "session": "session-bc852e63-377a-4d3c-9b9d-9297d7759c8a",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "PLANNER_ALLOW": {
+      "session": "session-bdcbae68-c6f5-4ba3-b5a8-fe7cc380b0d7",
+      "tools": "write",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "JOB_OUTPUT": {
+      "session": "session-c388c337-3a24-4f44-94a4-4ecd580558a1",
+      "tools": "pwsh,job_list,job_output",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "ATLAS": {
+      "session": "session-caec6ef6-0bff-47d6-8f7c-d1057cef27c7",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "820419c4-5e4f-42cd-84ad-45ef2fd7772c"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "820419c4-5e4f-42cd-84ad-45ef2fd7772c",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "PROJECT": {
+      "session": "session-cd850965-e282-4388-9baf-08ce78a2d3a3",
+      "tools": "read,read",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "MCP_CHILD": {
+      "session": "session-cf672525-6e69-4f0a-9402-49dd4347a4b9",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "a12a9a75-51d1-4932-851e-6fa069fd5f52"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "a12a9a75-51d1-4932-851e-6fa069fd5f52",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": [
+            "read",
+            "mcp__websearch__web_search_exa",
+            "mcp__context7__resolve-library-id",
+            "mcp__context7__query-docs",
+            "mcp__grep_app__searchGitHub",
+            "mcp__lsp__lsp_diagnostics"
+          ]
+        }
+      ]
+    },
+    "MODEL_CHAIN": {
+      "session": "session-da8b08e7-36e4-4e8a-a87c-8188cc44a500",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "high",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "PERMISSION_MENTION": {
+      "session": "session-dce95a84-253c-4a55-a166-f59e6752f8ec",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "AUTO_OFF": {
+      "session": "session-e077c06e-90aa-4c66-a56d-8634545dd9d5",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "FALLBACK": {
+      "session": "session-ef7977d0-494f-477a-8191-11ea7e8537d8",
+      "tools": "",
+      "turns": [
+        "error",
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        },
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "PERMISSIONS": {
+      "session": "session-f239b289-23d3-4cca-b3d9-f79bc5651c6b",
+      "tools": "!write,!pwsh,!web_fetch,!subagent,!glob,!grep,read",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "GREP": {
+      "session": "session-f7a12b16-d9c9-4a9f-a299-b441588955e5",
+      "tools": "grep",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 1,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "ROLE_CATEGORY": {
+      "session": "session-f91b4ed3-695b-4c15-9e3d-4e1c00271a74",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "3887f99b-5b91-4a7e-8a51-f3ce42cc0718"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "3887f99b-5b91-4a7e-8a51-f3ce42cc0718",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "temperature": 0.27,
+              "maxTokens": 1777
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "MODEL_CATEGORY": {
+      "session": "session-f9dd8996-320a-425e-8e85-a19964dcfe27",
+      "tools": "subagent",
+      "turns": [
+        "completed"
+      ],
+      "children": [
+        "02df0b27-98c1-413d-91e1-035650327c3e"
+      ],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": [
+        {
+          "id": "02df0b27-98c1-413d-91e1-035650327c3e",
+          "routes": [
+            {
+              "provider": "omo-fixture",
+              "model": "omo-think",
+              "reasoningEffort": "low",
+              "maxTokens": 4096
+            }
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "DENIED_PROVIDER": {
+      "session": "session-fcd97d39-17c3-44c7-8f3e-ff7e25e481ab",
+      "tools": "",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-fixture",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    },
+    "EDIT": {
+      "session": "session-fcdbc2f0-0b5d-4d6a-9972-c315d9e0fab1",
+      "tools": "read,edit",
+      "turns": [
+        "completed"
+      ],
+      "children": [],
+      "reminders": {
+        "usage": 0,
+        "category": 0,
+        "plan": 0,
+        "normalized": false,
+        "json": false,
+        "retry": false,
+        "empty": false
+      },
+      "requests": [
+        {
+          "provider": "omo-fixture",
+          "model": "omo-think",
+          "reasoningEffort": "low",
+          "maxTokens": 4096
+        }
+      ],
+      "childRequests": []
+    }
+  }
+}

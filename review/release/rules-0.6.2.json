@@ -1,0 +1,182 @@
+{
+  "EXCLUDE": {
+    "session": "session-20e483e3-50a7-49fc-8629-0a5d233dfa0d",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "read"
+    ],
+    "notices": [
+      "[Rule: src/.cursor/rules/sub.mdc]\n[Match: alwaysApply]\nQA_RULE_SUB",
+      "[Rule: .github/copilot-instructions.md]\n[Match: copilot-instructions (always apply)]\nQA_RULE_COPILOT",
+      "[Rule: .cursor/rules/deep/other.md]\n[Match: glob: *.ts]\nQA_RULE_COMMON",
+      "[Rule: .github/instructions/ts.instructions.md]\n[Match: glob: **/*.ts]\nQA_RULE_TYPED"
+    ],
+    "tokens": [
+      "QA_RULE_SUB",
+      "QA_RULE_COPILOT",
+      "QA_RULE_COMMON",
+      "QA_RULE_TYPED"
+    ],
+    "reopen": []
+  },
+  "PLAIN": {
+    "session": "session-56771d34-8c83-4cba-91f0-88e5b0fe2776",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "read"
+    ],
+    "notices": [
+      "[Rule: src/.cursor/rules/sub.mdc]\n[Match: alwaysApply]\nQA_RULE_SUB",
+      "[Rule: .github/copilot-instructions.md]\n[Match: copilot-instructions (always apply)]\nQA_RULE_COPILOT",
+      "[Rule: .cursor/rules/root.mdc]\n[Match: alwaysApply]\nQA_RULE_COMMON"
+    ],
+    "tokens": [
+      "QA_RULE_SUB",
+      "QA_RULE_COPILOT",
+      "QA_RULE_COMMON"
+    ],
+    "reopen": []
+  },
+  "MATCH": {
+    "session": "session-577c76d3-1ef7-4dca-8db3-651e7e8438b3",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      "read",
+      "edit",
+      "read"
+    ],
+    "notices": [
+      "[Rule: src/.cursor/rules/sub.mdc]\n[Match: alwaysApply]\nQA_RULE_SUB",
+      "[Rule: .github/copilot-instructions.md]\n[Match: copilot-instructions (always apply)]\nQA_RULE_COPILOT",
+      "[Rule: .claude/rules/ts.md]\n[Match: glob: src/*.ts]\nQA_RULE_SOURCE",
+      "[Rule: .cursor/rules/deep/other.md]\n[Match: glob: *.ts]\nQA_RULE_COMMON",
+      "[Rule: .github/instructions/ts.instructions.md]\n[Match: glob: **/*.ts]\nQA_RULE_TYPED"
+    ],
+    "tokens": [
+      "QA_RULE_SUB",
+      "QA_RULE_COPILOT",
+      "QA_RULE_SOURCE",
+      "QA_RULE_COMMON",
+      "QA_RULE_TYPED"
+    ],
+    "reopen": [
+      [
+        "QA_RULE_SUB",
+        "QA_RULE_COPILOT",
+        "QA_RULE_SOURCE",
+        "QA_RULE_COMMON",
+        "QA_RULE_TYPED"
+      ],
+      [
+        "QA_RULE_SUB",
+        "QA_RULE_COPILOT",
+        "QA_RULE_SOURCE",
+        "QA_RULE_COMMON",
+        "QA_RULE_TYPED"
+      ]
+    ]
+  },
+  "WRITE": {
+    "session": "session-692ed982-6ca8-42e8-b3a5-a54bfd4ab3df",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "write"
+    ],
+    "notices": [
+      "[Rule: .cursor/rules/deep/other.md]\n[Match: glob: *.ts]\nQA_RULE_COMMON",
+      "[Rule: .github/instructions/ts.instructions.md]\n[Match: glob: **/*.ts]\nQA_RULE_TYPED",
+      "[Rule: .github/copilot-instructions.md]\n[Match: copilot-instructions (always apply)]\nQA_RULE_COPILOT"
+    ],
+    "tokens": [
+      "QA_RULE_COMMON",
+      "QA_RULE_TYPED",
+      "QA_RULE_COPILOT"
+    ],
+    "reopen": []
+  },
+  "OFF": {
+    "session": "session-79c3dfeb-243a-4e0a-8f68-9fc3fe4c8c81",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "read"
+    ],
+    "notices": [],
+    "tokens": [],
+    "reopen": []
+  },
+  "NESTED": {
+    "session": "session-7d6f1bbd-a952-4a2d-bd08-35ebcfc58e1b",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "read"
+    ],
+    "notices": [
+      "[Rule: src/nested/.cursor/rules/inner.md]\n[Match: alwaysApply]\nQA_RULE_INNER"
+    ],
+    "tokens": [
+      "QA_RULE_INNER"
+    ],
+    "reopen": []
+  },
+  "DENY": {
+    "session": "session-81d1caa1-1b3b-4e6f-a203-176a26e8e8f2",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "write"
+    ],
+    "notices": [],
+    "tokens": [],
+    "reopen": []
+  },
+  "HOOK": {
+    "session": "session-c8344421-1c8b-478d-a24b-bef2fc6218dc",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "read"
+    ],
+    "notices": [],
+    "tokens": [],
+    "reopen": []
+  },
+  "PATCH": {
+    "session": "session-fd7c3631-a0a9-4d20-ae25-c03a868587cd",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      "apply_patch"
+    ],
+    "notices": [
+      "[Rule: src/.cursor/rules/sub.mdc]\n[Match: alwaysApply]\nQA_RULE_SUB",
+      "[Rule: .github/copilot-instructions.md]\n[Match: copilot-instructions (always apply)]\nQA_RULE_COPILOT",
+      "[Rule: .claude/rules/ts.md]\n[Match: glob: src/*.ts]\nQA_RULE_SOURCE",
+      "[Rule: .cursor/rules/deep/other.md]\n[Match: glob: *.ts]\nQA_RULE_COMMON",
+      "[Rule: .github/instructions/ts.instructions.md]\n[Match: glob: **/*.ts]\nQA_RULE_TYPED"
+    ],
+    "tokens": [
+      "QA_RULE_SUB",
+      "QA_RULE_COPILOT",
+      "QA_RULE_SOURCE",
+      "QA_RULE_COMMON",
+      "QA_RULE_TYPED"
+    ],
+    "reopen": []
+  }
+}

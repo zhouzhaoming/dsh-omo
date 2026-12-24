@@ -1,0 +1,683 @@
+{
+  "parents": {
+    "PAIR": {
+      "id": "session-13b9c3bd-86bd-418a-aa7f-c5faeb022f77",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "636b9ec7-a46c-4ba9-80bd-64b594749e44",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "89e309b5-dd31-409f-b61b-19e10bc4c1c6",
+          "reason": "completed"
+        }
+      ]
+    },
+    "NEGATIVE": {
+      "id": "session-1af33a43-f433-4429-8b2c-c78ca0b223d3",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "57534bcd-ce09-407b-b85d-337cd69df1ca",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "86c88bc7-e308-4ccc-a9c2-f86704fb73df",
+          "reason": "completed"
+        }
+      ]
+    },
+    "DOUBLE": {
+      "id": "session-225bdb38-d8d9-46f6-b597-ea563d751485",
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle",
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "91dae450-a842-407b-bbf7-d085c4422a6d",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "d1810344-37bb-4859-a045-2b2d6f7cebe4",
+          "reason": "completed"
+        },
+        {
+          "role": "explore",
+          "id": "69c0edb5-8807-4fe7-8316-b3532bf329ad",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "7d212b85-33be-4236-bd58-ed58e0b9f2ec",
+          "reason": "completed"
+        }
+      ]
+    },
+    "BACKUP": {
+      "id": "session-25aea1df-185e-465d-9420-faa4fa2fe21d",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + metis"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "7ab62124-c48b-422c-891b-d5f70cfe0725",
+          "reason": "completed"
+        },
+        {
+          "role": "metis",
+          "id": "354a12ef-7389-4ae2-b5a0-bf62a2d1444d",
+          "reason": "completed"
+        }
+      ]
+    },
+    "NOHOOK": {
+      "id": "session-3a48ef7b-ca84-42f3-b974-1cddeff5c25b",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "SERIAL": {
+      "id": "session-45215d2d-a008-4a59-a692-6871bd59ffe9",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "d15a2c43-6898-4c6e-807b-93c1e970a9f3",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "25ce9385-800e-46e2-a183-f83aa7deb0b1",
+          "reason": "completed"
+        }
+      ]
+    },
+    "MODELS": {
+      "id": "session-4e577976-bbf2-4af0-9122-d7261d773293",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "702f5beb-e9b8-4e98-89b2-8f0278c8c927",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "3cbbe041-dc38-44c8-82a7-7ac3f44a9635",
+          "reason": "completed"
+        }
+      ]
+    },
+    "PLANNER": {
+      "id": "session-598d1db3-502d-4b35-aab6-7261f90805db",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "ONLINE": {
+      "id": "session-6b14410f-34ae-4bbe-93ed-8b7ba14b7194",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · librarian + oracle"
+      ],
+      "links": [
+        {
+          "role": "librarian",
+          "id": "e480996b-1f0e-402b-8104-36565bc25246",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "111dafad-ccf4-4891-a4dc-a665708da0cd",
+          "reason": "completed"
+        }
+      ]
+    },
+    "CODE": {
+      "id": "session-72fa937d-12f8-429b-be54-b544259732cf",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "AUTO": {
+      "id": "session-7597ff69-ce72-418a-a812-e8558fd26732",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "19eeaf5f-47c4-4232-b5bb-83f69df0fcb8",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "60257321-5c76-40e1-84ba-c880c5b9a3c3",
+          "reason": "completed"
+        }
+      ]
+    },
+    "MIRROR": {
+      "id": "session-7f876140-bcbf-4626-84b2-494a357d7a93",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · librarian + oracle"
+      ],
+      "links": [
+        {
+          "role": "librarian",
+          "id": "3008045b-dc77-472d-a36d-994ef960e442",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "14e7d7df-21d4-4a12-8389-7eaf5f643820",
+          "reason": "completed"
+        }
+      ]
+    },
+    "NOKEY": {
+      "id": "session-84a8e47e-dd06-46d9-9f05-9616e5c339a5",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "DUP": {
+      "id": "session-8878dccf-4c7b-4f8f-8cd0-3be34051fa1d",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "d2062137-d432-46bf-83af-398726a3cbc5",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "1359a29d-d16d-40ed-ba11-cdc44a180cb1",
+          "reason": "completed"
+        }
+      ]
+    },
+    "FEW": {
+      "id": "session-8d4c5e28-9814-47d3-a58a-fbe24b423f23",
+      "turns": [
+        "error"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "LIMIT": {
+      "id": "session-a1809ee7-93c8-441f-b5c7-0e3410382ccb",
+      "turns": [
+        "error"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "NORMAL": {
+      "id": "session-c875c174-5360-49bd-95bd-8e3d6c912bf8",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "CUSTOM": {
+      "id": "session-e8f9f7d7-3bf0-4223-9643-048cfbad30c9",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "75f3f0fc-0fd4-4fdf-96ba-44e676d42833",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "ede88eaf-4f0c-47d9-b38d-81f95f8db850",
+          "reason": "completed"
+        }
+      ]
+    },
+    "OFF": {
+      "id": "session-f22b9546-42f8-4604-b3bd-5cf0ee8b5d9d",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "DENY": {
+      "id": "session-f844cbae-2815-40f8-8244-89ee3624f89f",
+      "turns": [
+        "error"
+      ],
+      "summaries": [],
+      "links": []
+    },
+    "FAILED": {
+      "id": "session-f98b13b2-409c-4f7a-9ed3-584be0ef46e3",
+      "turns": [
+        "completed"
+      ],
+      "summaries": [
+        "OMO · ULW · explore + oracle (error)"
+      ],
+      "links": [
+        {
+          "role": "explore",
+          "id": "b92b3e7a-139e-4ec1-9d88-dd1643d9a0f6",
+          "reason": "completed"
+        },
+        {
+          "role": "oracle",
+          "id": "b955372d-b838-46fb-9ee3-5a534f5832c0",
+          "reason": "error"
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "key": "ONLINE",
+      "id": "111dafad-ccf4-4891-a4dc-a665708da0cd",
+      "parent": "session-6b14410f-34ae-4bbe-93ed-8b7ba14b7194",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075189652,
+      "end": 1798075189980
+    },
+    {
+      "key": "DUP",
+      "id": "1359a29d-d16d-40ed-ba11-cdc44a180cb1",
+      "parent": "session-8878dccf-4c7b-4f8f-8cd0-3be34051fa1d",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075218335,
+      "end": 1798075218699
+    },
+    {
+      "key": "MIRROR",
+      "id": "14e7d7df-21d4-4a12-8389-7eaf5f643820",
+      "parent": "session-7f876140-bcbf-4626-84b2-494a357d7a93",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075192402,
+      "end": 1798075192665
+    },
+    {
+      "key": "AUTO",
+      "id": "19eeaf5f-47c4-4232-b5bb-83f69df0fcb8",
+      "parent": "session-7597ff69-ce72-418a-a812-e8558fd26732",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075205590,
+      "end": 1798075205825
+    },
+    {
+      "key": "SERIAL",
+      "id": "25ce9385-800e-46e2-a183-f83aa7deb0b1",
+      "parent": "session-45215d2d-a008-4a59-a692-6871bd59ffe9",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075199120,
+      "end": 1798075199881
+    },
+    {
+      "key": "MIRROR",
+      "id": "3008045b-dc77-472d-a36d-994ef960e442",
+      "parent": "session-7f876140-bcbf-4626-84b2-494a357d7a93",
+      "role": "librarian",
+      "label": "Librarian · ULW · 检索公开资料",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075192392,
+      "end": 1798075192654
+    },
+    {
+      "key": "BACKUP",
+      "id": "354a12ef-7389-4ae2-b5a0-bf62a2d1444d",
+      "parent": "session-25aea1df-185e-465d-9420-faa4fa2fe21d",
+      "role": "metis",
+      "label": "Metis · ULW · 澄清约束与验收条件",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075232673,
+      "end": 1798075232973
+    },
+    {
+      "key": "MODELS",
+      "id": "3cbbe041-dc38-44c8-82a7-7ac3f44a9635",
+      "parent": "session-4e577976-bbf2-4af0-9122-d7261d773293",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "gpt-5.5-omo-test",
+      "reasoningEffort": "medium",
+      "start": 1798075249267,
+      "end": 1798075249499
+    },
+    {
+      "key": "NEGATIVE",
+      "id": "57534bcd-ce09-407b-b85d-337cd69df1ca",
+      "parent": "session-1af33a43-f433-4429-8b2c-c78ca0b223d3",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075195166,
+      "end": 1798075195398
+    },
+    {
+      "key": "AUTO",
+      "id": "60257321-5c76-40e1-84ba-c880c5b9a3c3",
+      "parent": "session-7597ff69-ce72-418a-a812-e8558fd26732",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075205603,
+      "end": 1798075205832
+    },
+    {
+      "key": "PAIR",
+      "id": "636b9ec7-a46c-4ba9-80bd-64b594749e44",
+      "parent": "session-13b9c3bd-86bd-418a-aa7f-c5faeb022f77",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075185965,
+      "end": 1798075186924
+    },
+    {
+      "key": "AGAIN",
+      "id": "69c0edb5-8807-4fe7-8316-b3532bf329ad",
+      "parent": "session-225bdb38-d8d9-46f6-b597-ea563d751485",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075215304,
+      "end": 1798075215600
+    },
+    {
+      "key": "MODELS",
+      "id": "702f5beb-e9b8-4e98-89b2-8f0278c8c927",
+      "parent": "session-4e577976-bbf2-4af0-9122-d7261d773293",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-think",
+      "reasoningEffort": "low",
+      "start": 1798075249257,
+      "end": 1798075249482
+    },
+    {
+      "key": "CUSTOM",
+      "id": "75f3f0fc-0fd4-4fdf-96ba-44e676d42833",
+      "parent": "session-e8f9f7d7-3bf0-4223-9643-048cfbad30c9",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075202676,
+      "end": 1798075202984
+    },
+    {
+      "key": "BACKUP",
+      "id": "7ab62124-c48b-422c-891b-d5f70cfe0725",
+      "parent": "session-25aea1df-185e-465d-9420-faa4fa2fe21d",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075232661,
+      "end": 1798075232911
+    },
+    {
+      "key": "AGAIN",
+      "id": "7d212b85-33be-4236-bd58-ed58e0b9f2ec",
+      "parent": "session-225bdb38-d8d9-46f6-b597-ea563d751485",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075215326,
+      "end": 1798075215609
+    },
+    {
+      "key": "NEGATIVE",
+      "id": "86c88bc7-e308-4ccc-a9c2-f86704fb73df",
+      "parent": "session-1af33a43-f433-4429-8b2c-c78ca0b223d3",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075195188,
+      "end": 1798075195464
+    },
+    {
+      "key": "PAIR",
+      "id": "89e309b5-dd31-409f-b61b-19e10bc4c1c6",
+      "parent": "session-13b9c3bd-86bd-418a-aa7f-c5faeb022f77",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075185983,
+      "end": 1798075186955
+    },
+    {
+      "key": "DOUBLE",
+      "id": "91dae450-a842-407b-bbf7-d085c4422a6d",
+      "parent": "session-225bdb38-d8d9-46f6-b597-ea563d751485",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075208688,
+      "end": 1798075209016
+    },
+    {
+      "key": "FAILED",
+      "id": "b92b3e7a-139e-4ec1-9d88-dd1643d9a0f6",
+      "parent": "session-f98b13b2-409c-4f7a-9ed3-584be0ef46e3",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075251944,
+      "end": 1798075252232
+    },
+    {
+      "key": "FAILED",
+      "id": "b955372d-b838-46fb-9ee3-5a534f5832c0",
+      "parent": "session-f98b13b2-409c-4f7a-9ed3-584be0ef46e3",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "error"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075251954,
+      "end": 1798075252225
+    },
+    {
+      "key": "SERIAL",
+      "id": "d15a2c43-6898-4c6e-807b-93c1e970a9f3",
+      "parent": "session-45215d2d-a008-4a59-a692-6871bd59ffe9",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075198150,
+      "end": 1798075199102
+    },
+    {
+      "key": "DOUBLE",
+      "id": "d1810344-37bb-4859-a045-2b2d6f7cebe4",
+      "parent": "session-225bdb38-d8d9-46f6-b597-ea563d751485",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075208704,
+      "end": 1798075209041
+    },
+    {
+      "key": "DUP",
+      "id": "d2062137-d432-46bf-83af-398726a3cbc5",
+      "parent": "session-8878dccf-4c7b-4f8f-8cd0-3be34051fa1d",
+      "role": "explore",
+      "label": "Explore · ULW · 检索相关上下文",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075218324,
+      "end": 1798075218675
+    },
+    {
+      "key": "ONLINE",
+      "id": "e480996b-1f0e-402b-8104-36565bc25246",
+      "parent": "session-6b14410f-34ae-4bbe-93ed-8b7ba14b7194",
+      "role": "librarian",
+      "label": "Librarian · ULW · 检索公开资料",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075189636,
+      "end": 1798075189961
+    },
+    {
+      "key": "CUSTOM",
+      "id": "ede88eaf-4f0c-47d9-b38d-81f95f8db850",
+      "parent": "session-e8f9f7d7-3bf0-4223-9643-048cfbad30c9",
+      "role": "oracle",
+      "label": "Oracle · ULW · 复核方案与风险",
+      "turns": [
+        "completed"
+      ],
+      "model": "omo-fixture",
+      "start": 1798075202693,
+      "end": 1798075202965
+    }
+  ]
+}

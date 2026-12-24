@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OMO",
+    "description": "由 oh-my-openagent（OmO）移植到 DeepSeek Harness。复用 DSH 原生模型和子代理，支持角色切换、分类委派、提示词编辑和 ULW 并行任务。"
+  }
+}

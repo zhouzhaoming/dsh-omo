@@ -1,0 +1,485 @@
+{
+  "UNPROTECTED": {
+    "session": "session-0e885f57-78a2-4ad7-b4ca-d2ccc5c51f34",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "detailed"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "ALL": {
+    "session": "session-1994bdf1-2c37-4996-b9e0-a9f22b05f8aa",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 0,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "BIGGEST": {
+    "session": "session-220b943c-dada-4aa4-bc2b-a457dfeb2e0a",
+    "changes": [
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "OFF": {
+    "session": "session-405423db-6c97-4923-9c9c-cbd75f1d9078",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "ON": {
+    "session": "session-41f607fc-cfb7-44c6-a57b-a65fa9913209",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "detailed"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed",
+      "completed"
+    ]
+  },
+  "NORMAL": {
+    "session": "session-635d2bc2-0e72-43e8-a791-d496f512978e",
+    "changes": [],
+    "errors": 0,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "DISABLED": {
+    "session": "session-642a9c66-697e-4b97-8675-a2a0cf93c31b",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "WIREUNKNOWN": {
+    "wire": {
+      "path": "/v1/messages",
+      "model": "omo-wire",
+      "codes": [
+        "CONTEXT_WINDOW_EXCEEDED"
+      ],
+      "pruned": true,
+      "checkpoint": true
+    },
+    "session": "session-747d09fb-0414-41d8-896f-5a2b73150846",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "WIREREPEAT": {
+    "wire": {
+      "path": "/v1/messages",
+      "model": "omo-wire",
+      "codes": [
+        "CONTEXT_WINDOW_EXCEEDED",
+        "CONTEXT_WINDOW_EXCEEDED"
+      ],
+      "pruned": true,
+      "checkpoint": true
+    },
+    "session": "session-78606334-637e-4029-b5f5-499374c2ac3f",
+    "changes": [
+      {
+        "index": 1,
+        "mode": "native"
+      },
+      {
+        "index": 0,
+        "mode": "native"
+      }
+    ],
+    "errors": 2,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "RECENT": {
+    "session": "session-86a838bd-1698-482c-bde9-445145b2a95a",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "PROTECTED": {
+    "session": "session-87cbbd4a-ddc4-4048-abcf-dc414301d395",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "REPEAT": {
+    "session": "session-8c8151cc-d26c-4b19-ba1b-4f8d75f46e7d",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "detailed"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 2,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "STRATEGY": {
+    "session": "session-b11b9dfb-05b3-4301-acc7-da7666681fdc",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "AGGRESSIVE": {
+    "session": "session-b8affb49-e643-4f16-a334-e50e67518b57",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "BYPASS": {
+    "session": "session-ba567330-bd5f-442c-937e-0108e3589ac3",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "WIREOFF": {
+    "wire": {
+      "path": "/v1/messages",
+      "model": "omo-wire",
+      "codes": [
+        "CONTEXT_WINDOW_EXCEEDED"
+      ],
+      "pruned": true,
+      "checkpoint": true
+    },
+    "session": "session-bd457174-d57c-4b7a-afa6-4a1f020f324e",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "DETAILED": {
+    "session": "session-c5a8de09-c781-4489-b72e-fb0b32642b5a",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "detailed"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "TRUNCATOR": {
+    "session": "session-cc6612d0-5615-4608-b287-a38550fcb2ad",
+    "changes": [],
+    "errors": 0,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "ANTHROPIC": {
+    "session": "session-d403de13-0d9a-4802-b427-7296c44c99bf",
+    "changes": [
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "WIREHOOK": {
+    "wire": {
+      "path": "/v1/messages",
+      "model": "omo-wire",
+      "codes": [
+        "CONTEXT_WINDOW_EXCEEDED"
+      ],
+      "pruned": true,
+      "checkpoint": true
+    },
+    "session": "session-e8e5de5e-dc21-449e-836d-332d65632206",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "SILENT": {
+    "session": "session-ea491289-9ac8-46a6-b3f5-e1a404d83943",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "off"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "MISSING": {
+    "session": "session-edb96840-a30a-4f41-8b82-8de7c29f0741",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "MINIMAL": {
+    "session": "session-ef2ff758-8af8-4126-a378-6e97c0f46a87",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "minimal"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "HOOK": {
+    "session": "session-f2698def-c2c7-4890-aa1c-10c4eed44a0c",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "WIRE": {
+    "wire": {
+      "path": "/v1/messages",
+      "model": "omo-wire",
+      "codes": [
+        "CONTEXT_WINDOW_EXCEEDED"
+      ],
+      "pruned": true,
+      "checkpoint": false
+    },
+    "session": "session-f41411ff-71c8-4bbf-a9ac-e4f3925f86a3",
+    "changes": [
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 0,
+    "turns": [
+      "completed"
+    ]
+  },
+  "PARTIAL": {
+    "session": "session-f967f10b-630c-4bd5-98f3-c2893d99cd79",
+    "changes": [
+      {
+        "index": 1,
+        "mode": "native"
+      },
+      {
+        "index": 0,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  },
+  "EQUAL": {
+    "session": "session-f98adb5f-5182-4c42-a907-33c859088edd",
+    "changes": [
+      {
+        "index": 0,
+        "mode": "native"
+      },
+      {
+        "index": 1,
+        "mode": "native"
+      }
+    ],
+    "errors": 1,
+    "summaries": 1,
+    "turns": [
+      "completed"
+    ]
+  }
+}

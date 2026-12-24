@@ -1,0 +1,103 @@
+{
+  "NOHOOK": {
+    "id": "session-17cc91b5-4628-40be-9375-c0e0e6e96860",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 0,
+    "custom": false
+  },
+  "DENY": {
+    "id": "session-2bae059b-c92a-415a-b8f9-f453f0b4fa1c",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 1,
+    "warnings": 0,
+    "custom": false
+  },
+  "OFF": {
+    "id": "session-2dbf888b-abd4-4dc7-b88b-4277a8d74fb0",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 0,
+    "custom": false
+  },
+  "CLEAN": {
+    "id": "session-2f2b0414-f6a2-4cef-ae2a-62530034b4ed",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 0,
+    "custom": false
+  },
+  "DISABLED": {
+    "id": "session-4c82e915-d4c5-40af-a051-be5c047552d5",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 0,
+    "custom": false
+  },
+  "CUSTOM": {
+    "id": "session-52ee6fd4-ea06-470a-ad3d-f71e7f985119",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 1,
+    "custom": true
+  },
+  "FAIL": {
+    "id": "session-6a0bcb06-b9af-41b2-8d91-54551faa058d",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 1,
+    "warnings": 0,
+    "custom": false
+  },
+  "DEFAULT": {
+    "id": "session-81de706e-8f9f-4772-b90a-14a0cdce4abf",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 1,
+    "custom": false
+  },
+  "REPEAT": {
+    "id": "session-d8f5d057-ed98-4727-9e84-4fe7ef94a026",
+    "tools": [
+      "read",
+      "edit",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 1,
+    "custom": true
+  },
+  "UNCHANGED": {
+    "id": "session-eb85926a-f411-453a-b339-64f21900af7f",
+    "tools": [
+      "read",
+      "edit"
+    ],
+    "failed": 0,
+    "warnings": 0,
+    "custom": false
+  }
+}

@@ -1,0 +1,991 @@
+{
+  "PEER": {
+    "session": "f51d01a1-149a-459a-b691-a373de5fd2f0",
+    "parent": "session-284d5222-aa02-4a6a-9fa2-2e141b4e3f37",
+    "turns": [
+      "completed"
+    ],
+    "journal": 0,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Shared",
+        "description": "Shared",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-284d5222-aa02-4a6a-9fa2-2e141b4e3f37",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "error": "Error: task mutation requires its owner or Team Lead"
+      }
+    ]
+  },
+  "NATIVE": {
+    "session": "session-198ff67a-783d-4c70-90cf-7b90092d54bb",
+    "turns": [
+      "completed"
+    ],
+    "journal": 1,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      false
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Other",
+        "description": "No extra data",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": []
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Other",
+        "description": "No extra data",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": []
+      }
+    ]
+  },
+  "MEMBER": {
+    "session": "session-284d5222-aa02-4a6a-9fa2-2e141b4e3f37",
+    "turns": [
+      "completed"
+    ],
+    "journal": 1,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Shared",
+        "description": "Shared",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-284d5222-aa02-4a6a-9fa2-2e141b4e3f37",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "delegated": true
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Shared",
+        "description": "Shared",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-284d5222-aa02-4a6a-9fa2-2e141b4e3f37",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      }
+    ]
+  },
+  "SEPARATE": {
+    "session": "session-690dd64b-310e-4fc4-92c9-7e422f0588c8",
+    "turns": [
+      "completed"
+    ],
+    "journal": 1,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Other",
+        "description": "No extra data",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-690dd64b-310e-4fc4-92c9-7e422f0588c8"
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Other",
+        "description": "No extra data",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-690dd64b-310e-4fc4-92c9-7e422f0588c8"
+      }
+    ]
+  },
+  "FIELDS": {
+    "session": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "journal": 5,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Root",
+        "description": "Root",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "id": "task-2",
+        "revision": 1,
+        "subject": "Second",
+        "description": "Second",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+      },
+      {
+        "id": "task-3",
+        "revision": 1,
+        "subject": "Third",
+        "description": "Third",
+        "status": "pending",
+        "blockedBy": [
+          "task-1"
+        ],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+      },
+      {
+        "id": "task-3",
+        "revision": 2,
+        "subject": "Third",
+        "description": "Third",
+        "status": "pending",
+        "blockedBy": [
+          "task-1",
+          "task-2"
+        ],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "Root",
+        "description": "Root",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+        "active_form": "Checking",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 2,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2",
+          "task-3"
+        ]
+      },
+      {
+        "error": "Error: stale team task \"task-1\" revision 1; current revision is 2"
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "Root",
+        "description": "Root",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+        "active_form": "Checking",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 2,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2",
+          "task-3"
+        ]
+      },
+      {
+        "id": "task-3",
+        "revision": 2,
+        "subject": "Third",
+        "description": "Third",
+        "status": "pending",
+        "blockedBy": [
+          "task-1",
+          "task-2"
+        ],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-1",
+            "revision": 2,
+            "subject": "Root",
+            "description": "Root",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+            "active_form": "Checking",
+            "repo_url": "https://example.com/project",
+            "parent_id": "original",
+            "metadata": {
+              "score": 2,
+              "nested": {
+                "ok": true
+              }
+            },
+            "blocks": [
+              "task-2",
+              "task-3"
+            ]
+          },
+          {
+            "id": "task-2",
+            "revision": 1,
+            "subject": "Second",
+            "description": "Second",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+          }
+        ],
+        "nextCursor": 2
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-3",
+            "revision": 2,
+            "subject": "Third",
+            "description": "Third",
+            "status": "pending",
+            "blockedBy": [
+              "task-1",
+              "task-2"
+            ],
+            "writeScopes": [],
+            "ready": false,
+            "writeScopeWarnings": [],
+            "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+          }
+        ]
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "Root",
+        "description": "Root",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+        "active_form": "Checking",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 2,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2",
+          "task-3"
+        ]
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-1",
+            "revision": 2,
+            "subject": "Root",
+            "description": "Root",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3",
+            "active_form": "Checking",
+            "repo_url": "https://example.com/project",
+            "parent_id": "original",
+            "metadata": {
+              "score": 2,
+              "nested": {
+                "ok": true
+              }
+            },
+            "blocks": [
+              "task-2",
+              "task-3"
+            ]
+          },
+          {
+            "id": "task-2",
+            "revision": 1,
+            "subject": "Second",
+            "description": "Second",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+          },
+          {
+            "id": "task-3",
+            "revision": 2,
+            "subject": "Third",
+            "description": "Third",
+            "status": "pending",
+            "blockedBy": [
+              "task-1",
+              "task-2"
+            ],
+            "writeScopes": [],
+            "ready": false,
+            "writeScopeWarnings": [],
+            "thread_id": "session-87ccdf48-24a7-46dd-bd06-8ad5e55f10d3"
+          }
+        ]
+      }
+    ]
+  },
+  "DENY": {
+    "session": "session-88f0d2ad-5888-4e07-b9d0-a935dd6a274e",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "journal": 1,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Old",
+        "description": "Old",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-88f0d2ad-5888-4e07-b9d0-a935dd6a274e",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "error": "Error: OMO permission denied: team_task_update"
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Old",
+        "description": "Old",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-88f0d2ad-5888-4e07-b9d0-a935dd6a274e",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Old",
+        "description": "Old",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-88f0d2ad-5888-4e07-b9d0-a935dd6a274e",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-1",
+            "revision": 1,
+            "subject": "Old",
+            "description": "Old",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-88f0d2ad-5888-4e07-b9d0-a935dd6a274e",
+            "active_form": "Reviewing",
+            "repo_url": "https://example.com/project",
+            "parent_id": "original",
+            "metadata": {
+              "score": 1,
+              "discard": true,
+              "nested": {
+                "ok": true
+              }
+            },
+            "blocks": [
+              "task-2"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "DELETE": {
+    "session": "session-999ae813-6d48-4bc1-9466-dcfe27c5bc98",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "journal": 2,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Old",
+        "description": "Old",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-999ae813-6d48-4bc1-9466-dcfe27c5bc98",
+        "active_form": "Reviewing",
+        "repo_url": "https://example.com/project",
+        "parent_id": "original",
+        "metadata": {
+          "score": 1,
+          "discard": true,
+          "nested": {
+            "ok": true
+          }
+        },
+        "blocks": [
+          "task-2"
+        ]
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "Old",
+        "description": "Old",
+        "status": "deleted",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": []
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "Old",
+        "description": "Old",
+        "status": "deleted",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": []
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "Old",
+        "description": "Old",
+        "status": "deleted",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": []
+      },
+      {
+        "tasks": []
+      }
+    ]
+  },
+  "OFF": {
+    "session": "session-b8ea977f-6d9b-47c9-b743-b64c11a609c8",
+    "turns": [
+      "completed"
+    ],
+    "journal": 1,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      false
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Other",
+        "description": "No extra data",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": []
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Other",
+        "description": "No extra data",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": []
+      }
+    ]
+  },
+  "LIST": {
+    "session": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3",
+    "turns": [
+      "completed"
+    ],
+    "journal": 7,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "First",
+        "description": "First",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      },
+      {
+        "id": "task-2",
+        "revision": 1,
+        "subject": "Second",
+        "description": "Second",
+        "status": "pending",
+        "blockedBy": [
+          "task-1"
+        ],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": [],
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      },
+      {
+        "id": "task-3",
+        "revision": 1,
+        "subject": "Removed",
+        "description": "Removed",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      },
+      {
+        "id": "task-4",
+        "revision": 1,
+        "subject": "Fourth",
+        "description": "Fourth",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      },
+      {
+        "id": "task-1",
+        "revision": 2,
+        "subject": "First",
+        "description": "First",
+        "status": "in_progress",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": [],
+        "owner": "lead",
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      },
+      {
+        "id": "task-1",
+        "revision": 3,
+        "subject": "First",
+        "description": "First",
+        "status": "completed",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": [],
+        "owner": "lead",
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      },
+      {
+        "id": "task-3",
+        "revision": 2,
+        "subject": "Removed",
+        "description": "Removed",
+        "status": "deleted",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": false,
+        "writeScopeWarnings": []
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-2",
+            "revision": 1,
+            "subject": "Second",
+            "description": "Second",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+          },
+          {
+            "id": "task-4",
+            "revision": 1,
+            "subject": "Fourth",
+            "description": "Fourth",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+          }
+        ]
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-2",
+            "revision": 1,
+            "subject": "Second",
+            "description": "Second",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+          }
+        ],
+        "nextCursor": 1
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-4",
+            "revision": 1,
+            "subject": "Fourth",
+            "description": "Fourth",
+            "status": "pending",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": true,
+            "writeScopeWarnings": [],
+            "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+          }
+        ]
+      },
+      {
+        "tasks": [
+          {
+            "id": "task-1",
+            "revision": 3,
+            "subject": "First",
+            "description": "First",
+            "status": "completed",
+            "blockedBy": [],
+            "writeScopes": [],
+            "ready": false,
+            "writeScopeWarnings": [],
+            "owner": "lead",
+            "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+          }
+        ]
+      },
+      {
+        "id": "task-2",
+        "revision": 1,
+        "subject": "Second",
+        "description": "Second",
+        "status": "pending",
+        "blockedBy": [
+          "task-1"
+        ],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-caa28e68-e2eb-4c87-b312-9ff6cfc642f3"
+      }
+    ]
+  },
+  "INVALID": {
+    "session": "session-f3d3539e-0e47-4062-942f-f3fc3657f111",
+    "turns": [
+      "completed"
+    ],
+    "journal": 1,
+    "tools": [
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update"
+    ],
+    "adapted": [
+      true
+    ],
+    "answers": [
+      {
+        "error": "Error: ["
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Valid",
+        "description": "Valid",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-f3d3539e-0e47-4062-942f-f3fc3657f111"
+      },
+      {
+        "error": "Error: a team task cannot block itself"
+      },
+      {
+        "error": "Error: Task annotations require an edit action."
+      },
+      {
+        "id": "task-1",
+        "revision": 1,
+        "subject": "Valid",
+        "description": "Valid",
+        "status": "pending",
+        "blockedBy": [],
+        "writeScopes": [],
+        "ready": true,
+        "writeScopeWarnings": [],
+        "thread_id": "session-f3d3539e-0e47-4062-942f-f3fc3657f111"
+      }
+    ]
+  }
+}

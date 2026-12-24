@@ -1,0 +1,77 @@
+{
+  "DISABLED": {
+    "session": "session-2d9d1720-ac98-4567-a2d1-49c611586672",
+    "tools": [
+      "write"
+    ],
+    "text": "# Work plan\n**Effort:** 12 hours\n",
+    "notices": [],
+    "turns": [
+      "completed"
+    ]
+  },
+  "DUPLICATE": {
+    "session": "session-9ceb176b-d198-4b7e-8fb8-399374d4b383",
+    "tools": [
+      "write"
+    ],
+    "text": "# Work plan\n**Effort:** 12 hours\n**Effort:** 12 hours\n",
+    "notices": [
+      "<plan-format-warning>Use the Effort band Medium instead of a duration. The change was not applied. Respect the current edit permissions.</plan-format-warning>"
+    ],
+    "turns": [
+      "completed"
+    ]
+  },
+  "BAND": {
+    "session": "session-a5eda300-4e60-4a93-adf2-040cd7daf66c",
+    "tools": [
+      "write"
+    ],
+    "text": "# Work plan\n**Effort:** Short\n",
+    "notices": [],
+    "turns": [
+      "completed"
+    ]
+  },
+  "EDIT": {
+    "session": "session-b188871f-217a-40da-8574-e635bddc4fe7",
+    "tools": [
+      "write",
+      "edit"
+    ],
+    "text": "# Work plan\n**Effort:** Medium\n",
+    "notices": [
+      "<plan-format-warning>DSH normalized the duration to the Effort band Medium.</plan-format-warning>"
+    ],
+    "turns": [
+      "completed"
+    ]
+  },
+  "ALLOW": {
+    "session": "session-b3907462-1f53-4e4f-87ed-19fc0f6c32e6",
+    "tools": [
+      "write"
+    ],
+    "text": "# Work plan\n**Effort:** Medium\n",
+    "notices": [
+      "<plan-format-warning>DSH normalized the duration to the Effort band Medium.</plan-format-warning>"
+    ],
+    "turns": [
+      "completed"
+    ]
+  },
+  "DENY": {
+    "session": "session-b960a6a7-c719-4377-a6fa-79829cda2a0d",
+    "tools": [
+      "write"
+    ],
+    "text": "# Work plan\n**Effort:** 12 hours\n",
+    "notices": [
+      "<plan-format-warning>Use the Effort band Medium instead of a duration. The change was not applied. Respect the current edit permissions.</plan-format-warning>"
+    ],
+    "turns": [
+      "completed"
+    ]
+  }
+}

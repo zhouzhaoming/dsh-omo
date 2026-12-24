@@ -1,0 +1,266 @@
+{
+  "WARNING": {
+    "session": "session-01cde5de-b6e1-447c-9108-c2e09d5b122c",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 1,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "STRICT": {
+    "session": "session-0b0225c0-577b-4180-afbe-2021c5064f7b",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "TEXT": {
+    "session": "session-11c2a730-5f9e-4680-8f3a-b70ea112a59b",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": true,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "COLLIDE": {
+    "session": "session-47d6905a-20fe-4e97-a8bc-23b7f150cef6",
+    "turns": [
+      "completed"
+    ],
+    "name": "ask_user_question",
+    "failed": false,
+    "options": [
+      {
+        "label": "123456789012345678901234567890123456 alpha",
+        "description": "Full choice A"
+      },
+      {
+        "label": "123456789012345678901234567890123456 beta"
+      }
+    ],
+    "pending": true
+  },
+  "CHAIN": {
+    "session": "session-48345b01-017d-471a-8ec8-ae6e8fcdf59f",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": true,
+    "prefixes": 1,
+    "warning": 0,
+    "quoted": false,
+    "env": true,
+    "literal": false,
+    "denied": false
+  },
+  "ALLOW": {
+    "session": "session-813db604-996b-48e4-8538-dac207bf57f6",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": true,
+    "prefixes": 1,
+    "warning": 0,
+    "quoted": false,
+    "env": true,
+    "literal": false,
+    "denied": false
+  },
+  "MUTED": {
+    "session": "session-86d6a5e4-733e-422b-b0cd-1a9276a1bb99",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "POLICY": {
+    "session": "session-8cf55dc3-08b3-41ee-b4f9-2c3a67d38e94",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": true,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": true
+  },
+  "LABEL": {
+    "session": "session-9a17f6c9-a477-4923-85dd-e395c3f3d5f3",
+    "turns": [
+      "completed"
+    ],
+    "name": "ask_user_question",
+    "failed": false,
+    "options": [
+      {
+        "label": "123456789012345678901234567890123456 alpha",
+        "description": "Full choice A"
+      },
+      {
+        "label": "Short"
+      }
+    ],
+    "pending": true
+  },
+  "BLOCK": {
+    "session": "session-a7eab608-f964-4750-8da2-166366501df6",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": true,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": true
+  },
+  "OFF": {
+    "session": "session-afb5a081-4e0b-42b9-8904-b9d4c177399b",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "CHAINOFF": {
+    "session": "session-cc69a853-c147-4b71-8435-316c949103b0",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "ASK": {
+    "session": "session-d778ba29-b74c-4f68-ac71-90201d327a3a",
+    "turns": [
+      "completed"
+    ],
+    "name": "ask_user_question",
+    "failed": false,
+    "options": [
+      {
+        "label": "123456789012345678901234567...",
+        "description": "Full choice A"
+      },
+      {
+        "label": "Short"
+      }
+    ],
+    "pending": true
+  },
+  "PLAIN": {
+    "session": "session-e13b4fba-fb38-41d8-a8ca-085933cb67cf",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": true,
+    "denied": false
+  },
+  "NOENV": {
+    "session": "session-ea0bc1f8-283c-4c05-b1df-9d0a4cb5fa80",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": false,
+    "prefixes": 0,
+    "warning": 0,
+    "quoted": false,
+    "env": false,
+    "literal": false,
+    "denied": false
+  },
+  "MULTILINE": {
+    "session": "session-ee0204eb-e837-4572-a65a-a1d9d2e0e5bf",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": true,
+    "prefixes": 1,
+    "warning": 0,
+    "quoted": false,
+    "env": true,
+    "literal": false,
+    "denied": false
+  },
+  "GIT": {
+    "session": "session-fa325fbf-7947-4fae-b9b9-f9da645772d3",
+    "turns": [
+      "completed"
+    ],
+    "name": "pwsh",
+    "failed": false,
+    "prefixed": true,
+    "prefixes": 1,
+    "warning": 0,
+    "quoted": false,
+    "env": true,
+    "literal": false,
+    "denied": false
+  }
+}

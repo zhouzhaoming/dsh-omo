@@ -1,0 +1,42 @@
+# Two isolated local adapters expose the same model id as the desktop bindings.
+- id: llm-pi-ai
+  disabled: false
+  config:
+    providers:
+      qa-main:
+        displayName: Local main
+        apiKeyEnv: DSH_OMO_SMOKE_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:18733/v1
+        compat: {supportsReasoningEffort: true}
+        models:
+          - id: deepseek-v4-pro
+            name: DeepSeek V4 Pro
+            contextWindow: 262144
+            maxTokens: 4096
+            reasoningEfforts: {high: high}
+          - id: GLM-5.3-Flash
+            name: GLM 5.3 Flash
+            contextWindow: 262144
+            maxTokens: 4096
+      qa-account:
+        displayName: Local account
+        apiKeyEnv: DSH_OMO_SMOKE_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:18733/v1
+        compat: {supportsReasoningEffort: true}
+        models:
+          - id: deepseek-v4-pro
+            name: DeepSeek V4 Pro
+            contextWindow: 262144
+            maxTokens: 4096
+            reasoningEfforts: {high: high}
+- id: agent-default-model
+  config: {provider: qa-main, model: GLM-5.3-Flash}
+- id: dsh-omo
+  config:
+    roles:
+      sisyphus: {model: {provider: qa-main, model: deepseek-v4-pro, reasoningEffort: high}}
+      hephaestus: {model: {provider: qa-main, model: deepseek-v4-pro, reasoningEffort: high}}
+      prometheus: {model: {provider: qa-account, model: deepseek-v4-pro, reasoningEffort: high}}
+      atlas: {model: {provider: qa-account, model: deepseek-v4-pro, reasoningEffort: high}}

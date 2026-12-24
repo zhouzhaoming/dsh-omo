@@ -1,0 +1,190 @@
+{
+  "NATIVE": {
+    "session": "session-0030cf18-2ddf-4007-9baf-8a6f540a2370",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "background_cancel",
+      "background_output",
+      "look_at",
+      "session_info",
+      "session_list",
+      "session_read",
+      "session_search",
+      "subagent"
+    ],
+    "goalChanges": [
+      "active",
+      "complete"
+    ],
+    "calls": [
+      "get_goal",
+      "update_goal"
+    ],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "HOOK": {
+    "session": "session-04074705-2967-40c2-8af3-d6192899a7dc",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "background_cancel",
+      "background_output",
+      "look_at",
+      "session_info",
+      "session_list",
+      "session_read",
+      "session_search",
+      "subagent"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "ONE": {
+    "session": "session-2e6b2b84-f34e-4222-8d20-60aa8d8df5d1",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "subagent"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "LIMITED": {
+    "session": "session-402e8d02-80c3-441f-84e1-8440dbe7ccb6",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "monitor_list",
+      "monitor_output",
+      "monitor_start",
+      "monitor_stop"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "GOAL": {
+    "session": "session-90c4e4bc-78ee-4a05-9a9b-e5111c72a8bb",
+    "goals": [],
+    "plugin": [
+      "background_cancel",
+      "background_output",
+      "look_at",
+      "session_info",
+      "session_list",
+      "session_read",
+      "session_search",
+      "subagent"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "FULL": {
+    "session": "session-9b21811c-1a00-4720-b188-312620aaedab",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "background_cancel",
+      "background_output",
+      "look_at",
+      "session_info",
+      "session_list",
+      "session_read",
+      "session_search",
+      "subagent"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "FILTER": {
+    "session": "session-c68de3e0-51bc-4a1a-ae0f-8f7219591ec1",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "session_info"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "THREE": {
+    "session": "session-ecfd6d83-0f34-43e3-a407-c7a16e93a95c",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "background_cancel",
+      "background_output",
+      "subagent"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": false,
+    "turns": [
+      "completed"
+    ]
+  },
+  "OFF": {
+    "session": "session-fb350245-3dc8-41dc-8985-1b371484f721",
+    "goals": [
+      "create_goal",
+      "get_goal",
+      "update_goal"
+    ],
+    "plugin": [
+      "subagent"
+    ],
+    "goalChanges": [],
+    "calls": [],
+    "fork": true,
+    "turns": [
+      "completed"
+    ]
+  }
+}

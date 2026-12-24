@@ -1,0 +1,188 @@
+{
+  "0233b70e-1ab7-4fc1-8ad9-859aee97ca2b": {
+    "parent": "session-f0799e70-b9de-4878-be66-1e7fce238cf4",
+    "turns": [
+      "completed"
+    ],
+    "records": [
+      {
+        "id": "call_omo_1798075128683563700",
+        "request": 14,
+        "call": 15,
+        "result": 16,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075129033421500",
+        "request": 19,
+        "call": 20,
+        "result": 21,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075129381911300",
+        "request": 24,
+        "call": 25,
+        "result": 26,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075129755254400",
+        "request": 32,
+        "call": 33,
+        "result": 34,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075130103216400",
+        "request": 37,
+        "call": 38,
+        "result": 39,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075130462379500",
+        "request": 45,
+        "call": 46,
+        "result": 47,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075130831197700",
+        "request": 50,
+        "call": 51,
+        "result": 52,
+        "status": "completed"
+      }
+    ]
+  },
+  "033b7172-952b-4b77-94cd-3f7cddef132f": {
+    "parent": "session-35089287-b61c-4919-a427-894795fb0254",
+    "turns": [
+      "completed"
+    ],
+    "records": []
+  },
+  "727368c8-1372-4f39-bfb2-64defb9545b6": {
+    "parent": "session-2a245abb-6cb5-4b3a-b16b-910c94ad1500",
+    "turns": [
+      "aborted"
+    ],
+    "records": [
+      {
+        "id": "call_omo_1798075133411386000",
+        "request": 14,
+        "call": 15,
+        "result": 16,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075133749780700",
+        "request": 19,
+        "call": 20,
+        "result": 21,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075134062266700",
+        "request": 24,
+        "call": 25,
+        "result": 26,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075134397558500",
+        "request": 29,
+        "call": 30,
+        "result": 31,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075134861573900",
+        "request": 34,
+        "call": 35,
+        "result": 36,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075135243698100",
+        "request": 39,
+        "call": 40,
+        "result": 41,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075135610181600",
+        "request": 44,
+        "call": 45,
+        "result": 46,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075135959863100",
+        "request": 49,
+        "call": 50,
+        "result": 51,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075136289017500",
+        "request": 54,
+        "call": 55,
+        "result": 56,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075136637760900",
+        "request": 59,
+        "call": 60,
+        "result": 61,
+        "status": "aborted"
+      }
+    ]
+  },
+  "a627bcfc-3f20-448f-beaf-2a7565d6eab1": {
+    "parent": "session-35089287-b61c-4919-a427-894795fb0254",
+    "turns": [
+      "aborted",
+      "completed"
+    ],
+    "records": [
+      {
+        "id": "call_omo_1798075124344105700",
+        "request": 14,
+        "call": 15,
+        "result": 16,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075124820345100",
+        "request": 19,
+        "call": 20,
+        "result": 21,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075125215757500",
+        "request": 24,
+        "call": 25,
+        "result": 26,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075125599685000",
+        "request": 32,
+        "call": 33,
+        "result": 34,
+        "status": "completed"
+      },
+      {
+        "id": "call_omo_1798075126010997800",
+        "request": 37,
+        "call": 38,
+        "result": 39,
+        "status": "aborted"
+      }
+    ]
+  }
+}

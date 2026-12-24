@@ -1,0 +1,72 @@
+{
+  "board": {
+    "session": "session-cfe06a59-1733-4114-ae00-a4f686816493",
+    "tools": [
+      "team_task_create",
+      "team_task_create",
+      "!team_task_update",
+      "team_task_list",
+      "team_task_get",
+      "team_task_update",
+      "!team_task_update",
+      "team_task_update",
+      "team_task_get",
+      "team_task_update",
+      "team_task_update",
+      "team_task_list"
+    ],
+    "blockedClaimRejected": true,
+    "staleRevisionRejected": true,
+    "completed": [
+      {
+        "id": "task-1",
+        "status": "completed",
+        "revision": 3
+      },
+      {
+        "id": "task-2",
+        "status": "completed",
+        "revision": 3
+      }
+    ]
+  },
+  "image": {
+    "session": "session-26ef7123-eaea-4515-9fd3-177c6c778aa8",
+    "original": [
+      1024,
+      512
+    ],
+    "requested": [
+      256,
+      128
+    ],
+    "requestImageMaxDimension": 256,
+    "received": true,
+    "encodedBytes": 461
+  },
+  "publicMcp": {
+    "session": "session-8e561669-efc6-476a-9fb3-20511133b2d1",
+    "queries": [
+      {
+        "name": "mcp__context7__query-docs",
+        "characters": 4911,
+        "sha256": "ca6a1d258a0bccd9b27140fc4fcf4a0f48823e8b8ec7d0ecad5bc89528db28b4"
+      },
+      {
+        "name": "mcp__context7__resolve-library-id",
+        "characters": 1753,
+        "sha256": "17245385974cd336efedb23d974c5a455d35c230a54e1de13730b157dfd37a81"
+      },
+      {
+        "name": "mcp__grep_app__searchGitHub",
+        "characters": 7868,
+        "sha256": "8e2d0a8dbbabdcfaff43cf187839a3fb499c0d0b2bf8903d8533ed4d4a953093"
+      },
+      {
+        "name": "mcp__websearch__web_search_exa",
+        "characters": 2691,
+        "sha256": "a477439f63a36c09a8f2c08173a312c3c648775022cc9e9ef284813be390c305"
+      }
+    ]
+  }
+}

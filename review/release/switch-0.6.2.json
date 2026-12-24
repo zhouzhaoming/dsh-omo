@@ -1,0 +1,107 @@
+{
+  "transport": "DSH Web with loopback model fixture only",
+  "patchSha256": "d55c6b81fe315712bfa1e758e59c8c899ced874344c0320d7be6f49dac769811",
+  "sessions": [
+    {
+      "id": "0a906ef3-eef8-4d4c-895d-16a11c5d5b8a",
+      "parent": "session-27a345fc-3410-4f6a-b744-c3208d30eb00",
+      "role": "explore",
+      "markers": [
+        "OMO_TEST_ULW_AGAIN"
+      ],
+      "requests": [
+        {
+          "provider": "ylzrt",
+          "model": "GLM-5.3-Flash",
+          "reasoningEffort": "low"
+        }
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "id": "3356281b-b66b-4df2-aa30-bfb30093c113",
+      "parent": "session-27a345fc-3410-4f6a-b744-c3208d30eb00",
+      "role": "explore",
+      "markers": [
+        "OMO_TEST_ULW_PAIR"
+      ],
+      "requests": [
+        {
+          "provider": "ylzrt",
+          "model": "GLM-5.3-Flash",
+          "reasoningEffort": "low"
+        }
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "id": "52f06f89-fa1d-4777-b0a9-b5c5282425f1",
+      "parent": "session-27a345fc-3410-4f6a-b744-c3208d30eb00",
+      "role": "oracle",
+      "markers": [
+        "OMO_TEST_ULW_PAIR"
+      ],
+      "requests": [
+        {
+          "provider": "ylzrt",
+          "model": "GLM-5.3-Flash",
+          "reasoningEffort": "low"
+        }
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "id": "a4534daf-8f4d-44a5-af88-375903543180",
+      "parent": "session-27a345fc-3410-4f6a-b744-c3208d30eb00",
+      "role": "oracle",
+      "markers": [
+        "OMO_TEST_ULW_AGAIN"
+      ],
+      "requests": [
+        {
+          "provider": "ylzrt",
+          "model": "GLM-5.3-Flash",
+          "reasoningEffort": "low"
+        }
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "id": "session-27a345fc-3410-4f6a-b744-c3208d30eb00",
+      "role": "sisyphus",
+      "markers": [
+        "OMO_TEST_ULW_PAIR",
+        "OMO_TEST_SWITCH_OFF",
+        "OMO_TEST_ULW_AGAIN"
+      ],
+      "requests": [
+        {
+          "provider": "rt-openai",
+          "model": "gpt-6.2-sol-reverse"
+        },
+        {
+          "provider": "ylzrt",
+          "model": "deepseek-v4-flash",
+          "reasoningEffort": "high"
+        },
+        {
+          "provider": "rt-openai",
+          "model": "gpt-6.2-sol-reverse"
+        }
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ]
+    }
+  ]
+}

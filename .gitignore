@@ -1,0 +1,32 @@
+node_modules/
+*.tgz
+*.log
+.qa-bundle/
+__pycache__/
+# Local credentials and test outputs
+.env
+.env.*
+!.env.example
+.npmrc
+.dsh/
+*.pem
+*.key
+*.zip
+*.zstd
+*.pyc
+
+# Only selected, sanitized regression records are tracked.
+/review/*
+!/review/README.md
+!/review/NATIVE_VERIFICATION.md
+!/review/REMAINING.md
+!/review/OMO_MCP_SKILLS.md
+!/review/native-evidence.json
+!/review/plan-evidence.json
+!/review/release/
+/review/release/*
+!/review/release/omo-models.patch.yml
+!/review/benchmark/
+!/review/benchmark-0.3.0/
+/review/benchmark*/*
+!/review/benchmark*/COMPARISON.md

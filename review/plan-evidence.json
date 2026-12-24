@@ -1,0 +1,45 @@
+{
+  "session": "session-7d096ef3-bc0e-4b2f-902a-38f16bd3464a",
+  "role": "atlas",
+  "file": "example.md",
+  "history": [
+    {
+      "source": "user",
+      "progress": "1/4 completed, 2 open, 1 blocked",
+      "next": "2. OMO_TEST_SECOND",
+      "stopped": false
+    },
+    {
+      "source": "dsh-omo",
+      "progress": "1/4 completed, 2 open, 1 blocked",
+      "next": "2. OMO_TEST_SECOND",
+      "stopped": false
+    },
+    {
+      "source": "user",
+      "progress": "2/4 completed, 1 open, 1 blocked",
+      "next": "F1. OMO_TEST_VERIFY",
+      "stopped": false
+    },
+    {
+      "source": "dsh-omo",
+      "progress": "2/4 completed, 1 open, 1 blocked",
+      "next": "F1. OMO_TEST_VERIFY",
+      "stopped": false
+    },
+    {
+      "source": "user",
+      "progress": null,
+      "next": null,
+      "stopped": true
+    },
+    {
+      "source": "user",
+      "progress": "3/4 completed, 0 open, 1 blocked",
+      "next": null,
+      "stopped": false
+    }
+  ],
+  "deniedAmbiguous": true,
+  "deniedTraversal": true
+}

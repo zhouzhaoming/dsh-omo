@@ -1,0 +1,392 @@
+{
+  "data": {
+    "BROKEN": {
+      "id": "session-0d4141e2-fa12-4eaa-8fa0-e3bb976e19dd",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "REMOTE": {
+      "id": "session-11a8f8e2-146c-4d17-bfb3-e04839863248",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "FILE": {
+      "id": "session-126385b5-e3a4-4dd9-91e9-701b6a156d08",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": false,
+      "delegate": "ec08e354-53f8-435c-a0d8-7ba3540eed43"
+    },
+    "DENYJSON": {
+      "id": "session-144a1ca0-bd31-4403-bea6-914c6ce9d3e7",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "INVALID": {
+      "id": "session-286077d1-77d5-4f7b-aac4-21555a2eaacf",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "MISSING": {
+      "id": "session-2e518347-1c54-486d-bd6a-e404d588a0dc",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "TEXTMODEL": {
+      "id": "session-2ed96a7e-539c-4ce8-ab62-aa420da1413a",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "JSON": {
+      "id": "session-3e26606f-7e47-407a-b300-7680296507cc",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": false,
+      "delegate": "ad0c473a-5359-4923-a433-117dbe6d5d26"
+    },
+    "PDF": {
+      "id": "session-54bee2e4-1952-40ab-a35d-3c15fb616eb3",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "skill",
+        "look_at"
+      ],
+      "failed": false,
+      "delegate": "5c27ec19-65ee-4102-8879-b5e199cbce9c"
+    },
+    "AMBIGUOUS": {
+      "id": "session-56df69dd-3044-40a0-a23d-34fb1ab0d6e9",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "DENYREAD": {
+      "id": "session-6d875a78-a42c-4d02-a1a1-3e422d90d023",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "LIMIT": {
+      "id": "session-750b7814-c2e0-4b63-a53a-39a5e93591bc",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "DENYPDF": {
+      "id": "session-7e68c8ed-e345-494c-a8be-2f1124672be2",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "skill",
+        "look_at"
+      ],
+      "failed": true
+    },
+    "MULTI": {
+      "id": "session-7fb8d0cc-cc43-4d71-8cca-5a6dddfb2825",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": false,
+      "delegate": "0ac331ab-24bf-4e16-96a5-8423d6dc64ad"
+    },
+    "CHILDFAIL": {
+      "id": "session-add2bfc2-d658-4ff5-b7d6-17576353e8b4",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "MIXED": {
+      "id": "session-b8832140-ffce-4b8f-85c9-d073dcaf682e",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": false,
+      "delegate": "4ba23552-a884-424e-9976-ffd38814987e"
+    },
+    "NOCHILD": {
+      "id": "session-c9f67a68-e8ce-412d-9b4b-42cf47a5e4a4",
+      "turns": [
+        "completed"
+      ],
+      "exposed": false,
+      "names": []
+    },
+    "INLINEBAD": {
+      "id": "session-ca6445fe-740d-40e8-8ca6-2d7800ac5732",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "PDFNONE": {
+      "id": "session-d9f60be5-2292-47bd-9305-0f79a64f4d8a",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "NOTOOL": {
+      "id": "session-dd455f79-6fa5-4e0e-b8dd-e9099894b5ee",
+      "turns": [
+        "completed"
+      ],
+      "exposed": false,
+      "names": []
+    },
+    "INLINE": {
+      "id": "session-e83f0f48-9929-4363-82c4-3538dd2ebe61",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": false,
+      "delegate": "f5b1785f-d687-4924-a7d7-9c455b1d8630"
+    },
+    "DENYTASK": {
+      "id": "session-e9d29c3d-e015-43c8-a0ea-2a2ea66be083",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "DENY": {
+      "id": "session-eba17cad-408f-4b81-ad27-59592787f07d",
+      "turns": [
+        "completed"
+      ],
+      "exposed": true,
+      "names": [
+        "look_at"
+      ],
+      "failed": true
+    },
+    "OFF": {
+      "id": "session-fd4ec835-cec0-4a13-8df3-1993d6ad0ad0",
+      "turns": [
+        "completed"
+      ],
+      "exposed": false,
+      "names": []
+    }
+  },
+  "children": {
+    "MULTI": {
+      "parent": "session-7fb8d0cc-cc43-4d71-8cca-5a6dddfb2825",
+      "id": "0ac331ab-24bf-4e16-96a5-8423d6dc64ad",
+      "turns": [
+        "completed"
+      ],
+      "dimensions": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "json": false,
+      "role": true,
+      "prompt": true
+    },
+    "MIXED": {
+      "parent": "session-b8832140-ffce-4b8f-85c9-d073dcaf682e",
+      "id": "4ba23552-a884-424e-9976-ffd38814987e",
+      "turns": [
+        "completed"
+      ],
+      "dimensions": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "json": true,
+      "role": true,
+      "prompt": true
+    },
+    "PDF": {
+      "parent": "session-54bee2e4-1952-40ab-a35d-3c15fb616eb3",
+      "id": "5c27ec19-65ee-4102-8879-b5e199cbce9c",
+      "turns": [
+        "completed"
+      ],
+      "dimensions": [
+        [
+          360,
+          180
+        ]
+      ],
+      "json": false,
+      "role": true,
+      "prompt": true
+    },
+    "JSON": {
+      "parent": "session-3e26606f-7e47-407a-b300-7680296507cc",
+      "id": "ad0c473a-5359-4923-a433-117dbe6d5d26",
+      "turns": [
+        "completed"
+      ],
+      "dimensions": [],
+      "json": true,
+      "role": true,
+      "prompt": true
+    },
+    "CHILDFAIL": {
+      "parent": "session-add2bfc2-d658-4ff5-b7d6-17576353e8b4",
+      "id": "cc1aa4dd-7a72-48e7-ad3b-6f4e74d0a40e",
+      "turns": [
+        "error"
+      ],
+      "dimensions": [
+        [
+          1,
+          1
+        ]
+      ],
+      "json": false,
+      "role": true,
+      "prompt": true
+    },
+    "FILE": {
+      "parent": "session-126385b5-e3a4-4dd9-91e9-701b6a156d08",
+      "id": "ec08e354-53f8-435c-a0d8-7ba3540eed43",
+      "turns": [
+        "completed"
+      ],
+      "dimensions": [
+        [
+          1,
+          1
+        ]
+      ],
+      "json": false,
+      "role": true,
+      "prompt": true
+    },
+    "INLINE": {
+      "parent": "session-e83f0f48-9929-4363-82c4-3538dd2ebe61",
+      "id": "f5b1785f-d687-4924-a7d7-9c455b1d8630",
+      "turns": [
+        "completed"
+      ],
+      "dimensions": [
+        [
+          1,
+          1
+        ]
+      ],
+      "json": false,
+      "role": true,
+      "prompt": true
+    }
+  }
+}

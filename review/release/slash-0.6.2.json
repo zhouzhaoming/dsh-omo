@@ -1,0 +1,274 @@
+{
+  "HOOK": {
+    "id": "session-329e2408-b748-4480-bee9-421ead651fb9",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "SKIPLOAD": {
+    "id": "session-402650fc-8a87-45cf-a62a-10b57f3e063a",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": [
+      {
+        "name": "subagent",
+        "error": true,
+        "excluded": true
+      }
+    ]
+  },
+  "DIRECT": {
+    "id": "session-5285e6c4-fe11-4ddf-93ae-0a105efcb83a",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-think",
+        "high"
+      ]
+    ],
+    "injected": [
+      "qa-slash"
+    ],
+    "nativeBody": false,
+    "reachedModel": true,
+    "delegated": false,
+    "calls": []
+  },
+  "TOOL": {
+    "id": "session-548bcd70-7a7b-4e42-8bd2-b67e38a74abb",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": true,
+    "delegated": false,
+    "calls": [
+      {
+        "name": "skill",
+        "error": false,
+        "excluded": false
+      }
+    ]
+  },
+  "WRAPPED": {
+    "id": "session-82f34496-0662-4b29-b819-3516243c258c",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "DUPLICATE": {
+    "id": "session-8d83da7b-00c9-4612-b56d-67459d6fa55e",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [
+      "qa-slash"
+    ],
+    "nativeBody": false,
+    "reachedModel": true,
+    "delegated": false,
+    "calls": []
+  },
+  "OFF": {
+    "id": "session-9bf52cbc-5bc2-41ec-be01-7e8065290ac6",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "FENCED": {
+    "id": "session-a405857e-5575-4c87-8ed3-f82df37c0bdf",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "REOPEN": {
+    "id": "session-b8d58b68-ccbe-4369-b609-1a1192ec7948",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ],
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [
+      "qa-slash",
+      "qa-slash"
+    ],
+    "nativeBody": false,
+    "reachedModel": true,
+    "delegated": false,
+    "calls": []
+  },
+  "EXCLUDED": {
+    "id": "session-cfe08826-9542-4b99-9c0e-ada2382420a9",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "CHILD": {
+    "id": "session-dde8efd6-660a-4c59-95ed-3073c6de6001",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": true,
+    "delegated": true,
+    "calls": [],
+    "child": {
+      "id": "c25cd38c-3f4a-42cd-8569-26eba565379e",
+      "parent": "session-dde8efd6-660a-4c59-95ed-3073c6de6001",
+      "key": "CHILD",
+      "turns": [
+        "completed"
+      ]
+    }
+  },
+  "NATIVE": {
+    "id": "session-f7b06f31-2c6d-423d-905e-7fcaa1b813d5",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [
+      "qa-real"
+    ],
+    "nativeBody": true,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "UNKNOWN": {
+    "id": "session-f97f5c3d-6203-43fc-adf0-0cebf30a75d2",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  },
+  "CHILDOFF": {
+    "id": "session-face784f-a993-4836-9980-8f7c89326e90",
+    "turns": [
+      "completed"
+    ],
+    "models": [
+      [
+        "omo-fixture",
+        null
+      ]
+    ],
+    "injected": [],
+    "nativeBody": false,
+    "reachedModel": false,
+    "delegated": false,
+    "calls": []
+  }
+}

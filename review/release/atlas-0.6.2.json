@@ -1,0 +1,1013 @@
+{
+  "data": {
+    "LIBOFF": {
+      "session": "session-0298b5be-2edc-4ad7-a3b0-07ca8d064629",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture",
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "MISSING": {
+      "session": "session-0bed6017-adfb-4405-8d0c-fc072c1cd2bc",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": true,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": "missing",
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "TITLEUSER": {
+      "session": "session-1f5f9ffa-23a9-4b53-af51-8c3a8170b83f",
+      "env": [
+        1
+      ],
+      "turns": [
+        "error",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": true,
+      "requests": [
+        "omo-think",
+        "gpt-5.5-omo-test"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": []
+    },
+    "BGOK": {
+      "session": "session-373af06c-efee-4b7d-81a2-454185e62793",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "approval",
+        "resume-approval"
+      ],
+      "settlements": [
+        {
+          "id": "008a727d-4bf9-4723-aaba-efffaf07178b",
+          "reason": "completed"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": true,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "BGREJECT": {
+      "session": "session-393ff949-d02c-4ea1-b7d4-d9a3d3d6ced6",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "rejected",
+        "resume-rejected"
+      ],
+      "settlements": [
+        {
+          "id": "71f5a5c1-a0f8-456e-a65d-c875a8e63fcc",
+          "reason": "completed"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": true,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "BGCHANGED": {
+      "session": "session-4f4ddd60-55f0-4091-be7f-6fc95f52a1be",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "waiting"
+      ],
+      "settlements": [
+        {
+          "id": "c6e55fdf-9b6a-409e-a84b-b5b3a0a6a381",
+          "reason": "completed"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        },
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": "waiting",
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "ENV": {
+      "session": "session-57e7e406-ce09-4177-b4ee-00e81e4eda9d",
+      "env": [
+        1
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": []
+    },
+    "OTHER": {
+      "session": "session-5ffd949d-d1e2-446b-959e-4495f6f33dcb",
+      "env": [
+        1
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture",
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "TITLEOFF": {
+      "session": "session-65ab0bf9-d9d1-4b98-8630-9f99ce09b974",
+      "env": [
+        1
+      ],
+      "turns": [
+        "error",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-think",
+        "gpt-5.5-omo-test"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": []
+    },
+    "LIB": {
+      "session": "session-90dd4305-0f65-434b-8dd7-b0a0576a870f",
+      "env": [
+        1
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture",
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "NOENV": {
+      "session": "session-9e6aa32a-275d-4515-b9e3-7b2cb12804e1",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": []
+    },
+    "COMMIT": {
+      "session": "session-a89bc607-fd59-49a6-9d10-5a95f644df85",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 1,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": true,
+          "verification": true,
+          "next": 8,
+          "final": null,
+          "gate": true,
+          "resume": true
+        }
+      ]
+    },
+    "NOCOMMIT": {
+      "session": "session-a9407d73-4d29-4c44-970f-6f76c5b7fa25",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 1,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": true,
+          "next": 7,
+          "final": null,
+          "gate": true,
+          "resume": true
+        }
+      ]
+    },
+    "BGMISSING": {
+      "session": "session-ab6ae4e3-fbfe-4c49-a526-32c7f3a56b2c",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "missing",
+        "resume-missing"
+      ],
+      "settlements": [
+        {
+          "id": "377953b2-4246-4bd7-88c4-fbc0b0774dee",
+          "reason": "completed"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": true,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "REJECT": {
+      "session": "session-b34460c0-fb4b-419e-977e-ad399328b4ba",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": true,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": "rejected",
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "FORGE": {
+      "session": "session-b4f94aca-9e3e-4706-aadc-b5226dddd487",
+      "env": [
+        1
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "gpt-5.5-omo-test"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": []
+    },
+    "BGPARTIAL": {
+      "session": "session-be10e773-68cd-4ca3-837f-8acb32480011",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "waiting"
+      ],
+      "settlements": [
+        {
+          "id": "9eb24b6d-e955-4bb3-be4b-65c670e1f127",
+          "reason": "completed"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        },
+        {
+          "commit": false,
+          "verification": true,
+          "next": null,
+          "final": "approval",
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "DISABLE": {
+      "session": "session-d0010fc0-d5c8-4dc8-9235-022a360380a9",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "BGFAIL": {
+      "session": "session-d674d0cb-7da3-4b12-a8a1-71241bd2cc3b",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [
+        {
+          "id": "fcae516a-1c10-4ce3-ab1a-55901a979b46",
+          "reason": "error"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "APPROVE": {
+      "session": "session-ea0f7a02-d24c-467c-91c7-75cbf88a2242",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "resume-approval"
+      ],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": true,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": true,
+          "next": null,
+          "final": "approval",
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "TITLE": {
+      "session": "session-f12e4a08-1802-4d2b-8ebe-1bd8da9b2dc3",
+      "env": [
+        1
+      ],
+      "turns": [
+        "error",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [
+        "omo-fixture/gpt-5.5-omo-test medium]"
+      ],
+      "pinned": false,
+      "requests": [
+        "omo-think",
+        "gpt-5.5-omo-test"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": []
+    },
+    "SOLO": {
+      "session": "session-f13e8821-fac2-4b3b-a83f-c307d2a7214d",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture",
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": true,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "DOUBLE": {
+      "session": "session-f1cc17e2-ecc7-4b2e-80e6-bf63d4b63d97",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": "waiting",
+          "gate": false,
+          "resume": true
+        },
+        {
+          "commit": false,
+          "verification": true,
+          "next": null,
+          "final": "approval",
+          "gate": false,
+          "resume": true
+        }
+      ]
+    },
+    "BGDISABLE": {
+      "session": "session-fb029ad3-7ded-456a-bb41-c1a34c0954e2",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "settlements": [
+        {
+          "id": "660dfc75-0ce7-4755-87ce-9c41ae7fd432",
+          "reason": "completed"
+        }
+      ],
+      "command": [
+        "success"
+      ],
+      "titles": [],
+      "pinned": false,
+      "requests": [
+        "omo-fixture"
+      ],
+      "continuesAfter": 0,
+      "denied": false,
+      "reminders": [
+        {
+          "commit": false,
+          "verification": false,
+          "next": null,
+          "final": null,
+          "gate": false,
+          "resume": true
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "session": "008a727d-4bf9-4723-aaba-efffaf07178b",
+      "parent": "session-373af06c-efee-4b7d-81a2-454185e62793",
+      "key": "BGOK",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "199ccfec-60af-49a9-86f4-6bbd07c31d07",
+      "parent": "session-a89bc607-fd59-49a6-9d10-5a95f644df85",
+      "key": "COMMIT",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "30d5ab64-ede7-4573-8499-bc8d97442a7d",
+      "parent": "session-a9407d73-4d29-4c44-970f-6f76c5b7fa25",
+      "key": "NOCOMMIT",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "377953b2-4246-4bd7-88c4-fbc0b0774dee",
+      "parent": "session-ab6ae4e3-fbfe-4c49-a526-32c7f3a56b2c",
+      "key": "BGMISSING",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "3b0f313b-c1d6-4424-a30c-22fb85df153f",
+      "parent": "session-0298b5be-2edc-4ad7-a3b0-07ca8d064629",
+      "key": "LIBOFF",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "4b6dbef4-353a-4fae-8637-b7fee0059d94",
+      "parent": "session-f1cc17e2-ecc7-4b2e-80e6-bf63d4b63d97",
+      "key": "DOUBLE",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "660dfc75-0ce7-4755-87ce-9c41ae7fd432",
+      "parent": "session-fb029ad3-7ded-456a-bb41-c1a34c0954e2",
+      "key": "BGDISABLE",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "6a2240a9-8a02-44bb-b97a-b28d9fe4fc8c",
+      "parent": "session-be10e773-68cd-4ca3-837f-8acb32480011",
+      "key": "BGPARTIAL",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "71f5a5c1-a0f8-456e-a65d-c875a8e63fcc",
+      "parent": "session-393ff949-d02c-4ea1-b7d4-d9a3d3d6ced6",
+      "key": "BGREJECT",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "785b4921-5463-494e-926b-a8885fa3d071",
+      "parent": "session-f1cc17e2-ecc7-4b2e-80e6-bf63d4b63d97",
+      "key": "DOUBLE",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "8947dddb-6843-497d-afa3-9a5e217dc39e",
+      "parent": "session-0bed6017-adfb-4405-8d0c-fc072c1cd2bc",
+      "key": "MISSING",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "8e19a502-48ae-49aa-af32-4f8fb6fafbb1",
+      "parent": "session-4f4ddd60-55f0-4091-be7f-6fc95f52a1be",
+      "key": "BGCHANGED",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "9eb24b6d-e955-4bb3-be4b-65c670e1f127",
+      "parent": "session-be10e773-68cd-4ca3-837f-8acb32480011",
+      "key": "BGPARTIAL",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "a0c87519-9425-4af2-b2da-724b7ae2925f",
+      "parent": "session-90dd4305-0f65-434b-8dd7-b0a0576a870f",
+      "key": "LIB",
+      "env": [
+        1
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "abc7b768-f1c7-46d0-a82e-f85599ef597a",
+      "parent": "session-d0010fc0-d5c8-4dc8-9235-022a360380a9",
+      "key": "DISABLE",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "b963e727-749e-4ff2-b51b-ccdddac1bdc6",
+      "parent": "session-f13e8821-fac2-4b3b-a83f-c307d2a7214d",
+      "key": "SOLO",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "c6e55fdf-9b6a-409e-a84b-b5b3a0a6a381",
+      "parent": "session-4f4ddd60-55f0-4091-be7f-6fc95f52a1be",
+      "key": "BGCHANGED",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "cf6254e5-a9f7-48f7-b871-cb643af5b1cc",
+      "parent": "session-b34460c0-fb4b-419e-977e-ad399328b4ba",
+      "key": "REJECT",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "e865a0c1-3327-4425-b405-e8ae8d6f73a0",
+      "parent": "session-ea0f7a02-d24c-467c-91c7-75cbf88a2242",
+      "key": "APPROVE",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "ed59d933-8199-46b5-a782-97478418d3cb",
+      "parent": "session-5ffd949d-d1e2-446b-959e-4495f6f33dcb",
+      "key": "OTHER",
+      "env": [
+        0
+      ],
+      "turns": [
+        "completed"
+      ]
+    },
+    {
+      "session": "fcae516a-1c10-4ce3-ab1a-55901a979b46",
+      "parent": "session-d674d0cb-7da3-4b12-a8a1-71241bd2cc3b",
+      "key": "BGFAIL",
+      "env": [
+        0
+      ],
+      "turns": [
+        "error"
+      ]
+    }
+  ]
+}

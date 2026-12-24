@@ -1,0 +1,441 @@
+{
+  "TODOOFF": {
+    "session": "session-00fa8f74-827d-493f-b100-873ace35b605",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "todo_write",
+      "read",
+      "glob",
+      "todo_write"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "compacted": 1,
+    "todos": [
+      "QA original detail",
+      "Complete ALL implementation tasks"
+    ],
+    "compactBeforeLast": true
+  },
+  "MOVE": {
+    "session": "session-16c6d79e-6a7a-4bc8-9344-ae001a20f460",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "apply_patch"
+    ],
+    "failed": [
+      true
+    ],
+    "restricted": "external",
+    "inside": false,
+    "outside": false
+  },
+  "WEBCROSS": {
+    "session": "session-23f94a98-1e52-4a9e-972b-3a682a780743",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "web_fetch"
+    ],
+    "failed": [
+      true
+    ],
+    "hops": [
+      1
+    ],
+    "fetched": false,
+    "limit": false,
+    "cross": true,
+    "missing": false
+  },
+  "TODOCHANGE": {
+    "session": "session-2e008276-ea27-4319-a634-159d35c8252c",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "todo_write",
+      "read",
+      "glob",
+      "todo_write",
+      "todo_write"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "compacted": 1,
+    "todos": [
+      "QA original detail",
+      "QA new detail",
+      "Complete ALL implementation tasks"
+    ],
+    "compactBeforeLast": true
+  },
+  "LOOPASK": {
+    "session": "session-34ca4cab-cdfc-457b-845d-b38ca2934c62",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "glob",
+      "glob",
+      "glob",
+      "glob"
+    ],
+    "failed": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "restricted": "approval",
+    "inside": false,
+    "outside": false
+  },
+  "TODO": {
+    "session": "session-4397f0de-454a-4603-b94f-3397d24e29b6",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "todo_write",
+      "read",
+      "glob",
+      "todo_write"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "compacted": 1,
+    "todos": [
+      "QA original detail",
+      "QA original detail"
+    ],
+    "compactBeforeLast": true
+  },
+  "LOOPOFF": {
+    "session": "session-48f70397-8167-47df-a61c-a2e17ee566c1",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "glob",
+      "glob",
+      "glob",
+      "glob"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "restricted": null,
+    "inside": false,
+    "outside": false
+  },
+  "TODOEMPTY": {
+    "session": "session-5be37098-fbf6-4aba-9c2b-5d08f651d946",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "read",
+      "glob",
+      "todo_write"
+    ],
+    "failed": [
+      false,
+      false,
+      false
+    ],
+    "compacted": 1,
+    "todos": [
+      "Complete ALL implementation tasks"
+    ],
+    "compactBeforeLast": true
+  },
+  "WEB": {
+    "session": "session-674465c5-6c27-46b3-bc5e-8160a9d6218e",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "web_fetch"
+    ],
+    "failed": [
+      false
+    ],
+    "hops": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "fetched": true,
+    "limit": false,
+    "cross": false,
+    "missing": false
+  },
+  "WEBOFF": {
+    "session": "session-69ed74d4-89f3-4ab3-8756-303608bf97c2",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "web_fetch"
+    ],
+    "failed": [
+      true
+    ],
+    "hops": [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "fetched": false,
+    "limit": true,
+    "cross": false,
+    "missing": false
+  },
+  "LOOPALLOW": {
+    "session": "session-7acc8301-51c3-4b34-bc60-34cab83536ed",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "glob",
+      "glob",
+      "glob",
+      "glob"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "restricted": null,
+    "inside": false,
+    "outside": false
+  },
+  "LOOPCHANGE": {
+    "session": "session-853b5960-7222-493e-a11a-bf0b570a6883",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "glob",
+      "glob",
+      "glob",
+      "glob"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "restricted": null,
+    "inside": false,
+    "outside": false
+  },
+  "EXTERNAL": {
+    "session": "session-8cbf0eda-c8e5-41f0-b2bc-258a4c58f6f1",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "read"
+    ],
+    "failed": [
+      true
+    ],
+    "restricted": "external",
+    "inside": false,
+    "outside": false
+  },
+  "WEBLIMIT": {
+    "session": "session-a93a864b-7d5d-45c4-a815-d3db30b3b1c1",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "web_fetch"
+    ],
+    "failed": [
+      true
+    ],
+    "hops": [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "fetched": false,
+    "limit": true,
+    "cross": false,
+    "missing": false
+  },
+  "LOOP": {
+    "session": "session-b6b0c63c-b7ae-4fb9-97d7-bae42d37ce75",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "glob",
+      "glob",
+      "glob",
+      "glob"
+    ],
+    "failed": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "restricted": "repeat",
+    "inside": false,
+    "outside": false
+  },
+  "WEBMISSING": {
+    "session": "session-cb9ba380-569a-49c1-9e6f-37cb168a4a7b",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "web_fetch"
+    ],
+    "failed": [
+      true
+    ],
+    "hops": [
+      1
+    ],
+    "fetched": false,
+    "limit": false,
+    "cross": false,
+    "missing": true
+  },
+  "WEBTEN": {
+    "session": "session-db0de46a-a62f-40cd-9679-cfdbe9796cda",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "web_fetch"
+    ],
+    "failed": [
+      false
+    ],
+    "hops": [
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "fetched": true,
+    "limit": false,
+    "cross": false,
+    "missing": false
+  },
+  "EXTERNALASK": {
+    "session": "session-e33d5824-c2a0-4527-aebe-06f0ec146f62",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "read"
+    ],
+    "failed": [
+      true
+    ],
+    "restricted": "approval",
+    "inside": false,
+    "outside": false
+  },
+  "TODOHOOK": {
+    "session": "session-ec8c58d3-5e26-448c-9833-864367e00e14",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "todo_write",
+      "read",
+      "glob",
+      "todo_write"
+    ],
+    "failed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "compacted": 1,
+    "todos": [
+      "QA original detail",
+      "Complete ALL implementation tasks"
+    ],
+    "compactBeforeLast": true
+  },
+  "EXTERNALALLOW": {
+    "session": "session-fdb9152e-6a12-4ca1-9d29-30f6d22101e5",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "read"
+    ],
+    "failed": [
+      false
+    ],
+    "restricted": null,
+    "inside": false,
+    "outside": true
+  },
+  "INTERNAL": {
+    "session": "session-fe04068b-77d5-418f-8534-b9d6b75309c6",
+    "end": [
+      "completed"
+    ],
+    "tools": [
+      "read"
+    ],
+    "failed": [
+      false
+    ],
+    "restricted": null,
+    "inside": true,
+    "outside": false
+  }
+}

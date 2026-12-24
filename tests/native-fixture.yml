@@ -1,0 +1,40 @@
+# Applied only to the separate DSH test profile with --patch.
+- id: llm-pi-ai
+  disabled: false
+  config:
+    providers:
+      omo-fixture:
+        displayName: OMO integration fixture
+        apiKeyEnv: DSH_OMO_SMOKE_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:18733/v1
+        compat:
+          supportsReasoningEffort: true
+        models:
+          - id: omo-fixture
+            name: OMO integration fixture
+            input: [text, image]
+            contextWindow: 262144
+            maxTokens: 4096
+          - id: omo-think
+            name: OMO reasoning fixture
+            contextWindow: 262144
+            maxTokens: 4096
+            reasoningEfforts:
+              low: low
+              high: high
+          - id: gemini-local-fixture
+            name: OMO supervised model fixture
+            contextWindow: 262144
+            maxTokens: 4096
+          - id: gpt-5.5-omo-test
+            name: OMO model variant fixture
+            contextWindow: 262144
+            maxTokens: 4096
+            reasoningEfforts:
+              medium: medium
+              high: high
+- id: agent-default-model
+  config:
+    provider: omo-fixture
+    model: omo-fixture

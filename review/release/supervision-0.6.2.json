@@ -1,0 +1,191 @@
+{
+  "data": {
+    "DEFAULT": {
+      "session": "session-0e95fcd8-efc1-49c8-9e9e-690d62810d62",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "supervised": false,
+      "deadline": false,
+      "error": false,
+      "returnedResult": false,
+      "deliveries": 1
+    },
+    "DEADLINE": {
+      "session": "session-1c55b64c-b5ee-45b0-9051-16265049ed1d",
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "supervised": false,
+      "deadline": true,
+      "error": true,
+      "returnedResult": false,
+      "deliveries": 0
+    },
+    "FALSE": {
+      "session": "session-2ff1bb95-5db9-4059-8282-111e3e154328",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "supervised": false,
+      "deadline": false,
+      "error": false,
+      "returnedResult": false,
+      "deliveries": 1
+    },
+    "ON": {
+      "session": "session-3ee3612c-65ef-46e0-8c7b-87af2d5d5cb5",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "c15f9457-1201-4b4f-ba88-3ab8ae14de19"
+      ],
+      "supervised": false,
+      "deadline": false,
+      "error": false,
+      "returnedResult": false,
+      "deliveries": 1
+    },
+    "SYNC": {
+      "session": "session-66c116d1-ca9c-49b1-aeb9-f8313eb47f98",
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "supervised": true,
+      "deadline": false,
+      "error": false,
+      "returnedResult": true,
+      "deliveries": 0
+    },
+    "PLAIN": {
+      "session": "session-7d2cf6d8-3d81-4596-9dc5-26e49d964a5b",
+      "turns": [
+        "completed"
+      ],
+      "notices": [],
+      "supervised": false,
+      "deadline": false,
+      "error": false,
+      "returnedResult": true,
+      "deliveries": 0
+    },
+    "HOOK": {
+      "session": "session-9eb00e92-a68a-4151-8865-141b3f250741",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [],
+      "supervised": false,
+      "deadline": false,
+      "error": false,
+      "returnedResult": false,
+      "deliveries": 1
+    },
+    "AUTO": {
+      "session": "session-b39d942d-b80d-47ef-9d37-e0310553e4f1",
+      "turns": [
+        "completed",
+        "completed"
+      ],
+      "notices": [
+        "a347c427-7e7c-42c6-a5ad-c14476adbc38"
+      ],
+      "supervised": false,
+      "deadline": false,
+      "error": false,
+      "returnedResult": false,
+      "deliveries": 1
+    }
+  },
+  "children": {
+    "DEADLINE": {
+      "session": "10bfb492-0711-467c-8d1c-be04a11c9637",
+      "parent": "session-1c55b64c-b5ee-45b0-9051-16265049ed1d",
+      "turns": [
+        "aborted"
+      ],
+      "models": [
+        "omo-think"
+      ]
+    },
+    "DEFAULT": {
+      "session": "3d166c5d-6d85-4e9d-b87e-c2108726c900",
+      "parent": "session-0e95fcd8-efc1-49c8-9e9e-690d62810d62",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "omo-think"
+      ]
+    },
+    "PLAIN": {
+      "session": "54073963-0010-44bc-a901-937e6dd04975",
+      "parent": "session-7d2cf6d8-3d81-4596-9dc5-26e49d964a5b",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "omo-think"
+      ]
+    },
+    "SYNC": {
+      "session": "75ff200a-5fa2-4733-af43-1ad6559e02c7",
+      "parent": "session-66c116d1-ca9c-49b1-aeb9-f8313eb47f98",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "omo-think"
+      ]
+    },
+    "FALSE": {
+      "session": "760566ab-a6a0-472c-95aa-f3e055d5faed",
+      "parent": "session-2ff1bb95-5db9-4059-8282-111e3e154328",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "gemini-local-fixture"
+      ]
+    },
+    "HOOK": {
+      "session": "9f35b01c-0fba-40e3-8046-adbe4c43c8ae",
+      "parent": "session-9eb00e92-a68a-4151-8865-141b3f250741",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "omo-think"
+      ]
+    },
+    "AUTO": {
+      "session": "a347c427-7e7c-42c6-a5ad-c14476adbc38",
+      "parent": "session-b39d942d-b80d-47ef-9d37-e0310553e4f1",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "gemini-local-fixture"
+      ]
+    },
+    "ON": {
+      "session": "c15f9457-1201-4b4f-ba88-3ab8ae14de19",
+      "parent": "session-3ee3612c-65ef-46e0-8c7b-87af2d5d5cb5",
+      "turns": [
+        "completed"
+      ],
+      "models": [
+        "omo-think"
+      ]
+    }
+  }
+}

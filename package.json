@@ -1,0 +1,112 @@
+{
+  "name": "dsh-omo",
+  "version": "0.7.5",
+  "private": true,
+  "description": "DeepSeek Harness plugin adapted from oh-my-openagent (OmO) for native role and subagent orchestration",
+  "type": "module",
+  "engines": {
+    "dsh": "0.3.0-rc.4"
+  },
+  "exports": {
+    ".": "./dist/host.js",
+    "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE.upstream.md",
+    "NOTICE.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:records": "node --test tests/native-records.mjs",
+    "test:native": "pwsh -NoProfile -File tests/native-smoke.ps1",
+    "test:policies": "pwsh -NoProfile -File tests/native-policies.ps1",
+    "test:monitor": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite monitor",
+    "test:routing": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite routing",
+    "test:plans": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite plans",
+    "test:catalog": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite catalog",
+    "test:livepresets": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite livepresets",
+    "test:presets": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite presets",
+    "test:skillmcp": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite skillmcp",
+    "test:modes": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite modes",
+    "test:orphan": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite orphan",
+    "test:teams": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite teams",
+    "test:skills": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite skills",
+    "test:inputs": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite inputs",
+    "test:workflow": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite workflow",
+    "test:gateway": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite gateway",
+    "test:recovery": "pwsh -NoProfile -File tests/native-recovery.ps1",
+    "test:registry": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite registry",
+    "test:atlas": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite atlas",
+    "test:adapters": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite adapters",
+    "test:rules": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite rules",
+    "test:hashline": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite hashline",
+    "test:slash": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite slash",
+    "test:lifetime": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite lifetime",
+    "test:primary": "pwsh -NoProfile -File tests/native-ui-modes.ps1 -PrimaryRoles",
+    "test:editor": "pwsh -NoProfile -File tests/native-ui-modes.ps1 -Editor",
+    "test:wave": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite wave",
+    "test:ulw": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite ulw",
+    "test:comments": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite comments",
+    "test:visual": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite visual",
+    "test:summaries": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite summaries",
+    "test:work": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite work",
+    "test:metadata": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite metadata",
+    "test:board": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite board",
+    "test:reviews": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite reviews",
+    "test:pruning": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite pruning",
+    "test:lineage": "pwsh -NoProfile -File tests/native-lineage.ps1",
+    "test:supervision": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite supervision",
+    "benchmark:verify": "node tests/benchmark/report.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "^3.20.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@code-yeongyu/senpi": "2026.12.19-12",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "3.20.1",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.19-12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "esbuild": "^0.27.0",
+    "js-yaml": "^4.1.0",
+    "picomatch": "4.0.7",
+    "typescript": "^5.9.0",
+    "zod": "4.6.6"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    }
+  }
+}

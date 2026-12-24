@@ -1,0 +1,328 @@
+{
+  "TIMER": {
+    "id": "session-06f9a3a2-f54a-4a7a-9817-72c669366d79",
+    "turns": [
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "child": "9c0238bb-b9a6-4352-bb5f-695f3f845087"
+      },
+      {
+        "name": "read"
+      },
+      {
+        "name": "edit"
+      },
+      {
+        "name": "subagent",
+        "child": "f16fa88b-b976-435f-9b7d-c6c670ecb8c7"
+      },
+      {
+        "name": "read"
+      },
+      {
+        "name": "edit"
+      }
+    ],
+    "works": [
+      {
+        "location": ".",
+        "status": "completed",
+        "notified": true,
+        "ms": 3196,
+        "tasks": [
+          {
+            "title": "DESIGN",
+            "agent": "oracle",
+            "id": "9c0238bb-b9a6-4352-bb5f-695f3f845087",
+            "status": "completed",
+            "start": 357,
+            "end": 1767
+          },
+          {
+            "title": "CODE",
+            "agent": "sisyphus-junior",
+            "category": "quick",
+            "id": "f16fa88b-b976-435f-9b7d-c6c670ecb8c7",
+            "status": "completed",
+            "start": 1830,
+            "end": 3196
+          }
+        ]
+      }
+    ],
+    "completed": [
+      "<system-reminder>\nBOULDER COMPLETE: plan \"OMO_TEST_WORK_TIMER\" is fully checked.\n\nTotal elapsed: 3s\n\nPer-task breakdown:\n- 1 DESIGN: 1s\n- 2 CODE: 1s\n\nPer your <boulder_completion_response> instructions, print the final ORCHESTRATION COMPLETE summary in your next turn. This nudge fires at most once.\n</system-reminder>"
+    ],
+    "resumed": 0,
+    "progress": 1
+  },
+  "HOOK": {
+    "id": "session-2ee71a52-eb10-44de-9fe5-45f829e5455c",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [],
+    "works": [],
+    "completed": [],
+    "resumed": 0,
+    "progress": 0
+  },
+  "FORGE": {
+    "id": "session-7f18fa2f-07cf-49a2-b4e0-b4db06319854",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [],
+    "works": [
+      {
+        "location": ".",
+        "status": "active",
+        "notified": false,
+        "tasks": []
+      }
+    ],
+    "completed": [],
+    "resumed": 0,
+    "progress": 2
+  },
+  "RENAME": {
+    "id": "session-a1c8c20f-4bac-43af-9edf-2dccba34ad7c",
+    "turns": [
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "child": "6f05e190-2e60-4158-9618-8ee33e4c1bf3"
+      }
+    ],
+    "works": [
+      {
+        "location": ".",
+        "status": "active",
+        "notified": false,
+        "tasks": []
+      }
+    ],
+    "completed": [],
+    "resumed": 0,
+    "progress": 3
+  },
+  "OPEN": {
+    "id": "session-bff81696-d026-463f-8161-7bea1112143b",
+    "turns": [
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "child": "9cd0adbe-6a9c-4d57-8f51-58f6ef6e096f"
+      },
+      {
+        "name": "subagent",
+        "target": "9cd0adbe-6a9c-4d57-8f51-58f6ef6e096f",
+        "child": "9cd0adbe-6a9c-4d57-8f51-58f6ef6e096f"
+      }
+    ],
+    "works": [
+      {
+        "location": ".",
+        "status": "active",
+        "notified": false,
+        "tasks": [
+          {
+            "title": "DESIGN",
+            "agent": "oracle",
+            "id": "9cd0adbe-6a9c-4d57-8f51-58f6ef6e096f",
+            "status": "running",
+            "start": 338
+          }
+        ]
+      }
+    ],
+    "completed": [],
+    "resumed": 2,
+    "progress": 3
+  },
+  "EMPTY": {
+    "id": "session-c3a81460-dee0-4612-ae40-1b71854a7563",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [],
+    "works": [
+      {
+        "location": ".",
+        "status": "active",
+        "notified": false,
+        "tasks": []
+      }
+    ],
+    "completed": [],
+    "resumed": 0,
+    "progress": 0
+  },
+  "BLOCK": {
+    "id": "session-ca4f53f8-31c7-4385-8d30-31fadf006cca",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [],
+    "works": [
+      {
+        "location": ".",
+        "status": "active",
+        "notified": false,
+        "tasks": []
+      }
+    ],
+    "completed": [],
+    "resumed": 0,
+    "progress": 0
+  },
+  "CHECKOUT": {
+    "id": "session-cd411751-f92f-478a-bb1a-6e3fc667f9da",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [],
+    "works": [
+      {
+        "location": ".agents/worktrees/qa",
+        "status": "completed",
+        "notified": true,
+        "ms": 22,
+        "tasks": []
+      }
+    ],
+    "completed": [
+      "<system-reminder>\nBOULDER COMPLETE: plan \"OMO_TEST_WORK_CHECKOUT\" is fully checked.\n\nTotal elapsed: 0s\n\nPer-task breakdown:\n- (no task timings)\n\nPer your <boulder_completion_response> instructions, print the final ORCHESTRATION COMPLETE summary in your next turn. This nudge fires at most once.\n</system-reminder>"
+    ],
+    "resumed": 0,
+    "progress": 0
+  },
+  "TREE": {
+    "id": "session-d16e3442-5079-40da-b10e-aa6b1b8a96af",
+    "turns": [
+      "completed",
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "child": "937cfdb9-f3ce-49e5-9e6b-63550d803477"
+      }
+    ],
+    "works": [
+      {
+        "location": ".",
+        "status": "active",
+        "notified": false,
+        "tasks": [
+          {
+            "title": "DESIGN",
+            "agent": "oracle",
+            "id": "937cfdb9-f3ce-49e5-9e6b-63550d803477",
+            "status": "running",
+            "start": 314
+          }
+        ]
+      },
+      {
+        "location": "alternate",
+        "status": "completed",
+        "notified": true,
+        "ms": 23,
+        "tasks": []
+      }
+    ],
+    "completed": [
+      "<system-reminder>\nBOULDER COMPLETE: plan \"OMO_TEST_WORK_TREE\" is fully checked.\n\nTotal elapsed: 0s\n\nPer-task breakdown:\n- (no task timings)\n\nPer your <boulder_completion_response> instructions, print the final ORCHESTRATION COMPLETE summary in your next turn. This nudge fires at most once.\n</system-reminder>"
+    ],
+    "resumed": 0,
+    "progress": 2
+  },
+  "DONE": {
+    "id": "session-d3c64893-5e85-4252-b0e0-0b3c4c69f95f",
+    "turns": [
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "calls": [],
+    "works": [
+      {
+        "location": ".",
+        "status": "completed",
+        "notified": true,
+        "ms": 34,
+        "tasks": []
+      }
+    ],
+    "completed": [
+      "<system-reminder>\nBOULDER COMPLETE: plan \"OMO_TEST_WORK_DONE\" is fully checked.\n\nTotal elapsed: 0s\n\nPer-task breakdown:\n- (no task timings)\n\nPer your <boulder_completion_response> instructions, print the final ORCHESTRATION COMPLETE summary in your next turn. This nudge fires at most once.\n</system-reminder>"
+    ],
+    "resumed": 0,
+    "progress": 0
+  },
+  "STOP": {
+    "id": "session-dd425694-a5eb-40e2-a29f-7edd0a9ca7c3",
+    "turns": [
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "child": "8950ec25-5e2d-4d53-8b08-ed52b07f0d63"
+      }
+    ],
+    "works": [
+      {
+        "location": ".",
+        "status": "paused",
+        "notified": false,
+        "tasks": [
+          {
+            "title": "DESIGN",
+            "agent": "oracle",
+            "id": "8950ec25-5e2d-4d53-8b08-ed52b07f0d63",
+            "status": "running",
+            "start": 429
+          }
+        ]
+      }
+    ],
+    "completed": [],
+    "resumed": 0,
+    "progress": 2
+  },
+  "BADTREE": {
+    "id": "session-fc2b39ec-192a-4cea-b29e-d06cf50193c3",
+    "turns": [
+      "completed"
+    ],
+    "calls": [],
+    "works": [],
+    "completed": [],
+    "resumed": 0,
+    "progress": 0
+  }
+}

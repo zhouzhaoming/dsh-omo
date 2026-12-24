@@ -1,0 +1,144 @@
+{
+  "MISSING": {
+    "session": "session-029139da-17e8-481d-aff3-59aa447b5c94",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "INVALID": {
+    "session": "session-08de07ea-85f7-48af-bb0e-32f14c731adc",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "UNKNOWN": {
+    "session": "session-6ca767c7-ce12-433d-a485-b110f8169e85",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "GUARD": {
+    "session": "session-75709bb7-ff6f-4759-bd19-fefe4f3c7d17",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "DIRECT": {
+    "session": "session-7aa9c9f7-bd9f-469e-b604-359cbb8eafc0",
+    "turns": [
+      "completed"
+    ],
+    "events": [
+      {
+        "event": "session.created",
+        "method": "PUT",
+        "instruction": "direct session.created"
+      }
+    ],
+    "command": null
+  },
+  "OFF": {
+    "session": "session-7bcf29d9-8d00-49c1-a559-1564c2672e93",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "HOOK": {
+    "session": "session-8634dcc5-044e-411d-b305-ce20889fdd6c",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "COMMAND": {
+    "session": "session-a39df923-3ef0-458c-a7c6-a04e044ad023",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": [
+      "session-a39df923-3ef0-458c-a7c6-a04e044ad023",
+      "start session-start in work for session-a39df923-3ef0-458c-a7c6-a04e044ad023"
+    ]
+  },
+  "TIMEOUT": {
+    "session": "session-a6c9f822-3576-4e6b-9663-51f5f33f2972",
+    "turns": [
+      "completed"
+    ],
+    "events": [
+      {
+        "event": "session-start",
+        "method": "POST",
+        "instruction": "start session-start in work for session-a6c9f822-3576-4e6b-9663-51f5f33f2972"
+      }
+    ],
+    "command": null
+  },
+  "DISABLED": {
+    "session": "session-aa2e5392-4a99-4560-8edf-ecc221b4399c",
+    "turns": [
+      "completed"
+    ],
+    "events": [],
+    "command": null
+  },
+  "TWICE": {
+    "session": "session-d52b31f0-330d-4816-b6ef-d4ffd3d4cfa6",
+    "turns": [
+      "completed"
+    ],
+    "events": [
+      {
+        "event": "session-start",
+        "method": "POST",
+        "instruction": "start session-start in work for session-d52b31f0-330d-4816-b6ef-d4ffd3d4cfa6"
+      },
+      {
+        "event": "stop",
+        "method": "POST",
+        "instruction": "finished stop"
+      }
+    ],
+    "command": null
+  },
+  "ALIAS": {
+    "session": "session-f56e8ca6-c66b-4eec-9983-2416ee4021ee",
+    "turns": [
+      "completed"
+    ],
+    "events": [
+      {
+        "event": "session-start",
+        "method": "POST",
+        "instruction": "start session-start in work for session-f56e8ca6-c66b-4eec-9983-2416ee4021ee"
+      }
+    ],
+    "command": null
+  },
+  "REJECT": {
+    "session": "session-fd3a3bcb-b9dd-4265-9a45-9755cc27d7f3",
+    "turns": [
+      "completed"
+    ],
+    "events": [
+      {
+        "event": "session-start",
+        "method": "POST",
+        "instruction": "start session-start in work for session-fd3a3bcb-b9dd-4265-9a45-9755cc27d7f3"
+      }
+    ],
+    "command": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "options": [
+    "关闭 OMO",
+    "Sisyphus",
+    "Hephaestus",
+    "Prometheus",
+    "Oracle",
+    "资料核验"
+  ],
+  "colors": {
+    "sisyphus": "rgb(18, 52, 86)",
+    "oracle": "rgb(51, 102, 153)",
+    "inspector": "rgb(119, 68, 17)",
+    "off": null
+  },
+  "afterReload": "off",
+  "rows": 12
+}

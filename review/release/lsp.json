@@ -1,0 +1,63 @@
+{
+  "board": {
+    "session": "session-e5c5f77d-9478-4f2e-b825-11b5fc655450",
+    "tools": [
+      "team_task_create",
+      "team_task_create",
+      "!team_task_update",
+      "team_task_list",
+      "team_task_get",
+      "team_task_update",
+      "!team_task_update",
+      "team_task_update",
+      "team_task_get",
+      "team_task_update",
+      "team_task_update",
+      "team_task_list"
+    ],
+    "blockedClaimRejected": true,
+    "staleRevisionRejected": true,
+    "completed": [
+      {
+        "id": "task-1",
+        "status": "completed",
+        "revision": 3
+      },
+      {
+        "id": "task-2",
+        "status": "completed",
+        "revision": 3
+      }
+    ]
+  },
+  "image": {
+    "session": "session-a540710e-c33e-4f3d-87e5-257cc6b592dd",
+    "original": [
+      1024,
+      512
+    ],
+    "requested": [
+      256,
+      128
+    ],
+    "requestImageMaxDimension": 256,
+    "received": true,
+    "encodedBytes": 461
+  },
+  "lsp": {
+    "regular": "session-3a0c50da-2ac1-4d45-8dff-a09615a9da2d",
+    "parent": "session-eb28967b-ee11-470a-8f7b-70ec4de97530",
+    "explore": "e2771cf3-2352-498c-a092-f269a3574398",
+    "available": [
+      "mcp__lsp__diagnostics",
+      "mcp__lsp__find_references",
+      "mcp__lsp__goto_definition",
+      "mcp__lsp__prepare_rename",
+      "mcp__lsp__status",
+      "mcp__lsp__symbols"
+    ],
+    "foundDefinition": true,
+    "diagnosedInvalidAssignment": true,
+    "fileUnchanged": true
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "FILTER": {
+    "session": "session-1033d294-5af3-47a0-9488-5734ee40f03c",
+    "requests": [
+      [
+        "omo-fixture",
+        "omo-fixture",
+        null
+      ]
+    ],
+    "turns": [
+      "completed"
+    ],
+    "child": {
+      "session": "41e76725-00bb-4f5c-9d18-1e7c32642390",
+      "parent": "session-1033d294-5af3-47a0-9488-5734ee40f03c",
+      "requests": [
+        [
+          "omo-fixture",
+          "omo-fixture",
+          null
+        ]
+      ],
+      "turns": [
+        "completed"
+      ]
+    }
+  },
+  "QUICK": {
+    "session": "session-2bfa84a0-11f0-4655-bbd5-303b2eecef83",
+    "requests": [
+      [
+        "omo-fixture",
+        "omo-fixture",
+        null
+      ]
+    ],
+    "turns": [
+      "completed"
+    ],
+    "child": {
+      "session": "bc3f4e57-dee8-4a28-b046-b7a2f7c55444",
+      "parent": "session-2bfa84a0-11f0-4655-bbd5-303b2eecef83",
+      "requests": [
+        [
+          "openai",
+          "gpt-6-luna-fast",
+          "low"
+        ]
+      ],
+      "turns": [
+        "completed"
+      ]
+    }
+  },
+  "LEVEL": {
+    "session": "session-7574af53-7b66-49ab-aef6-699642ba7910",
+    "requests": [
+      [
+        "omo-fixture",
+        "omo-fixture",
+        null
+      ]
+    ],
+    "turns": [
+      "completed"
+    ],
+    "child": {
+      "session": "a0b2c78b-be8e-4e6c-8377-a3ef8057e781",
+      "parent": "session-7574af53-7b66-49ab-aef6-699642ba7910",
+      "requests": [
+        [
+          "openai",
+          "gpt-5.6-sol",
+          "xhigh"
+        ]
+      ],
+      "turns": [
+        "completed"
+      ]
+    }
+  },
+  "BASIC": {
+    "session": "session-b974f43c-cfbe-4f0d-848d-f4da28d08f0c",
+    "requests": [
+      [
+        "omo-fixture",
+        "omo-fixture",
+        null
+      ]
+    ],
+    "turns": [
+      "completed"
+    ],
+    "child": {
+      "session": "8e660135-0772-4e50-b804-04f2a55ba042",
+      "parent": "session-b974f43c-cfbe-4f0d-848d-f4da28d08f0c",
+      "requests": [
+        [
+          "openai",
+          "gpt-5.6-sol",
+          null
+        ]
+      ],
+      "turns": [
+        "completed"
+      ]
+    }
+  },
+  "EXPLICIT": {
+    "session": "session-ee140b12-1b60-419c-9f35-ea26f5259a3f",
+    "requests": [
+      [
+        "omo-fixture",
+        "omo-fixture",
+        null
+      ]
+    ],
+    "turns": [
+      "completed"
+    ],
+    "child": {
+      "session": "a8011546-0186-4921-8256-33d81701c06e",
+      "parent": "session-ee140b12-1b60-419c-9f35-ea26f5259a3f",
+      "requests": [
+        [
+          "omo-fixture",
+          "omo-think",
+          "high"
+        ]
+      ],
+      "turns": [
+        "completed"
+      ]
+    }
+  }
+}

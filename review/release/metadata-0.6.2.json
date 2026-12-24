@@ -1,0 +1,137 @@
+{
+  "FORBIDDEN": {
+    "id": "session-52df1046-f5a1-48c0-80ff-d455df69a11e",
+    "turns": [
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "background_output",
+        "id": "call_omo_1798075177442904500",
+        "error": true,
+        "spoof": false,
+        "target": "00000000-0000-4000-8000-000000000000"
+      }
+    ]
+  },
+  "BG": {
+    "id": "session-a6416fea-5912-495c-9964-90a6f6e9e485",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "id": "call_omo_1798075170758096100",
+        "meta": {
+          "kind": "activation",
+          "name": "sisyphus-junior-65e71d",
+          "sessionId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "taskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "backgroundTaskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "agent": "sisyphus-junior",
+          "category": "quick"
+        },
+        "error": false,
+        "spoof": false
+      },
+      {
+        "name": "background_output",
+        "id": "call_omo_1798075170956185100",
+        "meta": {
+          "sessionId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "taskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "backgroundTaskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "agent": "sisyphus-junior",
+          "category": "quick"
+        },
+        "error": false,
+        "spoof": true,
+        "target": "65e71d29-d718-4c96-9911-05a17ca685bc"
+      },
+      {
+        "name": "subagent",
+        "id": "call_omo_1798075174274358900",
+        "meta": {
+          "kind": "activation",
+          "name": "sisyphus-junior-65e71d",
+          "sessionId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "taskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "backgroundTaskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "agent": "sisyphus-junior",
+          "category": "quick"
+        },
+        "error": false,
+        "spoof": false,
+        "target": "65e71d29-d718-4c96-9911-05a17ca685bc"
+      },
+      {
+        "name": "background_output",
+        "id": "call_omo_1798075174436523700",
+        "meta": {
+          "sessionId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "taskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "backgroundTaskId": "65e71d29-d718-4c96-9911-05a17ca685bc",
+          "agent": "sisyphus-junior",
+          "category": "quick"
+        },
+        "error": false,
+        "spoof": false,
+        "target": "65e71d29-d718-4c96-9911-05a17ca685bc"
+      }
+    ],
+    "child": {
+      "id": "65e71d29-d718-4c96-9911-05a17ca685bc",
+      "parent": "session-a6416fea-5912-495c-9964-90a6f6e9e485",
+      "turns": [
+        "completed",
+        "completed"
+      ]
+    }
+  },
+  "SYNC": {
+    "id": "session-e6e5592a-8964-4556-a65d-09831f5e4bb5",
+    "turns": [
+      "completed",
+      "completed"
+    ],
+    "calls": [
+      {
+        "name": "subagent",
+        "id": "call_omo_1798075163598677200",
+        "meta": {
+          "kind": "activation",
+          "name": "oracle-c96f20",
+          "sessionId": "c96f202f-6c06-4a71-967f-3106754d6029",
+          "taskId": "c96f202f-6c06-4a71-967f-3106754d6029",
+          "agent": "oracle"
+        },
+        "error": false,
+        "spoof": true
+      },
+      {
+        "name": "subagent",
+        "id": "call_omo_1798075166798934000",
+        "meta": {
+          "kind": "activation",
+          "name": "oracle-c96f20",
+          "sessionId": "c96f202f-6c06-4a71-967f-3106754d6029",
+          "taskId": "c96f202f-6c06-4a71-967f-3106754d6029",
+          "agent": "oracle"
+        },
+        "error": false,
+        "spoof": false,
+        "target": "c96f202f-6c06-4a71-967f-3106754d6029"
+      }
+    ],
+    "child": {
+      "id": "c96f202f-6c06-4a71-967f-3106754d6029",
+      "parent": "session-e6e5592a-8964-4556-a65d-09831f5e4bb5",
+      "turns": [
+        "completed",
+        "completed"
+      ]
+    }
+  }
+}

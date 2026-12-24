@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { join, basename, resolve } from "node:path";
+import { zstdDecompressSync } from "node:zlib";
+const home = resolve(process.argv[2]);
+assert.match(basename(home), /^dsh-omo-qa-wave-[a-f0-9]{8}$/);
+const dir = join(home, "sessions");
+const roles = JSON.parse(
+  fs.readFileSync(join(home, "storages", "dsh_omo.json"), "utf8"),
+).tables.sessions;
+const rows = fs
+  .readdirSync(dir, { recursive: true })
+  .filter((f) => f.endsWith("session.v4.jsonl.zstd"))
+  .map((f) => {
+    const [h, ...es] = zstdDecompressSync(fs.readFileSync(join(dir, f)))
+      .toString()
+      .trim()
+      .split("\n")
+      .map(JSON.parse);
+    const get = (t) => es.filter((e) => e.type === t).map((e) => e.data);
+    const end = es.filter((e) => e.type === "turn/end");
+    assert.ok(
+      end.length && end.every((e) => e.data.reason.kind === "completed"),
+      h.id,
+    );
+    return {
+      h,
+      get,
+      start: h.createdAt,
+      end: end.at(-1).time,
+      turns: end.length,
+    };
+  });
+const summary = {};
+for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
+  const messages = get("user/message");
+  const key = JSON.stringify(messages).match(/OMO_TEST_WAVE_([A-Z]+)/)[1];
+  const reports = messages.filter((m) =>
+    m.source?.summary?.startsWith("OMO · ULW ·"),
+  );
+  const kids = rows.filter((r) => r.h.parentSession === h.id);
+  const details = kids.map((r) => ({
+    id: r.h.id,
+    role: roles[r.h.id].role,
+    category: roles[r.h.id].category,
+    label: r.get("subagent/descriptor")[0].label,
+    model: r.get("request/header")[0].header.config.model,
+    turns: r.turns,
+  }));
+  const peak = Math.max(
+    0,
+    ...kids.map(
+      (r) =>
+        kids.filter((other) => other.start <= r.start && other.end > r.start)
+          .length,
+    ),
+  );
+  const elapsed = kids.length
+    ? Math.max(...kids.map((r) => r.end)) -
+      Math.min(...kids.map((r) => r.start))
+    : 0;
+  console.log(key, kids.length, "agents, peak", peak, "time", elapsed);
+  summary[key] = { peak, elapsed, details };
+  if (key === "OFF") {
+    assert.equal(kids.length + reports.length, 0);
+    continue;
+  }
+  assert.ok(
+    messages.some((m) =>
+      m.content[0]?.text?.includes("ULW · This user turn only."),
+    ),
+  );
+  assert.equal(reports.length, 1);
+  const links = reports[0].content[0].text
+    .split("\n")
+    .slice(1)
+    .map((x) => JSON.parse(x));
+  assert.deepEqual(
+    links.map((l) => l.session_id).sort(),
+    details.map((x) => x.id).sort(),
+  );
+  assert.ok(
+    links.every((l) => l.stopReason === "completed"),
+    key + " " + JSON.stringify(links),
+  );
+  assert.equal(new Set(details.map((x) => x.label)).size, kids.length);
+  assert.ok(kids.every((r) => r.h.delegationDepth === 1));
+  assert.ok(kids.length >= 2);
+  if (["NEWS", "SLOTS", "MIX"].includes(key)) {
+    assert.equal(get("tool/call").length, 1);
+    const rendered = JSON.stringify(get("tool/result"));
+    assert.ok(details.every((c) => rendered.includes(c.id)));
+  }
+  if (["NEWS", "GAP"].includes(key)) {
+    assert.equal(kids.length, 4);
+    assert.ok(
+      details.every((r) => r.role === "librarian" && r.model === "omo-think"),
+    );
+  } else if (["ARCH", "EMPTY"].includes(key)) {
+    assert.deepEqual(details.map((r) => r.role).sort(), [
+      "explore",
+      "explore",
+      "metis",
+      "oracle",
+    ]);
+  } else if (key === "SLOTS") {
+    assert.equal(kids.length, 5);
+    assert.equal(peak, 2);
+  } else if (key === "MIX") {
+    assert.deepEqual(details.map((r) => r.role).sort(), [
+      "inspector",
+      "metis",
+      "sisyphus-junior",
+    ]);
+    assert.equal(
+      details.find((r) => r.category === "writing").model,
+      "gpt-5.5-omo-test",
+    );
+  } else if (key === "RETRY") {
+    assert.equal(kids.length, 2);
+    assert.deepEqual(details.map((r) => r.turns).sort(), [1, 2]);
+    assert.ok(links.some((l) => l.findings === "OMO_SMOKE"));
+  } else if (key === "DUP") {
+    assert.equal(kids.length, 2);
+    assert.ok(
+      get("tool/result").some(
+        (m) => m.message.isError && JSON.stringify(m).includes("任务重复"),
+      ),
+    );
+  } else if (key === "ONE") assert.equal(kids.length, 2);
+  if (["NEWS", "ARCH"].includes(key)) assert.ok(peak >= 3);
+}
+assert.deepEqual(Object.keys(summary).sort(), [
+  "ARCH",
+  "DUP",
+  "EMPTY",
+  "GAP",
+  "MIX",
+  "NEWS",
+  "OFF",
+  "ONE",
+  "RETRY",
+  "SLOTS",
+]);
+fs.writeFileSync(
+  join(home, "wave.json"),
+  JSON.stringify(summary, null, 2) + "\n",
+);
