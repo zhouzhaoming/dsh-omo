@@ -24,7 +24,7 @@ npm run test:package
 
 ## 在 DSH 上运行
 
-当前声明支持 DSH `0.3.0-rc.4` 和 `0.3.0-rc.5`。开发类型以 rc.4 为基线。扩大范围前需要重新验证宿主工具、审批记录、重连和实际安装，尤其是审批工具的持久化结果格式。
+安装要求为 DSH `>=0.3.0-rc.4`，没有版本上限。宿主和四项 DSH 运行时依赖使用同一范围。开发类型固定在 rc.4，已在 rc.4 和 rc.5 验证过核心流程。后续版本允许安装，遇到宿主接口变化时应重点复测审批记录、重连和实际安装。
 
 界面用例需要 DSH CLI、PowerShell 7、Python 3 和 Python Playwright。Windows 使用 Edge，macOS 和 Linux 使用 Playwright Chromium。脚本新建临时 `DSH_HOME`，使用本机回环模拟模型。按顺序运行，避免争用端口 18733 和 18742。
 

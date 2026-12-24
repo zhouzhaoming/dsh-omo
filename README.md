@@ -2,9 +2,11 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**当前版本 [0.7.17](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.17)** · DSH `0.3.0-rc.4` 或 `0.3.0-rc.5` · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.17/dsh-omo-0.7.17.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**当前版本 [0.7.18](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.18)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.18/dsh-omo-0.7.18.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
 ## 安装和第一次使用
+
+插件的最低版本要求为 DSH `0.3.0-rc.4`，没有版本上限。核心流程已在 rc.4 和 rc.5 上验证。后续版本允许安装，实际兼容性取决于 DSH 接口变化。
 
 1. 在 DSH 中配置至少一个可用的聊天模型。下载上方的 `.tgz` 文件，在原生插件管理中添加安装包，按提示重载 DSH。也可在本地添加包含 `package.json` 和 `dist` 的完整仓库目录。
 2. 从左侧「更多」打开并固定 **OMO**。在「智能体模型」中为主智能体、辅助智能体选取现有模型和推理等级。可以把耗时的推理交给主模型，把检索交给更快的模型。模型地址、凭据和权限由 DSH 管理。
@@ -19,7 +21,7 @@
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.17/dsh-omo-0.7.17.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.18/dsh-omo-0.7.18.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open

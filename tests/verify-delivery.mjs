@@ -17,6 +17,13 @@ const { name, version, engines } = manifest;
 assert.equal(lock.version, version);
 assert.equal(lock.packages[""].version, version);
 assert.deepEqual(lock.packages[""].engines, engines);
+assert.equal(engines.dsh, ">=0.3.0-rc.4");
+assert.deepEqual(lock.packages[""].peerDependencies, manifest.peerDependencies);
+for (const [dependency, range] of Object.entries(manifest.peerDependencies)) {
+  if (dependency.startsWith("@deepseek-ai/dsh-")) {
+    assert.equal(range, engines.dsh, dependency);
+  }
+}
 assert.equal(json("tests/skill-probe/package.json").engines.dsh, engines.dsh);
 assert.equal(manifest.dsh.bundle.patch, "./cordis.patch.yml");
 assert.ok(
