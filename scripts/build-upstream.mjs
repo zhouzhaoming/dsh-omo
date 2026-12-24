@@ -4,13 +4,7 @@ import {
   getBuiltinModels,
   getBuiltinProviders,
 } from "@earendil-works/pi-ai/providers/all";
-import {
-  existsSync,
-  mkdirSync,
-  copyFileSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const cwd = process.cwd();
@@ -231,62 +225,6 @@ const resolver = {
           "const log=()=>{}",
         );
       }
-      // Expose the same parsed task rows (including fenced-code exclusions)
-      // as the checklist without opening paths through upstream storage.
-      if (filename.endsWith("/boulder-state/src/plan-checklist.ts")) {
-        const entry =
-          "function parseStructuredPlan(lines: readonly string[]): ParsedStructuredPlan {";
-        const checkbox = '    total += 1\n    if (checkbox.status === "done")';
-        const result = "    nextTask,\n    hasUntrackedTopLevelCheckbox,";
-        contents = contents.replaceAll("\r\n", "\n");
-        if (![entry, checkbox, result].every((s) => contents.includes(s)))
-          throw Error("Unexpected task parser revision");
-        contents =
-          contents
-            .replace(entry, entry + "\n  const taskRows=[];")
-            .replace(
-              checkbox,
-              "    taskRows.push({...checkbox.task,status:checkbox.status});\n" +
-                checkbox,
-            )
-            .replace(result, "    taskRows,\n" + result) +
-          "\nexport function planTaskRows(body:string){return parseStructuredPlan(body.split(/\\r?\\n/)).taskRows}";
-      }
-      if (filename.endsWith("/boulder-state/src/storage/stale-work.ts")) {
-        const first = contents.indexOf(
-          "export const DEFAULT_STALE_WORK_THRESHOLD_MS",
-        );
-        const begin = contents.indexOf("export function isWorkStale(");
-        const end = contents.indexOf("/**", begin);
-        if (first < 0 || begin <= first || end <= begin)
-          throw Error("Unexpected stale work logic");
-        contents =
-          contents.slice(first, contents.indexOf("\n", first)) +
-          "\n" +
-          contents.slice(begin, end);
-      }
-      // Atlas receives plan content after the DSH filesystem has resolved
-      // the workspace and symlinks. Never let the parser open another file.
-      if (filename.endsWith("/hooks/atlas/final-wave-plan-state.ts")) {
-        const start = contents.indexOf("const TODO_HEADING_PATTERN");
-        const declaration = contents.indexOf(
-          "export function readFinalWavePlanState",
-        );
-        const body = contents.indexOf("const lines = content.split");
-        const end = contents.indexOf("} catch (error)", body);
-        if (
-          start < 0 ||
-          declaration <= start ||
-          body <= declaration ||
-          end <= body
-        )
-          throw Error("Unexpected Atlas plan reader revision");
-        contents =
-          contents.slice(start, declaration) +
-          "export function readFinalWavePlanState(content:string){\n" +
-          contents.slice(body, end) +
-          "\n}";
-      }
       if (filename.endsWith("/plugin/tool-registry-trimming.ts")) {
         contents = contents.replace(
           'import { log } from "../shared"',
@@ -348,16 +286,6 @@ const resolver = {
         if (start < 0) throw Error("Unexpected agent-usage-reminder revision");
         contents = contents.slice(start);
       }
-      if (filename.endsWith("/hooks/plan-format-validator/hook.ts")) {
-        const start = contents.indexOf("const SECTION_BOUNDARY_HEADING");
-        const end = contents.indexOf("function isPlanWrite(");
-        if (start < 0 || end < start)
-          throw Error("Unexpected plan format validator revision");
-        contents =
-          'import { isStructuredTaskRow } from "@oh-my-opencode/boulder-state/plan-checklist";\n' +
-          contents.slice(start, end) +
-          "\nexport { normalizePlanEffort, analyzeStructuredSections, buildWarning };";
-      }
       return {
         contents: contents.replace(
           /\s+with\s*\{\s*type:\s*["']text["']\s*\}/g,
@@ -389,7 +317,6 @@ export async function buildUpstream(outputDir = "dist") {
       "SKILL.md",
     );
     const original = path.join(source, relative);
-    if (!existsSync(original)) continue;
     const output = path.join(outputDir, "skills", skill, "SKILL.md");
     mkdirSync(path.dirname(output), { recursive: true });
     copyFileSync(original, output);
@@ -425,29 +352,34 @@ export async function buildUpstream(outputDir = "dist") {
       js: "/* OmO OpenCode prompt builders, pinned 47bb0e9d. SUL-1.0; see LICENSE.upstream.md. */",
     },
   });
-  if (process.env.OMO_UPSTREAM_SOURCE) {
-    const vendor = path.resolve("src/upstream/vendor");
-    const sources = [];
-    for (const input of Object.keys({
-      ...result.metafile.inputs,
-      ...lsp.metafile.inputs,
-    })) {
-      const absolute = path.resolve(input);
-      const relative = path.relative(source, absolute);
-      if (
-        relative.startsWith("..") ||
-        path.isAbsolute(relative) ||
-        !relative.startsWith("packages" + path.sep)
-      )
-        continue;
+  // Skill Markdown is copied above. The index covers exactly the code and
+  // prompt modules consumed by the two upstream bundles.
+  const vendor = path.resolve("src/upstream/vendor");
+  const sources = [];
+  for (const input of Object.keys({
+    ...result.metafile.inputs,
+    ...lsp.metafile.inputs,
+  })) {
+    const absolute = path.resolve(input);
+    const relative = path.relative(source, absolute);
+    if (!relative.startsWith("packages" + path.sep)) continue;
+    if (process.env.OMO_UPSTREAM_SOURCE) {
       const destination = path.join(vendor, relative);
       mkdirSync(path.dirname(destination), { recursive: true });
       copyFileSync(absolute, destination);
-      sources.push(relative.replaceAll("\\", "/"));
     }
-    writeFileSync(
-      path.join(vendor, "UPSTREAM_FILES.json"),
-      JSON.stringify(sources.sort(), null, 2) + "\n",
+    sources.push(relative.replaceAll("\\", "/"));
+  }
+  const index = path.join(vendor, "UPSTREAM_FILES.json");
+  sources.sort();
+  if (process.env.OMO_UPSTREAM_SOURCE) {
+    writeFileSync(index, JSON.stringify(sources, null, 2) + "\n");
+  } else if (
+    JSON.stringify(JSON.parse(readFileSync(index, "utf8"))) !==
+    JSON.stringify(sources)
+  ) {
+    throw Error(
+      "UPSTREAM_FILES.json does not match the bundled source graph. Check the changed imports and regenerate the vendor index.",
     );
   }
 }

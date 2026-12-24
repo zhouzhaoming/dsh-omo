@@ -46,11 +46,9 @@ const role = Schema.object({
   color: Schema.string().pattern(/^#[0-9A-Fa-f]{6}$/),
 });
 export const Config = Schema.object({
+  promptVariables: Schema.dict(Schema.string()).default({}).volatile(),
   disableOmoEnv: Schema.boolean().default(false).volatile(),
   modelFallbackTitle: Schema.boolean().default(false).volatile(),
-  ulwExecute: Schema.object({
-    autoCommit: Schema.boolean().default(true),
-  }).volatile(),
   maxTools: Schema.number().min(1).step(1).volatile(),
   goalTools: Schema.boolean().default(true).volatile(),
   dynamicContextPruning: Schema.object({
@@ -202,6 +200,7 @@ export const Config = Schema.object({
     .volatile(),
   auto: Schema.boolean().default(false).volatile(),
   goal: Schema.boolean().default(false).volatile(),
+  goalPrompt: Schema.string().volatile(),
   defaultRole: Schema.union([
     "sisyphus",
     "hephaestus",

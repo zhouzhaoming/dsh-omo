@@ -1,6 +1,9 @@
 import * as React from "react";
+import { connectionError, syncReader, type SyncState } from "./role-sync";
+import { goalEditor, goalStrategy } from "../mode-prompts";
 import {
   AUX_ROLES,
+  MAIN_ROLES,
   LABELS,
   ROLE_DESCRIPTIONS,
   roleIds,
@@ -13,12 +16,15 @@ import {
   type ModelSelection,
 } from "../config";
 import { controlStyles, Dialog, Help, Original } from "./controls";
+import { InsertVariable, VariablesDialog } from "./prompt-variables";
+import { PromptArea, VariableHover } from "./variable-hover";
 import {
   type Kind,
   type Editor,
   type Op,
   categoryInfo,
-  primaryInfo,
+  roleInfo,
+  editableRole,
   defaultsFor,
   custom,
   removeItem,
@@ -51,10 +57,21 @@ const blank: Settings = {
   goal: false,
 };
 const activeSessions = new Map<string, string>();
+let previewSession: string | undefined;
 const css = `
+.omo-picker{display:inline-flex;align-items:center;max-width:100%;min-width:0;white-space:nowrap}
+.omo-picker .omo-composer{min-width:0}
+.omo-sync{background:transparent;border:0;font:inherit;font-size:12px;color:var(--dsw-alias-text-brand,#3570d7);padding:3px;cursor:pointer}
+.omo-sync:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+
 .omo-page{height:100%;overflow:auto;color:var(--dsw-alias-text-primary);background:var(--dsw-alias-surface-primary);font-size:13px;padding:42px clamp(18px,5vw,100px)}
 .omo-content{max-width:1100px;margin:auto}.omo-heading{margin:0 0 8px;font-size:25px;font-weight:600}.omo-muted{opacity:.7;font-size:12px}.omo-tabs{display:flex;gap:24px;border-bottom:1px solid var(--dsw-alias-border-secondary);margin:28px 0 22px;flex-wrap:wrap}.omo-tab{padding:10px 0;background:transparent;border:0;color:inherit;cursor:pointer}.omo-tab[aria-selected=true]{border-bottom:2px solid var(--dsw-alias-text-brand,#3570d7);font-weight:600;color:var(--dsw-alias-text-brand,#3570d7)}
-.omo-box{border:1px solid var(--dsw-alias-border-secondary,#dde1e7);border-radius:9px;overflow:hidden}.omo-row{display:grid;grid-template-columns:minmax(155px,1fr) minmax(220px,1.1fr) minmax(85px,0.9fr);gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-secondary,#e8eaed)}.omo-row:last-child{border:0}.omo-group{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:var(--dsw-alias-surface-secondary,#eff1f3);font-weight:550}.omo-input,.omo-button,.omo-select,.omo-textarea{font:inherit;color:inherit;border:1px solid var(--dsw-alias-border-primary,#d6dbe0);background:var(--dsw-alias-surface-primary,white);border-radius:7px;padding:7px 10px;min-width:0}.omo-button{cursor:pointer}.omo-button:hover{background:var(--dsw-alias-surface-secondary,#f4f5f6)}.omo-button:disabled{opacity:.5;cursor:default}.omo-select{width:100%}.omo-model{display:flex;gap:6px;align-items:center;min-width:0}.omo-model>select:first-child{flex:1;min-width:0}.omo-model>select:last-child{width:92px}.omo-textarea{width:100%;box-sizing:border-box;min-height:230px;resize:vertical;font-family:inherit;line-height:1.6}.omo-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end}.omo-error{color:var(--dsw-alias-text-danger,#b53732);padding:8px 0;white-space:pre-wrap}.omo-setting{padding:14px 0;display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid var(--dsw-alias-border-secondary,#dde1e7)}.omo-composer{font:inherit;max-width:148px;border:0;background:transparent;color:inherit;cursor:pointer;padding:5px}.omo-prompt-layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:16px}.omo-list{display:grid;align-content:start;gap:4px}.omo-list button{text-align:left}.omo-active{font-weight:bold;color:var(--dsw-alias-text-brand,#3570d7)}@media(max-width:740px){.omo-row{grid-template-columns:1fr 1.3fr}.omo-row .omo-extra{grid-column:1/-1}.omo-prompt-layout{grid-template-columns:1fr}.omo-tabs{gap:12px}}
+.omo-box{border:1px solid var(--dsw-alias-border-secondary,#dde1e7);border-radius:9px;overflow:hidden}.omo-row{display:grid;grid-template-columns:minmax(155px,1fr) minmax(220px,2fr);gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-secondary,#e8eaed)}.omo-row:last-child{border:0}.omo-group{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:var(--dsw-alias-surface-secondary,#eff1f3);font-weight:550}.omo-input,.omo-button,.omo-select,.omo-textarea{font:inherit;color:inherit;border:1px solid var(--dsw-alias-border-primary,#d6dbe0);background:var(--dsw-alias-surface-primary,white);border-radius:7px;padding:7px 10px;min-width:0}.omo-button{cursor:pointer}.omo-button:hover{background:var(--dsw-alias-surface-secondary,#f4f5f6)}.omo-button:disabled{opacity:.5;cursor:default}.omo-select{width:100%}.omo-model{display:flex;gap:6px;align-items:center;min-width:0}.omo-model>select:first-child{flex:1;min-width:0}.omo-model>select:last-child{width:92px}.omo-textarea{width:100%;box-sizing:border-box;min-height:230px;resize:vertical;font-family:inherit;line-height:1.6}.omo-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end}.omo-error{color:var(--dsw-alias-text-danger,#b53732);padding:8px 0;white-space:pre-wrap}.omo-setting{padding:14px 0;display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid var(--dsw-alias-border-secondary,#dde1e7)}.omo-composer{font:inherit;max-width:148px;border:0;background:transparent;color:inherit;cursor:pointer;padding:5px}.omo-prompt-layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:16px}.omo-list{display:grid;align-content:start;gap:4px}.omo-list button{text-align:left}.omo-active{font-weight:bold;color:var(--dsw-alias-text-brand,#3570d7)}@media(max-width:740px){.omo-prompt-layout{grid-template-columns:1fr}.omo-tabs{gap:12px}}
+.omo-group.omo-aux-header{gap:8px 16px;flex-wrap:wrap}
+.omo-aux-header .omo-actions{margin-inline-start:auto;gap:14px;flex-wrap:wrap}
+.omo-aux-header .omo-muted{font-weight:400;white-space:nowrap}
+.omo-aux-header .omo-button{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-weight:500;white-space:nowrap}
+.omo-aux-header .omo-button:hover{color:var(--dsw-alias-text-brand,#366fe0);border-color:currentColor}
 `;
 function result<T>(r: any): T {
   if (!r?.ok) throw Error(r?.error?.message ?? "DSH 请求失败");
@@ -146,11 +163,30 @@ function Panel({ ctx }: { ctx: Context }) {
   const [removal, setRemoval] =
     React.useState<Pick<Editor, "kind" | "id" | "revision">>();
   const promptFieldId = React.useId();
+  const promptArea = React.useRef<HTMLTextAreaElement>(null);
+  const editorArea = React.useRef<HTMLTextAreaElement>(null);
+  const [variables, setVariables] = React.useState<Descriptor>();
   const [promptId, setPromptId] = React.useState("sisyphus");
+  const isGoal = promptId === goalEditor;
   const [promptDraft, setPromptDraft] = React.useState("");
   const [promptRevision, setPromptRevision] = React.useState<number>();
   const [keyword, setKeyword] = React.useState("");
   const s = descriptor?.value ?? blank;
+  const resolvePreview = React.useCallback(
+    async (request: object) => {
+      if (!previewSession) throw Error("缺少会话");
+      const view = result<any>(
+        await ctx.remote.commands.execute(
+          previewSession,
+          "/omo preview " + JSON.stringify(request),
+          [],
+        ),
+      );
+      if (view.result?.kind !== "success") throw Error("预览不可用");
+      return JSON.parse(view.result.text);
+    },
+    [ctx],
+  );
   const reload = React.useCallback(async () => {
     const view = result<{ namespaces: Descriptor[] }>(
       await ctx.remote.settings.describe(),
@@ -158,6 +194,7 @@ function Panel({ ctx }: { ctx: Context }) {
     const row = view.namespaces.find((item) => item.ns === "dsh-omo");
     if (!row) throw Error("未找到 OMO 的 DSH 原生配置条目");
     setDescriptor({ ...row, value: { ...blank, ...row.value } });
+    return row;
   }, [ctx]);
   React.useEffect(() => {
     let alive = true;
@@ -188,8 +225,7 @@ function Panel({ ctx }: { ctx: Context }) {
           revision ?? descriptor.revision,
         ),
       );
-      await reload();
-      return true;
+      return await reload();
     } catch (e) {
       setError(
         /changed since it was read|expected revision/i.test(String(e))
@@ -221,7 +257,13 @@ function Panel({ ctx }: { ctx: Context }) {
   const display = (kind: Kind, id: string) =>
     s[kind][id]?.name?.trim() || LABELS[id] || id;
   const defaultPrompt = (kind: Kind, id: string) =>
-    defaultsFor(s, kind, id).source;
+    kind === "roles"
+      ? editableRole(id, s.roles[id], true)
+      : defaultsFor(s, kind, id).source;
+  const changePrompt = (text: string) => {
+    setPromptRevision((old) => old ?? descriptor?.revision);
+    setPromptDraft(text);
+  };
   const desc = (kind: Kind, id: string) =>
     kind === "categories"
       ? categoryInfo(id, s[kind][id]).description
@@ -234,8 +276,22 @@ function Panel({ ctx }: { ctx: Context }) {
   const dismiss = () => {
     setEditor(undefined);
     setRemoval(undefined);
+    setVariables(undefined);
     setError("");
   };
+  const variablesButton = (
+    <button
+      type="button"
+      className="omo-button"
+      disabled={!descriptor || busy}
+      onClick={() => {
+        setError("");
+        setVariables(descriptor);
+      }}
+    >
+      全局变量
+    </button>
+  );
   const dialogError = error ? (
     <div role="alert" className="omo-error">
       {error}
@@ -245,7 +301,7 @@ function Panel({ ctx }: { ctx: Context }) {
     setEditor((old) => old && { ...old, draft: { ...old.draft, ...value } });
   }
   React.useLayoutEffect(() => {
-    if (descriptor && !roleIds(s).includes(promptId)) {
+    if (descriptor && !isGoal && !roleIds(s).includes(promptId)) {
       setPromptId("sisyphus");
       setPromptRevision(undefined);
     }
@@ -253,12 +309,16 @@ function Panel({ ctx }: { ctx: Context }) {
   React.useLayoutEffect(() => {
     if (promptRevision !== undefined) return;
     setPromptDraft(
-      s.roles[promptId]?.prompt ?? defaultPrompt("roles", promptId),
+      isGoal
+        ? (s.goalPrompt ?? goalStrategy.source)
+        : editableRole(promptId, s.roles[promptId]),
     );
   }, [promptId, descriptor, promptRevision]);
   const savePrompt = async (reset: boolean) => {
-    const path = ["roles", promptId, "prompt"];
-    const original = defaultPrompt("roles", promptId);
+    const path = isGoal ? ["goalPrompt"] : ["roles", promptId, "prompt"];
+    const original = isGoal
+      ? goalStrategy.source
+      : defaultPrompt("roles", promptId);
     if (
       await save(
         [
@@ -288,6 +348,9 @@ function Panel({ ctx }: { ctx: Context }) {
     });
   }
   const names = roleIds(s);
+  const defaults = MAIN_ROLES.filter((id) => primaryRole(s, id));
+  const defaultRole =
+    defaults.find((id) => id === (s.defaultRole ?? "sisyphus")) ?? "off";
   const mains = names.filter(
     (id) => roleMode(s, id) !== "subagent" && id !== "status",
   );
@@ -296,22 +359,18 @@ function Panel({ ctx }: { ctx: Context }) {
     const item = s[kind][id],
       category = kind === "categories";
     const isCustom = custom(kind, id);
-    const label = category && isCustom ? id : display(kind, id);
     const primary = !category && mains.includes(id);
+    const editable = category || isCustom;
+    const label = isCustom && !primary ? id : display(kind, id);
     const info = category
       ? categoryInfo(id, item)
-      : primary
-        ? primaryInfo(id, item)
-        : undefined;
+      : roleInfo(id, item, primary);
     return (
       <div
         className={
           "omo-row" +
-          (category
-            ? " omo-category-row"
-            : primary && !isCustom
-              ? " omo-primary-row"
-              : "")
+          (category ? " omo-category-row" : "") +
+          (editable ? " omo-editable" : "")
         }
         key={id}
         data-id={id}
@@ -321,14 +380,12 @@ function Panel({ ctx }: { ctx: Context }) {
             <strong style={!category ? accent(s.roles[id]?.color) : undefined}>
               {label}
             </strong>
-            {info && (
-              <Help name={label + (category ? " 分类说明" : " 智能体说明")}>
-                {info.description || "此自定义分类尚未填写说明。"}
-              </Help>
-            )}
+            <Help name={label + (category ? " 分类说明" : " 智能体说明")}>
+              {info.description || "此自定义分类尚未填写说明。"}
+            </Help>
           </div>
           <div className="omo-muted">
-            {info?.name ?? "辅助智能体"}
+            {info.name}
             {primary && roleMode(s, id) === "all" ? " · 可委派" : ""}
             {item?.disabled ? " · 已关闭" : ""}
           </div>
@@ -338,33 +395,28 @@ function Panel({ ctx }: { ctx: Context }) {
           value={item?.model}
           onChange={(m) => changeModel(kind, id, m)}
         />
-        {(!primary || isCustom) && (
-          <div className="omo-extra">
-            {!info && <span className="omo-muted">{desc(kind, id)}</span>}
-            {(category || isCustom) && (
-              <div className="omo-controls">
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="omo-button"
-                  onClick={() => open(kind, id)}
-                >
-                  设置
-                </button>
-                {isCustom && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="omo-button omo-delete"
-                    onClick={() => {
-                      setError("");
-                      setRemoval({ kind, id, revision: descriptor!.revision });
-                    }}
-                  >
-                    删除
-                  </button>
-                )}
-              </div>
+        {editable && (
+          <div className="omo-controls">
+            <button
+              type="button"
+              disabled={busy}
+              className="omo-button"
+              onClick={() => open(kind, id)}
+            >
+              设置
+            </button>
+            {isCustom && (
+              <button
+                type="button"
+                disabled={busy}
+                className="omo-button omo-delete"
+                onClick={() => {
+                  setError("");
+                  setRemoval({ kind, id, revision: descriptor!.revision });
+                }}
+              >
+                删除
+              </button>
             )}
           </div>
         )}
@@ -380,10 +432,16 @@ function Panel({ ctx }: { ctx: Context }) {
   return (
     <div className="omo-page">
       <style>{css + controlStyles}</style>
+      <VariableHover
+        settings={s}
+        role={promptId}
+        editor={editor}
+        resolve={resolvePreview}
+      />
       <div className="omo-content">
         <h2 className="omo-heading">OMO</h2>
         <div className="omo-muted">
-          从 oh-my-openagent 移植，使用 DSH 原生模型和子代理。
+          移植自 oh-my-openagent。为主智能体和 DSH 原生子代理选择模型，按角色或任务分类配置提示词。
         </div>
         <nav className="omo-tabs" role="tablist">
           {tabs.map(([key, title]) => (
@@ -402,7 +460,29 @@ function Panel({ ctx }: { ctx: Context }) {
             </button>
           ))}
         </nav>
-        {error && !editor && !removal && (
+        {variables && (
+          <VariablesDialog
+            variables={variables.value.promptVariables}
+            busy={busy}
+            error={error}
+            close={dismiss}
+            save={async (op) => {
+              const latest = await save([op], variables.revision);
+              if (!latest) return;
+              // Only rebase a local draft if no other edit changed its source.
+              if (
+                promptRevision === variables.revision &&
+                (isGoal
+                  ? variables.value.goalPrompt === latest.value.goalPrompt
+                  : JSON.stringify(variables.value.roles[promptId]) ===
+                    JSON.stringify(latest.value.roles[promptId]))
+              )
+                setPromptRevision(latest.revision);
+              dismiss();
+            }}
+          />
+        )}
+        {error && !editor && !removal && !variables && (
           <div className="omo-error" role="alert">
             {error}{" "}
             <button
@@ -442,13 +522,26 @@ function Panel({ ctx }: { ctx: Context }) {
                 主智能体 <span>{mains.length} 个</span>
               </div>
               {mains.map((id) => row("roles", id))}
-              <div className="omo-group">
-                辅助智能体{" "}
-                <div>
+              <div className="omo-group omo-aux-header">
+                辅助智能体
+                <div className="omo-actions">
                   <span className="omo-muted">
-                    {secondary.length} 个 · 按需调用　
+                    {secondary.length} 个 · 按需调用
                   </span>
                   <button className="omo-button" onClick={() => open("roles")}>
+                    <svg
+                      aria-hidden="true"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                    >
+                      <path
+                        d="M8 2v12M2 8h12"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                     新建
                   </button>
                 </div>
@@ -460,10 +553,16 @@ function Panel({ ctx }: { ctx: Context }) {
         {tab === "categories" && (
           <>
             <div className="omo-group">
-              分类模型{" "}
-              <button className="omo-button" onClick={() => open("categories")}>
-                新建
-              </button>
+              分类模型
+              <div className="omo-actions">
+                {variablesButton}
+                <button
+                  className="omo-button"
+                  onClick={() => open("categories")}
+                >
+                  新建
+                </button>
+              </div>
             </div>
             <div className="omo-box">
               {categoryIds(s).map((id) => row("categories", id))}
@@ -606,14 +705,28 @@ function Panel({ ctx }: { ctx: Context }) {
                         {editor.creating
                           ? editor.draft.originalPromptZh?.trim() ||
                             "首次保存的提示词将成为默认提示词，可在下方添加中文译文。"
-                          : editorPrompt.zh ||
+                          : (editorPrompt.zh &&
+                            !custom("categories", editor.id) &&
+                            editor.draft.originalPrompt === undefined
+                              ? "{{omo.default}}\n\n" + editorPrompt.zh
+                              : editorPrompt.zh) ||
                             (editorPrompt.source
                               ? "此自定义分类尚无中文译文，可在下方填写。"
                               : "此分类未设置默认提示词。")}
                       </Help>
                     )}
+                    <InsertVariable
+                      target={editorArea}
+                      variables={s.promptVariables}
+                      builtin={
+                        !editor.creating && !custom(editor.kind, editor.id)
+                      }
+                      core={false}
+                      change={(prompt) => updateDraft({ prompt })}
+                    />
                   </div>
-                  <textarea
+                  <PromptArea
+                    ref={editorArea}
                     id={promptFieldId}
                     className="omo-textarea"
                     spellCheck={false}
@@ -624,7 +737,7 @@ function Panel({ ctx }: { ctx: Context }) {
                 {(editor.creating || custom(editor.kind, editor.id)) && (
                   <details>
                     <summary>原始提示词的中文译文（选填）</summary>
-                    <textarea
+                    <PromptArea
                       aria-label="原始提示词的中文译文"
                       className="omo-textarea omo-translation"
                       placeholder="仅用于查看，不会发送给模型。"
@@ -680,7 +793,7 @@ function Panel({ ctx }: { ctx: Context }) {
         {tab === "prompts" && (
           <div className="omo-prompt-layout">
             <div className="omo-list">
-              {roleIds(s).map((id) => (
+              {[...roleIds(s), goalEditor].map((id) => (
                 <button
                   key={id}
                   className={
@@ -694,28 +807,54 @@ function Panel({ ctx }: { ctx: Context }) {
                     }
                   }}
                 >
-                  {display("roles", id)}
+                  {id === goalEditor ? "Goal 目标增强" : display("roles", id)}
                 </button>
               ))}
             </div>
             <div>
-              <h3>{display("roles", promptId)}</h3>
+              <div className="omo-caption omo-prompt-heading">
+                <h3>{isGoal ? "Goal 目标增强" : display("roles", promptId)}</h3>
+                {variablesButton}
+              </div>
               <p className="omo-muted">
-                上游默认提示词及用户覆盖内容。模型特定上下文在实际运行时组装。
+                {isGoal
+                  ? "仅在 DSH 原生 Goal 执行时追加到当前主智能体。暂停或进入计划模式后暂时停用。"
+                  : promptId === "prometheus"
+                    ? "选择 Prometheus 或进入 DSH 原生计划模式时使用。计划交由 DSH 审阅，通过后恢复原主智能体。"
+                    : custom("roles", promptId)
+                      ? "恢复默认会还原此智能体的原始正文。"
+                      : "中英文预览均显示模板变量。基础指令展示参考预设，未修改的基础段随模型切换。"}
+                保存时保留变量，每次请求按实际模型和当前配置替换。
               </p>
               <Original
                 roleId={promptId}
-                {...defaultsFor(s, "roles", promptId)}
+                {...(isGoal ? goalStrategy : defaultsFor(s, "roles", promptId))}
               />
-              <textarea
+              <div className="omo-caption omo-prompt-heading">
+                <span className="omo-muted">
+                  {(isGoal ? s.goalPrompt : s.roles[promptId]?.prompt) !==
+                  undefined
+                    ? "已自定义模板"
+                    : "默认模板"}
+                </span>
+                <InsertVariable
+                  target={promptArea}
+                  variables={s.promptVariables}
+                  builtin={!custom("roles", promptId)}
+                  core={
+                    !isGoal &&
+                    defaultPrompt("roles", promptId).includes("{{omo.coreRef}}")
+                  }
+                  change={changePrompt}
+                />
+              </div>
+              <PromptArea
+                ref={promptArea}
                 aria-label="系统提示词"
                 className="omo-textarea"
                 style={{ minHeight: 460 }}
                 value={promptDraft}
-                onChange={(e) => {
-                  setPromptRevision((old) => old ?? descriptor?.revision);
-                  setPromptDraft(e.target.value);
-                }}
+                onChange={(e) => changePrompt(e.target.value)}
               />
               <div className="omo-actions">
                 <button
@@ -741,6 +880,33 @@ function Panel({ ctx }: { ctx: Context }) {
             <h3>OmO插件行为</h3>
             <div className="omo-setting">
               <div>
+                <strong>默认智能体</strong>
+                <div className="omo-muted">
+                  仅对新会话生效，已有会话保留当前选择。
+                </div>
+              </div>
+              <select
+                aria-label="默认智能体"
+                className="omo-select"
+                style={{ width: "min(200px, 45%)", alignSelf: "center" }}
+                value={defaultRole}
+                disabled={!descriptor || busy}
+                onChange={(e) =>
+                  void save([
+                    { op: "set", path: ["defaultRole"], value: e.target.value },
+                  ])
+                }
+              >
+                <option value="off">关闭 OMO</option>
+                {defaults.map((id) => (
+                  <option key={id} value={id}>
+                    {display("roles", id)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="omo-setting">
+              <div>
                 <strong>自动工作模式</strong>
                 <div className="omo-muted">
                   新 OMO 会话默认启用
@@ -759,9 +925,10 @@ function Panel({ ctx }: { ctx: Context }) {
             </div>
             <div className="omo-setting">
               <div>
-                <strong>Goal 自动工作</strong>
+                <strong>关键词自动创建 Goal</strong>
                 <div className="omo-muted">
-                  触发关键词时尝试使用 DSH 原生 Goal。
+                  触发关键词时尝试创建 DSH 原生目标。关闭此项仍可用 /goal
+                  手动启动，沿用当前主智能体。
                 </div>
               </div>
               <input
@@ -849,109 +1016,203 @@ function accent(color?: string) {
     : undefined;
 }
 function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
-  const [role, setRole] = React.useState("off");
+  const [role, setRole] = React.useState<string>();
   const [available, setAvailable] = React.useState<Settings>(blank);
   const choices = roleIds(available).filter((id) => primaryRole(available, id));
-  const [error, setError] = React.useState("");
+  const [roleState, setRoleState] = React.useState<SyncState>("ready");
+  const [settingsState, setSettingsState] = React.useState<SyncState>("ready");
+  const [switchError, setSwitchError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const command = React.useCallback(
-    async (id: string) => {
-      const view = result<any>(
-        await ctx.remote.commands.execute(sessionId, `/omo ${id}`, []),
-      );
-      const outcome = view?.result;
-      if (!outcome || outcome.kind === "error")
-        throw Error(outcome?.text ?? "OMO 命令不可用");
-      setRole(outcome.text);
-      activeSessions.set(sessionId, outcome.text);
-    },
-    [ctx, sessionId],
-  );
+  const actions = React.useRef<{
+    select(id: string): Promise<void>;
+    retry(): void;
+  } | null>(null);
   React.useEffect(() => {
-    if (!sessionId) return;
+    previewSession = sessionId;
     let disposed = false;
-    let last = 0;
-    let settingsGeneration = 0;
-    const readChoices = async () => {
-      const expected = ++settingsGeneration;
-      try {
+    let interruptSwitch: (() => void) | undefined;
+    let unconfirmed: string | undefined;
+    function confirm(id: string) {
+      setRole(id);
+      activeSessions.set(sessionId, id);
+      if (unconfirmed) {
+        setSwitchError(
+          unconfirmed === id ? "" : "切换未确认，已同步当前角色。请重新选择",
+        );
+        unconfirmed = undefined;
+      }
+    }
+    const settings = syncReader(
+      async () => {
         const view = result<{ namespaces: Descriptor[] }>(
           await ctx.remote.settings.describe(),
         );
-        const current = {
+        return {
           ...blank,
           ...view.namespaces.find((ns) => ns.ns === "dsh-omo")?.value,
         };
-        if (!disposed && expected === settingsGeneration) setAvailable(current);
-      } catch (e) {
-        if (!disposed) setError(String(e));
-      }
+      },
+      setAvailable,
+      setSettingsState,
+    );
+    const roles = syncReader(
+      async () => {
+        const list = result<{ name: string; definitionId?: string }[]>(
+          await ctx.remote.commands.list(sessionId),
+        );
+        const id = list
+          .find((item) => item.name === "omo")
+          ?.definitionId?.split("/")[1];
+        if (!id) throw Error("OMO 命令不可用");
+        return id;
+      },
+      confirm,
+      setRoleState,
+    );
+    function readRole() {
+      if (
+        !interruptSwitch &&
+        ctx.sessions.subagentAddress(sessionId) === undefined
+      )
+        roles.refresh();
+    }
+    function refresh() {
+      settings.refresh();
+      readRole();
+    }
+    function recover() {
+      if (document.visibilityState === "hidden") return;
+      settings.recover();
+      if (!interruptSwitch) roles.recover();
+    }
+    actions.current = {
+      retry() {
+        setSwitchError("");
+        refresh();
+      },
+      async select(id) {
+        if (interruptSwitch) return;
+        const interrupted = new Promise<never>((_, reject) => {
+          interruptSwitch = () => reject(new Error("connection reset"));
+        });
+        const deadline = setTimeout(() => interruptSwitch?.(), 15000);
+        roles.invalidate();
+        unconfirmed = undefined;
+        setBusy(true);
+        setSwitchError("");
+        try {
+          const view = result<any>(
+            await Promise.race([
+              ctx.remote.commands.execute(sessionId, `/omo ${id}`, []),
+              interrupted,
+            ]),
+          );
+          if (disposed) return;
+          const outcome = view?.result;
+          if (!outcome || outcome.kind === "error" || !outcome.text)
+            throw Error(outcome?.text ?? "OMO 命令不可用");
+          confirm(outcome.text);
+          setRoleState("ready");
+        } catch (error) {
+          if (disposed) return;
+          // A lost response does not tell us whether DSH applied the command.
+          // Reconcile with the server, never replay a role mutation.
+          if (connectionError(error)) {
+            unconfirmed = id;
+            setRoleState("retrying");
+          } else {
+            setSwitchError(error instanceof Error ? error.message : "切换失败");
+          }
+        } finally {
+          clearTimeout(deadline);
+          interruptSwitch = undefined;
+          if (!disposed) {
+            setBusy(false);
+            readRole();
+          }
+        }
+      },
     };
-    void readChoices();
     const stopSettings = ctx.remote.$on(
       "settings/document-updated",
-      () => void readChoices(),
+      settings.refresh,
     );
-    const read = async () => {
-      const generation = ++last;
-      try {
-        if (ctx.sessions.subagentAddress(sessionId) !== undefined) return;
-        const list = result<any[]>(await ctx.remote.commands.list(sessionId));
-        const id =
-          list
-            .find((item) => item.name === "omo")
-            ?.definitionId?.split("/")[1] ?? "off";
-        if (disposed || generation !== last) return;
-        setError("");
-        setRole(id);
-        activeSessions.set(sessionId, id);
-      } catch (e) {
-        if (!disposed) setError(String(e));
-      }
-    };
-    void read();
-    const stop = ctx.remote.$on("commands/change", () => void read());
+    const stop = ctx.remote.$on("commands/change", readRole);
+    const stopReset = ctx.on("connection/reset", () => {
+      interruptSwitch?.();
+      refresh();
+    });
+    window.addEventListener("online", refresh);
+    window.addEventListener("focus", recover);
+    document.addEventListener("visibilitychange", recover);
+    refresh();
     return () => {
       disposed = true;
+      interruptSwitch?.();
+      actions.current = null;
+      roles.invalidate();
+      settings.invalidate();
       stop?.();
       stopSettings?.();
+      stopReset?.();
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("focus", recover);
+      document.removeEventListener("visibilitychange", recover);
       activeSessions.delete(sessionId);
     };
   }, [ctx, sessionId]);
+  const failed = roleState === "failed" || settingsState === "failed";
+  const pending = roleState === "retrying" || settingsState === "retrying";
+  const notice = failed
+    ? roleState === "failed"
+      ? "主智能体状态同步失败"
+      : "角色设置同步失败"
+    : switchError;
+  const title = notice || (pending ? "正在重新同步 OMO" : "OMO 主智能体");
   return (
-    <span title={error || "OMO 主智能体"}>
+    <span className="omo-picker" title={title}>
       <style>{css}</style>
       <select
         aria-label="OMO 主智能体"
+        aria-busy={busy || pending}
         className="omo-composer"
         style={
-          role === "off" ? undefined : accent(available.roles[role]?.color)
+          role && role !== "off"
+            ? accent(available.roles[role]?.color)
+            : undefined
         }
-        disabled={busy || !sessionId}
-        value={role}
-        onChange={async (e) => {
-          setBusy(true);
-          setError("");
-          try {
-            await command(e.target.value);
-          } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
-          } finally {
-            setBusy(false);
-          }
-        }}
+        disabled={busy || !role}
+        value={role ?? ""}
+        onChange={(e) => void actions.current?.select(e.target.value)}
       >
+        {!role && (
+          <option disabled value="">
+            {failed ? "OMO" : "同步中…"}
+          </option>
+        )}
         <option value="off">关闭 OMO</option>
+        {role && role !== "off" && !choices.includes(role) && (
+          <option disabled value={role}>
+            {available.roles[role]?.name || LABELS[role] || role}
+          </option>
+        )}
         {choices.map((id) => (
           <option value={id} key={id}>
             {available.roles[id]?.name || LABELS[id] || id}
           </option>
         ))}
       </select>
-      {error && (
-        <span role="alert" className="omo-error">
-          {error}
-        </span>
+      {notice && (
+        <button
+          type="button"
+          className="omo-sync"
+          title={notice + "。点击重新同步"}
+          aria-label={notice + "，重新同步 OMO"}
+          disabled={busy}
+          onClick={() => actions.current?.retry()}
+        >
+          {failed ? "重试" : "切换失败"}
+        </button>
       )}
     </span>
   );

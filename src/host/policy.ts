@@ -1,4 +1,3 @@
-import { normalize } from "node:path";
 import { readOnlyMcp } from "./native-tools.ts";
 
 export const readOnlyRoles = new Set([
@@ -25,12 +24,7 @@ export function canDelegate(role: string, planningChild = false) {
   );
 }
 
-export function checkPlanningWrite(
-  name: string,
-  args: Record<string, unknown>,
-  cwd: string,
-  allowed: (path: string, root: string) => string | undefined,
-) {
+export function checkPlanningWrite(name: string) {
   if (
     canRead(name) ||
     [
@@ -38,8 +32,6 @@ export function checkPlanningWrite(
       "send_message",
       "list_agents",
       "get_goal",
-      "update_goal",
-      "create_goal",
       "todo_write",
       "todowrite",
       "write_todos",
@@ -50,46 +42,5 @@ export function checkPlanningWrite(
     ].includes(name)
   )
     return;
-  if (
-    ["write", "edit", "multiedit", "write_file", "edit_file"].includes(name)
-  ) {
-    const paths = [
-      args.filePath,
-      args.file_path,
-      args.path,
-      args.file,
-      args.rename,
-    ].filter((x): x is string => typeof x === "string" && x.length > 0);
-    if (paths.length && paths.every((file) => allowed(file, cwd))) return;
-  }
-  if (name === "apply_patch") {
-    const patch = args.patchText ?? args.input ?? args.patch;
-    if (typeof patch === "string") {
-      const headers = patch
-        .split(/\r?\n/)
-        .filter(
-          (line) =>
-            line.trimStart().startsWith("***") &&
-            !/^\*\*\* (Begin Patch|End Patch|End of File)$/.test(line),
-        );
-      if (
-        headers.length &&
-        headers.every((header) => {
-          const found =
-            /^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/.exec(
-              header,
-            );
-          return found && !!allowed(found[1].trim(), cwd);
-        })
-      )
-        return;
-    }
-  }
-  return "Prometheus 仅可进行规划、只读咨询和写入工作区内 .omo 下的 Markdown 计划文件。";
-}
-
-export function isNotepadWrite(name: string, args: Record<string, unknown>) {
-  const path = args.file_path ?? args.filePath ?? args.path;
-  if (name !== "write" || typeof path !== "string") return false;
-  return /(?:^|[\\/])\.omo[\\/]notepads(?:[\\/]|$)/i.test(normalize(path));
+  return "Prometheus 仅可进行只读调研与规划，请通过 DSH 的 exit_plan_mode 提交审批。";
 }

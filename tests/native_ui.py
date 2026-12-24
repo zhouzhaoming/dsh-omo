@@ -1,11 +1,15 @@
 """DSH web acceptance helpers. Only use with the isolated QA profile."""
 from contextlib import contextmanager
-import os, re, json, time
+import os, re, json, time, sys, tempfile
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
-QA = Path(os.environ['TEMP'])/'dsh-omo-qa-rc4'
+QA = Path(tempfile.gettempdir())/'dsh-omo-qa-rc4'
 REVIEW = Path(__file__).resolve().parents[1]/'review'
+
+def launch_browser(pw):
+    channel = "msedge" if sys.platform == "win32" else None
+    return pw.chromium.launch(channel=channel, headless=True)
 
 def read_text(path):
     data=path.read_bytes()
@@ -38,8 +42,8 @@ def new(p):
 def mode(p,role):
     s=p.locator('.omo-composer').first
     s.select_option(role)
-    p.wait_for_timeout(480)
-    assert s.input_value()==role,(s.input_value(),role,p.locator('.omo-error').all_inner_texts())
+    expect(s).to_be_enabled()
+    expect(s).to_have_value(role)
 
 def settings(p,tab='智能体模型'):
     txt(p,'OMO').click()
@@ -50,7 +54,7 @@ def settings(p,tab='智能体模型'):
 def opened():
     url = re.search(r'http://127\.0\.0\.1:18732/\?token=[A-Za-z0-9_-]+',read_text(QA/'qa.log'))[0]
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge",headless=True)
+        browser = launch_browser(pw)
         p=browser.new_page(viewport={'width':1480,'height':1030},locale="zh-CN")
         p.set_default_timeout(5000)
         p.on("pageerror",lambda error:print('client-error',str(error)[:190]))

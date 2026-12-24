@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "OMO",
-    "description": "Adapted from oh-my-openagent (OmO) for DeepSeek Harness. Switch roles, delegate by category, edit prompts and run parallel ULW tasks with native DSH models and subagents."
+    "description": "Adapted from oh-my-openagent (OmO). Choose models, reasoning levels and prompts by role or category. Run native DSH subagents in parallel with ULW and follow approved plans with Plan and Goal."
   }
 }

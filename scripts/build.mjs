@@ -1,5 +1,6 @@
 import { build } from "esbuild";
 import { buildUpstream } from "./build-upstream.mjs";
+import { coreTemplate, previewModel } from "../src/prompt-template.ts";
 import { writeFileSync, mkdirSync, cpSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -37,10 +38,7 @@ const roleIds = [
   "sisyphus-junior",
 ];
 for (const id of roleIds)
-  defaults[id] = upstream.rolePrompt(
-    id,
-    id === "hephaestus" ? "openai/gpt-5.5" : "deepseek/deepseek-v4-pro",
-  );
+  defaults[id] = coreTemplate(upstream.rolePrompt(id, previewModel(id)));
 const categories = Object.fromEntries(
   Object.keys(upstream.categoryDescriptions).map((id) => [
     id,

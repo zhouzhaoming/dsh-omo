@@ -11,9 +11,33 @@ const hooks = registerHooks({
       : next(spec, context);
   },
 });
-const { editsFor, CommentChecks } =
-  await import("../src/host/comment-checker.ts");
+const { editsFor, CommentChecks, checkerRelease } = await import(
+  "../src/host/comment-checker.ts"
+);
 hooks.deregister();
+test("only known platform and architecture pairs have a pinned checker", () => {
+  const hashes = new Set();
+  for (const [platform, arch] of [
+    ["win32", "x64"],
+    ["linux", "x64"],
+    ["linux", "arm64"],
+    ["darwin", "x64"],
+    ["darwin", "arm64"],
+  ]) {
+    const release = checkerRelease(platform, arch);
+    assert.equal(
+      release.name,
+      platform === "win32" ? "comment-checker.exe" : "comment-checker",
+    );
+    assert.match(release.sha256, /^[a-f0-9]{64}$/);
+    assert.ok(release.size > 0);
+    hashes.add(release.sha256);
+  }
+  assert.equal(hashes.size, 5);
+  assert.equal(checkerRelease("win32", "arm64"), undefined);
+  assert.equal(checkerRelease("linux", "ia32"), undefined);
+  assert.equal(checkerRelease("freebsd", "x64"), undefined);
+});
 test("the pinned checker compares new comment lines, skips unchanged comments and deletions", () => {
   assert.deepEqual(
     editsFor("edit", {

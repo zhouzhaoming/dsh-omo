@@ -1,5 +1,6 @@
-// Use the server-qualified names owned by dsh-mcp-client. Never register an
-// additional server or infer safety from a tool's raw name alone.
+import { hostShell } from "./platform.ts";
+
+// Only known, server-qualified methods from dsh-mcp-client are read-only.
 const readMethods: Record<string, readonly string[]> = {
   websearch: [
     "web_search_exa",
@@ -7,10 +8,17 @@ const readMethods: Record<string, readonly string[]> = {
     "websearch",
     "search",
     "tavily_search",
+    "tavily-search",
     "brave_web_search",
   ],
+  exa: ["web_search_exa"],
+  "exa-ai": ["web_search_exa"],
+  "exa-mcp": ["web_search_exa"],
+  exa_mcp: ["web_search_exa"],
+  tavily: ["tavily_search", "tavily-search"],
   context7: ["resolve-library-id", "query-docs", "get-library-docs"],
   grep_app: ["searchGitHub"],
+  "grep-app": ["searchGitHub"],
   lsp: [
     // OmO's stdio MCP descriptors use the short names. Some DSH profiles
     // expose the same operations under their legacy prefixed aliases.
@@ -29,8 +37,44 @@ const readMethods: Record<string, readonly string[]> = {
     "lsp_prepare_rename",
   ],
 };
-function mcpServer(name: string) {
+export function mcpServer(name: string) {
   return /^mcp__([A-Za-z0-9_-]{1,32}?)__.+$/.exec(name)?.[1];
+}
+export function serverNames(name: string, provider = "exa"): string[] {
+  if (name === "websearch")
+    return provider === "tavily"
+      ? [name, "tavily"]
+      : [name, "exa", "exa-ai", "exa-mcp", "exa_mcp"];
+  if (name === "grep_app") return [name, "grep-app"];
+  return [name];
+}
+export function searchTool(names: string[], provider = "exa") {
+  for (const server of serverNames("websearch", provider)) {
+    const found = names.find(
+      (name) =>
+        mcpServer(name) === server &&
+        readOnlyMcp(name) &&
+        !name.endsWith("__load_tools"),
+    );
+    if (found) return found;
+  }
+}
+export function searchAuthFailure(name: string, body: string) {
+  return (
+    name === "web_search" &&
+    /\bHTTP\s+401\b|authentication fails|invalid api key|WEB_PROVIDER_(?:UNAVAILABLE|UNUSABLE|NOT_FOUND)|configured web provider .* is (?:not registered|unavailable|not usable)/i.test(
+      body,
+    )
+  );
+}
+export function searchRateLimit(name: string, body: string) {
+  return (
+    (name === "web_search" ||
+      (readOnlyMcp(name) &&
+        !name.endsWith("__load_tools") &&
+        !name.startsWith("mcp__lsp__"))) &&
+    /\b429\b|rate[ -]limit|too many (?:requests|r\b)/i.test(body)
+  );
 }
 export function readOnlyMcp(name: string): boolean {
   const server = mcpServer(name);
@@ -39,11 +83,45 @@ export function readOnlyMcp(name: string): boolean {
   return method === "load_tools" || readMethods[server].includes(method);
 }
 export function isDisabledMcp(name: string, disabled?: string[]) {
-  return !!disabled?.some((id) => id && name.startsWith("mcp__" + id + "__"));
+  if (disabled?.some((id) => id && name.startsWith("mcp__" + id + "__")))
+    return true;
+  const server = mcpServer(name);
+  return (
+    !!server &&
+    !!disabled?.some(
+      (id) =>
+        (id === "websearch" &&
+          (server === "tavily" || serverNames(id).includes(server))) ||
+        (id === "grep_app" && server === "grep-app"),
+    )
+  );
 }
-export function nativeToolGuide(names: string[]) {
+export function nativeToolGuide(
+  names: string[],
+  presets: string[] = [],
+  provider = "exa",
+) {
   const available = names.filter(readOnlyMcp);
   const lines = [];
+  const search = searchTool(available, provider);
+  if (search && !names.includes("web_search"))
+    lines.push(
+      "Use " +
+        search +
+        " for public web searches. Never send private data. Avoid duplicate queries across agents. If rate limited, do not retry in a loop. Follow up with web_fetch on known URLs when available.",
+    );
+  if (search && names.includes("web_search"))
+    lines.push(
+      "For public web searches, prefer the configured DSH web_search. If it is unavailable, use " +
+        search +
+        " for public queries only. Do not repeat failed searches or send private content to another service.",
+    );
+  if (names.includes("omo_mcp") && presets.length)
+    lines.push(
+      "If an OmO MCP tool is missing, call omo_mcp with server set to one of " +
+        presets.join(", ") +
+        " and use the returned native tools on the next step. websearch is for public web search, context7 for library documentation and grep_app for public GitHub code.",
+    );
   if (available.length)
     lines.push(
       "For OmO websearch, Context7, grep.app or LSP operations use the matching DSH MCP tool names: " +
@@ -61,9 +139,12 @@ export function nativeToolGuide(names: string[]) {
           ? " For delegated visual analysis, use multimodal-looker with the file path and analysis goal."
           : ""),
     );
-  if (names.includes("pwsh") && names.includes("job_output"))
+  const shell = names.includes(hostShell())
+    ? hostShell()
+    : names.find((name) => name === "pwsh" || name === "bash");
+  if (shell && names.includes("job_output"))
     lines.push(
-      "Use DSH pwsh with run_in_background for long commands, then job_output, job_list or job_kill to inspect or stop your own jobs.",
+      `Use DSH ${shell} with run_in_background for long commands, then job_output, job_list or job_kill to inspect or stop your own jobs.`,
     );
   if (
     ["open", "send", "read", "list", "close"].every((method) =>

@@ -1,4 +1,5 @@
 import { basename } from "node:path";
+import { hostShell } from "./platform.ts";
 import { randomUUID } from "node:crypto";
 import { ToolCallId } from "@deepseek-ai/dsh-llm";
 import type { ToolBatchInput, ToolBatchResult } from "@deepseek-ai/dsh-tools";
@@ -75,7 +76,7 @@ export function bindGateway(
     ]);
     try {
       if (g.type === "command") {
-        const shell = process.platform === "win32" ? "pwsh" : "bash";
+        const shell = hostShell();
         const command = gatewayCommand(
           g.command!,
           { ...variables, instruction },

@@ -1,390 +1,72 @@
 # dsh-omo
 
-dsh-omo 从 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的 OpenCode 插件移植而来，适用于 Windows 11 和 DeepSeek Harness `0.3.0-rc.4`。在 DSH 里选择主智能体、按角色或分类委派、编辑提示词，或用 `ulw` 并行推进任务。模型、权限、子会话和任务管理由 DSH 提供。移植范围见 [验收清单](FEATURE_CHECKLIST.md)。
+把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-## OMO 模式与内置服务（0.7.5）
+**当前版本 [0.7.17](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.17)** · DSH `0.3.0-rc.4` 或 `0.3.0-rc.5` · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.17/dsh-omo-0.7.17.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
-在 DSH 原生子代理上增加角色、分类和技能选择。任务执行、通知、并发、递归深度和模型权限均沿用 DSH。额外的后台及会话查询工具默认关闭，旧配置需要时可显式启用 `extendedSessionTools: true`。注释检查也需显式启用。历史全量清单仅作对照。
+## 安装和第一次使用
 
-四个全局 MCP 预设和 Playwright 随技能提供。优先用已有 DSH 工具。缺少时，主代理或获授权的子代理用 `omo_mcp` 指定服务名，下一步调用返回的原生工具。仅在当前代理内加载。已有同名服务即使禁用或启动失败，也不会被替换。关闭当前会话的 OMO 后，插件释放该会话创建的实例。DSH 已配置的服务仍由宿主管理。
+1. 在 DSH 中配置至少一个可用的聊天模型。下载上方的 `.tgz` 文件，在原生插件管理中添加安装包，按提示重载 DSH。也可在本地添加包含 `package.json` 和 `dist` 的完整仓库目录。
+2. 从左侧「更多」打开并固定 **OMO**。在「智能体模型」中为主智能体、辅助智能体选取现有模型和推理等级。可以把耗时的推理交给主模型，把检索交给更快的模型。模型地址、凭据和权限由 DSH 管理。
+3. 在新会话输入框的模型选择器前选择主智能体。默认是 Sisyphus。发送 `/omo status` 核对当前角色、搜索入口、MCP 和技能。
+4. 发送 `@explore 找出本项目的测试入口和运行命令`。在对话的子智能体记录或「任务管理」中打开子会话，查看工具调用和结果。
 
-| 名称 | 启动条件与用途 |
-|---|---|
-| websearch | 默认 Exa。可改用 Tavily，需在 DSH 配置 TAVILY_API_KEY。Exa 可选 EXA_API_KEY。 |
-| context7 | 库名解析及文档查询。可选 DSH 凭据 CONTEXT7_API_KEY。 |
-| grep_app | 在公开 GitHub 代码中查找代码片段。 |
-| lsp | 自带上游 stdio 服务，使用本地工作区已安装的语言服务器。只读子代理仅能使用查询功能。 |
-| playwright | 优先使用 DSH 的 playwright 服务，或设置 playwrightMcpCli 指向已安装的 @playwright/mcp/cli.js 绝对路径。Windows 也会检查当前用户的 npm 默认全局安装位置。需要本地浏览器。 |
+![OMO 智能体模型设置，使用隔离测试环境截图](https://raw.githubusercontent.com/zhouzhaoming/dsh-omo/main/assets/roles.png)
 
-外部检索会把检索词发给对应服务。避免发送私密内容。没有内置密钥，凭据通过 DSH 模板引用。不会自动下载浏览器、语言服务器或 CLI。以下为可选 DSH patch 示例。
+### 用命令行独立试用
 
-```yaml
-- id: dsh-omo
-  config:
-    websearch: {provider: exa}
-    browserProvider: playwright
-    playwrightMcpArgs: ["--isolated", "--headless", "--browser", "msedge"]
-    teamMode: {enabled: false}
-    disabledMcps: []
-    disabledSkills: []
-```
-
-Skills 默认加载目录中的 frontend、git、review-work、remove-ai-slops、init-deep、debugging、security-research、security-review、hyperplan、visual-qa 和 playwright。git-master 是兼容别名。正文按需加载。team-mode 跟随 teamMode.enabled。Hyperplan 的团队协作步骤需要宿主团队能力。playwright-cli 和 dev-browser 是互斥的替代方案，需要相应的外部依赖。
-
-自定义技能可在 skillDefinitions 下为技能设置 `mcp: {docs: {server: context7}}`，通过 skill_mcp 调用已绑定的 DSH 工具或读取资源。原生提示词查询需绑定具体的 promptTool。cdp_url 只接受配置中精确匹配的 cdpServers 映射。插件不自行登录或新建 MCP 客户端。
-
-`npm run test:presets` 检查本机 LSP、Edge 页面和技能加载，需可用的 TypeScript 语言服务器、Edge 与 Playwright MCP，可通过 DSH_OMO_PLAYWRIGHT_CLI 指定测试依赖路径。`npm run test:livepresets` 使用固定的公开查询访问 Exa、Context7 与 grep.app。`npm run test:skillmcp` 使用本地测试服务。`test:records` 复核历史证据，不代表当前版本重跑了全量移植测试。
-
-## 安装和停用
-
-从 DSH 插件管理入口添加本地 Bundle 目录。目录中应包含 `package.json`、`cordis.patch.yml` 与已构建的 `dist`。也可在 PowerShell 中对自己管理的 DSH profile 安装本地目录。
+以下 PowerShell 示例使用名为 `omo-test` 的 Web 配置。该配置与日常桌面配置分开，首次试用时请选择未使用的名称。
 
 ```powershell
 $profileName = "omo-test"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.17/dsh-omo-0.7.17.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
-dsh plugin --profile $profileName add "$PWD"
+dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open
 ```
 
-以上命令在新的测试 profile 中启动 Web 界面。使用已生成的安装包时，可把示例中的添加命令换成 `dsh plugin --profile $profileName add "$PWD\review\release\dsh-omo-0.7.5.tgz"`。已有桌面安装可使用 DSH 自带的插件开关、更新和卸载入口。宿主加载配置后，在左侧「更多」中固定 OMO。取消固定只隐藏快捷入口。要停止整个插件，在原生插件管理中禁用并按提示重载。要从上述测试 profile 移除，在退出该测试进程后运行 `dsh plugin --profile $profileName remove dsh-omo`。
+退出试用进程后，可用 `dsh plugin --profile $profileName remove dsh-omo` 移除插件。源码构建及其他平台的验证方式见[开发指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/development.md)。
 
-## 使用
+## 选哪个角色
 
-1. 打开左侧 **OMO**。在「智能体模型」和「分类模型」中选择 DSH 已配置的模型及其支持的推理等级。原生模型配置、地址、凭据和权限继续由 DSH 管理。
-2. 新会话默认使用 Sisyphus（西西弗斯）。可在输入框切换 Hephaestus（赫淮斯托斯）、Prometheus（普罗米修斯）和 Atlas（阿特拉斯）。设置页中英文名下方显示中文译名，悬停或聚焦问号可查看适用场景。Hephaestus 默认沿用 DSH 可用模型和推理等级。使用 DeepSeek、GLM 等模型时保留工程角色正文，使用通用提示词构造器。显式设置 `roles.hephaestus.allowNonGptModel: false` 可恢复上游 GPT 限制。选择「关闭 OMO」可退出本会话的角色、关键词、自动接续和委派扩展，恢复原生模型。已经写入会话的历史消息仍由 DSH 保存。
-3. 在输入框开头输入 `@oracle`、`@explore`、`@librarian` 唤醒明确的辅助角色。也可执行 `/omo-wake oracle 评审当前设计` 或 `/omo-task quick 修复拼写并运行测试`。分类任务使用 Sisyphus-Junior，分类提示词仅附加一次。未指定、未知或停用的角色会被拒绝。
-4. 「辅助智能体」中的 **新建** 可添加自定义子角色。「分类模型」可新建分类。标识为小写字母开头的字母、数字或短横线，最长 32 个字符。自定义项恢复为创建时的提示词。内置分类按模型取上游默认内容。智能体原始提示词可展开查看。对角色整段保存会覆盖默认正文，恢复默认后重新启用上游动态构造。
-5. 在「自动工作模式」配置默认 ULW、原生 Goal 和额外触发词。输入 `ulw` 或 `ultrawork` 启用执行模式。也可使用 `hpp`、`hpp ulw` 和 `team mode`。执行 `/stop-continuation` 停止当前会话的 OmO 自动接续。停止时只处理由插件启动的团队和目标。
-6. 在 DSH 原有聊天折叠组、子代理会话与任务管理中查看进度。并行数量和最大递归深度一律由 DSH 的 subagent 插件决定。已安装 Better Sidebar 的用户沿用其任务树。该插件的树状汇总可能把失败和取消也计入「已完成」，请在子会话内核对最终结果。
+| 主智能体 | 适合的任务 | 使用方式 |
+| --- | --- | --- |
+| Sisyphus 西西弗斯 | 综合任务、协调分工和汇总证据 | 直接描述交付目标，或用 `ulw` 并行推进 |
+| Hephaestus 赫淮斯托斯 | 深入代码库、实施和验证改动 | 选择工程角色，默认可使用 DSH 已有的非 GPT 模型 |
+| Prometheus 普罗米修斯 | 调研、澄清需求、拟定计划 | 选择该角色或输入 `/plan 任务内容`，通过 DSH 的审批界面提交 |
+| Atlas 阿特拉斯 | 执行已经批准的计划 | 先选 Atlas 再规划，或在已有批准记录的同一会话切换至 Atlas |
 
-### 看懂原始提示词里的委派示例
+辅助角色按需唤醒。Explore 查本地代码，Librarian 查外部资料，Oracle 评估方案，Multimodal-Looker 看图，Metis 分析需求，Momus 审查草稿。按分类委派时由 Sisyphus-Junior 执行。辅助角色默认不出现在主智能体列表里。
 
-原文中的 `task(...)`、`call_omo_agent(...)` 是 OmO 的工具调用示例。在 OMO 模式里，主模型按本轮 DSH 提供的 `subagent` 工具定义发出结构化调用。插件不会将聊天文本当成脚本执行，也不注册 `task`、`ask` 委派别名。在输入框中可以直接写 `@explore 找出登录校验的调用链`。
+| 你想做的事 | 在会话里输入 |
+| --- | --- |
+| 检索文档 | `@librarian 查找这个库的迁移指南，给出来源` |
+| 指定评审人 | `/omo-wake oracle 评审这个改动的兼容性风险` |
+| 按分类分派 | `/omo-task quick 修正拼写并验证相关测试` |
+| 并行调查 | `ulw 分别核对本地调用链、上游接口和回归测试，汇总修改建议` |
+| 持续跟进 | `/goal 修复失败的测试并逐项报告结果` |
+| 停止插件自动接续 | `/stop-continuation` |
+| 退出当前会话的 OMO | `/omo off` 或在选择器里选择「关闭 OMO」 |
 
-下面是模型调用 `subagent` 的参数示例。实际使用时选择已启用且允许模型调用的技能，未使用技能时可省略 `load_skills`。
+**ULW 并行规则**　`ulw` 或 `ultrawork` 触发后，主智能体按任务拆分工作。进入执行阶段后至少需要两个不同的原生子会话，可以有更多，也可以多个子会话使用同一角色。并发、递归深度和权限由 DSH 控制。无法满足下限时会报告原因。每个子会话单独消耗模型用量。
 
-```json
-{
-  "subagent_type": "explore",
-  "description": "检查登录校验",
-  "prompt": "只读检索本地登录流程，列出入口和关键文件。",
-  "run_in_background": true,
-  "load_skills": ["debugging"]
-}
-```
+**计划与目标**　批准 Plan 后恢复规划前的执行角色、模型和推理等级。要求修改、手动退出和 `@plan` 咨询都不会授权执行。Atlas 只接受当前会话的有效审批。目标的暂停、恢复和轮次由 DSH 的 `/goal` 管理。详见[运行机制](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/architecture.md)。
 
-- 新建任务必须有 `description`、`prompt`，以及 `subagent_type` 或 `category` 其中一个。只传技能列表不能启动子代理。`{skill1}` 是占位符。技能名必须是字符串。
-- 普通后台任务通过 DSH 完成通知返回。默认不提供额外的 `background_output` 工具。ULW 首批走并发调度，统一等待结果。
-- 续接直属子会话使用返回的 `session_id`、`description`、`prompt`。沿用原角色和技能。
+## 模型、分类和提示词
 
-### 配置角色、分类和提示词
+- 「分类模型」提供视觉与前端工程、深度推理、深度工作、创意与艺术、快速响应、通用低配、通用高配和写作八类任务。可以新建、编辑、删除自定义分类及辅助智能体。
+- 「智能体提示词」可以中英文对照查看原文，编辑并恢复默认。分类设置的提示词帮助也提供中文预览。翻译用于阅读，切换语言不会改写发给模型的内容。
+- 想保留上游动态提示词时，在模板首行使用 `{{omo.default}}`。例如下一行写 `请用中文汇报 {{var.project}} 的改动，注明模型 {{model.full}}。` 在「全局变量」中定义 `project` 后保存。变量在每次请求时展开，避免把密钥填入模板。
+- 「自动工作模式」可以设置新会话默认角色、关闭 OMO 或配置额外触发词。切换角色时保留 DSH 的原生推理等级选择。短暂断线会重试读取，切换请求不会重复提交。
 
-- 「新建」和「设置」在弹窗中打开。「恢复默认」会将弹窗内的草稿还原，点击「保存」后生效。按 Esc 或点「取消」放弃修改。自定义辅助智能体和分类支持确认删除，已绑定的 DSH 模型不会被删除。
-- 在「分类模型」中，英文名下方显示中文名称。将鼠标移到名称旁的问号可查看中文说明。分类设置里「提示词」旁的问号显示所选模型对应的中文默认提示词，编辑框仍保留当前内容。也可以用 Tab 聚焦问号，使用方向键或翻页键滚动，按 Esc 收起。
-- 展开「智能体提示词」中的「查看原始提示词」，可在英文和中文间切换。内置译文随插件离线提供，仅用于阅读。自定义项可在弹窗内填写原始提示词的中文译文，保存在本项的 `originalPromptZh` 字段。切换语言不会修改实际提示词或调用翻译服务。
+## MCP、技能与常见问题
 
-## 继续 Atlas 计划
+启用后，支持 MCP 管理器的 DSH 会注册缺失的 `websearch`、`context7` 和 `grep_app`。优先沿用已配置的同名服务及已识别的别名。LSP 和 Playwright 按需启动，需要相应的本地依赖。默认提供 11 项技能及 `git-master` 兼容别名，通过 DSH 技能服务按需加载。仅扫描文件目录的工具可能看不到这些注册项。
 
-### ULW 的原生子代理
+- **检索返回 401**　先用 `/omo status` 确认失败的是搜索工具还是聊天模型。检查 DSH 对应服务的提供商和凭据。搜索失败的请求不会被自动转发到另一家服务。限流或网络故障的处理见[配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md)。
+- **关闭与卸载**　取消固定只隐藏入口。关闭 OMO 只影响当前会话。全局停用请在 DSH 插件管理中禁用并重载。已有 MCP、凭据、技能文件和会话记录保留。
+- **从旧版升级**　自 0.7.15 起，文件计划和 `/ulw-execute` 已退出执行流程。旧文件保持原样。将需要继续执行的内容交给 DSH Plan 重新审批，并检查自定义提示词中的旧命令。插件配置遵循 DSH 标准，无需创建 OmO 目录。
 
-触发 `ulw` 后，当前主模型先根据对话和交付目标划分职责，再通过 DSH 的 `subagent` 一次发出多项独立任务。首项写在工具参数中，其余任务放入 `parallel` 数组。也支持模型同一轮发出多次工具调用。两个不同子会话是下限。复杂任务可以同时分给多个同角色子代理，也可组合不同角色、自定义角色和分类模型。调查项目架构可分别追踪调用链、检查测试、评估风险和核对要求。检索新闻可按领域拆给多个 Librarian，由主代理核对日期、去重并统一交付。具体分工由模型决定。
+## 来源与许可
 
-首批调用并发执行并等待结果。首步只查资料或委派不足时，主代理有一次补充分工机会。仍不足时插件按任务内容补充只读工作。主代理收到会话 ID 和状态，按验收条件核验证据，必要时接续原会话。对 Explore、Librarian、Metis 和 Oracle 的空结果，插件最多自动续接一次。失败、拒绝和取消不自动重试。每个子会话分别计入模型用量。
-
-同一条消息多次出现关键词只触发一次。并发和深度沿用 DSH，首批超额工作排队。权限不足、名额已满或无法启动两个不同子会话时会报告错误。子代理、工具结果和历史恢复不会连锁触发。关闭 OMO 后规则停用。Prometheus 沿用上游关键词过滤。单独的 `/ulw-execute` 是 Atlas 计划命令。可运行 `npm run test:ulw` 和 `npm run test:wave` 验证。
-
-### 注释检查
-
-设置 `commentChecker.enabled: true` 后可选用 [上游 0.8.0 Windows x64 发行包](https://github.com/code-yeongyu/go-claude-code-comment-checker/releases/tag/v0.8.0) 的 comment-checker.exe。把解压目录配置到启动 DSH 的 PATH 后重启。插件经 DSH subprocess 服务发现并核对固定版文件摘要。缺少依赖或版本不符时跳过检查。不会下载、修改旧版安装目录或单独启动后台服务。编辑成功后按上游 new_string 增量规则检查，只有 content 的写入不会触发。普通编辑按会话在 30 秒内去重。可用 commentChecker.customPrompt 配置含 {{comments}} 的自定义模板，设置 commentChecker.enabled 为 false 或停用 comment-checker 钩子即可关闭。
-
-### Atlas 计划
-
-将计划 Markdown 放在工作区的 `.omo/plans`。运行 `/ulw-execute example` 选择 `example.md` 并切换 Atlas。使用 `## TODOs` 和 `## Final Verification Wave` 标题时，步骤编号分别按 `1.` 和 `F1.` 书写。`[x]` 已完成，`[ ]` 仍待处理，`[~]` 暂时阻塞。重启后打开同一会话，再运行 `/ulw-execute` 即可按当前文件进度接续。没有记录且存在多份计划时需指定名称。Atlas 在同步委派返回或收到后台子代理的原生完成通知后提示验收。按原版默认，计划中普通任务的提醒会要求模型仅提交已经验证的更改。希望提示词不包含这个步骤时，在插件配置中设置 `ulwExecute: {autoCommit: false}`。插件本身不执行 Git 提交、推送或 PR 操作。模型调用仍受 DSH 权限约束。
-
-Atlas 使用 DSH 存储域记录当前会话、工作目录和计划文件。委派时以当前第一个未勾选且编号唯一的普通实施任务为准。重启后，编号和标题均匹配且仍获授权的子会话可以用原生会话 ID 接续。终审按独立评审规则处理。全部勾选后发送一次汇总提示，普通任务的计时从委派到确认勾选，包含等待时间。同一任务并行委派时只保留最近的接续对象，执行明细仍以 DSH 任务管理为准。计划超过六小时无活动或执行 `/stop-continuation` 后会暂停。使用 `/ulw-execute` 加计划名继续。
-
-可用 /ulw-execute example --worktree qa 进入 DSH 工作树池中已有的 qa。需要在 DSH 中启用工作树服务。插件不创建仓库、分支或工作树。切换工作目录后，同名计划分开记录。
-
-进入最后的审查步骤后，Atlas 识别 `VERDICT: APPROVE` 和 `VERDICT: REJECT`。需要的审查均通过、有人拒绝或缺少明确结论时，暂停自动接续，等待用户下一条指示。当前轮暂停期间，保留只读查询和向用户提问，拒绝继续写入或委派。后台结果只接受由 DSH 投递、属于本会话和对应计划的正常完成通知。每个子会话只计一次。审批进度按当前计划内容摘要保存在 DSH，会话重启后仍可接续。更改计划后，后续审查重新计数。下一条用户消息会解除暂停并附上上次验收状态，消息本身不代表已批准。
-
-Momus 完成针对单一工作区计划的审查并给出 `**[OKAY]**` 或 `**[REJECT]**` 后，首份结论、审查时间、模型、用时、计划 SHA-256 及审查正文保存在原生子会话对应的插件记录中。父会话通过 `session_info` 查询该子会话时可以读取 `momusReview`。不另写旧格式的审查目录。加入 `disabledHooks: [momus-review-persistence]` 可关闭新记录。
-
-## 配置
-
-配置保存在 DSH profile 的 Cordis 插件配置中。使用 DSH Settings 与 revision 编辑，主从角色关系按原生 SessionId 存入 storageDomain。不读写旧 OmO、OpenCode 配置，不导入旧目录。上游角色可能在工作区使用 `.omo/plans` 或 `.omo/notepads` 存放任务文档，这与插件配置分开。
-
-高级字段均在 `dsh-omo` 的 `config` 下。默认关闭运行时模型回退。下例仅说明结构，模型标识应来自本机 DSH 目录。
-
-```yaml
-defaultRole: sisyphus
-keywords: [ulw, ultrawork]
-auto: false
-goal: false
-runtimeFallback: false
-roles:
-  oracle:
-    model:
-      provider: existing-provider
-      model: existing-model
-      reasoningEffort: high
-    promptAppend: 请列出与结论相关的代码位置。
-categories:
-  quick:
-    distribution: sequential
-```
-
-角色或分类可以提供 `models`、`fallbackModels`、`distribution`、`skills`、`disabledTools` 和 `promptAppend`。通过 `ultraworkModel` 为主角色指定关键词触发时的临时模型。可用 `disabledSkills`、`disabledCommands`、`disabledHooks`、`disabledKeywords` 和 `enabledExpansions` 管理已移植的行为。实际支持范围以 `src/host/schema.ts` 和验收清单为准。
-
-### 角色、委派与原生权限
-
-- 可选的 `roles.<id>.mode` 设为 `primary` 时只能手动选择为主角色，设为 `subagent` 时只能委派，设为 `all` 时两种入口都可用。省略时保留默认的四个主角色、原团队成员规则和 plan 别名。普通辅助角色继续按需唤醒。新会话的 `defaultRole` 仍限四个内置主角色或 `off`。命令保留字 `status` 不能用作主角色标识。
-- 指定 `roles.<id>.color` 可在设置页角色名和已选主角色旁显示色条，例如 `"#336699"`。色值使用六位十六进制并用引号包住。直接复用 DSH 的模型与推理等级控件。
-- 更改角色用途不会放宽角色的读写、子委派和提供商限制。冷启动时，原主角色若已不能担任主角色，会切回关闭态，恢复原生模型，并通过 DSH 系统提示词更新撤销旧角色指令。
-- 团队模式启用时，重新打开 OMO 主会话会复核团队负责人。负责人已不在内存中、两次查询均无持久化记录、成员均已离线且至少一名直属成员的记录能证明团队归属时，才将 OMO 的团队记录标记为已删除。不会删除原生会话或日志。可用 `disabledHooks: [team-lead-orphan-handler]` 停用。
-
-- `disableOmoEnv: true` 关闭 Sisyphus、Hephaestus、Librarian 默认提示词附带的时区与区域信息。用户整段覆盖的提示词保留原文。工作区指令由 DSH 原生加载。
-- `modelFallbackTitle: true` 在实际回退时为自动生成的会话标题附加目标模型和推理等级。该选项默认关闭，不覆盖用户命名的标题。后续自动生成标题仍由 DSH 管理。
-- `maxTools` 限制 OMO 自己注册的工具数量，最小为 1，默认不限。先排除已禁用的工具，再按固定版本的优先级裁剪。原生 DSH 工具和已有 MCP 不计入此上限。较小的上限可能隐藏模型委派入口，特别是同时启用监控或团队时。
-- `goalTools` 默认为 true，保持 DSH 已有目标工具。设为 false 后，OMO 会话不暴露 `get_goal`、`create_goal`、`update_goal`，也不自动创建目标。仅关闭关键词自动建目标可保留 `goal: false` 或设置 `disabledHooks: [goal]`。原生 `/goal` 命令由 DSH 管理。
-- `agentOrder` 按标识排列已有角色。主角色、辅助角色仍分组显示。关闭的主角色从输入框下拉菜单中隐藏。
-- `roles.<id>.category` 可继承一个已启用分类。显式角色绑定优先。直接用分类委派时，分类模型优先于 Sisyphus-Junior 默认绑定。角色和分类均可设置 `temperature` 和 `maxTokens`。在 `models` 或 `fallbackModels` 的单条候选中也可设置这两项以及原生 `reasoningEffort`。会话关闭 OMO 后恢复宿主原本的参数。
-- `categories.<id>.maxPromptTokens` 使用上游估算方法限制委派时合并的技能和分类提示词，不截断用户任务。上游按 4 个字符约等于一个 Token 估算，实际 Token 数取决于所选模型。
-- `allowedTaskProviders` 只限制子任务可用的 DSH 提供商。省略表示沿用宿主，空数组禁止所有提供商。`disabledProviders` 对 OMO 主角色和子角色均生效。模型不可用时默认主角色回到原生，子任务在创建前拒绝。
-- 角色 `permission` 支持 DSH 工具名、`edit`、`bash`、`webfetch`、`task` 和通配默认项 `*`。取值 `deny`、`ask`、`allow`。前两种增加限制，最后一种依然受 DSH 宿主授权和角色只读限制。命令规则可使用简单 `*` 通配符，最后一条匹配规则生效。命令字符串匹配仅提供额外限制，工作区安全仍由 DSH 沙箱管理。`task: ask` 要求经 DSH 工具审批，此时直接命令和 @ 唤醒会被拒绝。
-- 角色可设置 `permission: {doomLoop: ask, externalDirectory: deny}`。同一轮连续第三次及以后调用相同工具和参数时，`doomLoop` 生效。`externalDirectory` 检查文件和搜索工具的显式路径，包括补丁移动目标。路径由 DSH 文件服务解析，无法确认的宿主或路径按工作区外处理。Shell 和第三方工具仍遵守 DSH 自身的权限规则。
-- DSH 压缩后保留本轮待办明细。若模型尝试用 Atlas 初始占位清单覆盖明细，OMO 会在记录和审批之前保留明细。写入新任务或本轮结束即解除保护。可用 `disabledHooks: [compaction-todo-preserver]` 关闭保护。网页抓取沿用 DSH 的同源跳转和次数限制。
-- 委派参数错误、空任务返回、JSON 解析错误、直接搜索和第三次可委派工作会收到相应的上游提醒。计划写入后检查任务编号与 Effort 档位，检测到时长会用原生 `edit` 将唯一的 Effort 行改为上游对应档位。编辑被拒、无法唯一定位或缺少工具时只给出提示。`disabledHooks` 加入 `plan-format-validator` 可关闭此行为。
-
-### 自动推理和子任务保护
-
-- 选择了明确的推理等级时，以该等级为准。未指定等级且 DSH 模型目录提供 `high` 时，普通文本中的 `think`、`ultrathink`、思考和考虑等上游关键词可临时使用 `high`。代码片段跳过检测，回到空闲状态时恢复。可通过 `disabledHooks: [think-mode]` 关闭。
-- 分类可设 `categories.quick.unstableAgent`。设为 true 后，子任务仍由 DSH 原生调度。父会话准备结束时，若该后台任务连续两分钟没有可见活动，向父会话提醒一次，五分钟内不重复。子任务继续运行。省略时自动识别 Gemini 和 MiniMax，显式 false 可取消。根级 `babysittingTimeoutMs` 控制静默时长，`disabledHooks: [unstable-agent-babysitter]` 可停用提醒。仅检测活动时间，不采集推理内容。
-- 同步委派与同步续接默认最多等 30 分钟。可用 `syncPollTimeoutMs` 调整，下限 60000 毫秒。达到上限时停止等待并请求 DSH 结束该次执行，返回的错误保留子会话 ID。一个工具批次对相同子会话重复投递相同任务只接受一次，跨轮允许重试。
-- `circuitBreaker` 只统计有 OMO 父子关联的子会话。默认按照固定提交的运行常量，在同一轮中连续 20 次以相同参数调用同一工具或累计 4000 次工具调用时停止该子任务。可调整 `consecutiveThreshold` 和 `maxToolCalls`，下限分别为 5 和 10。设置 `enabled: false` 只停用重复检测，累计上限仍有效。并发与递归设置仍由 DSH 控制。
-- 需要限定浏览器技能时可将 `browserProvider` 指定为 `playwright`、`playwright-cli` 或 `dev-browser`。仅筛选本插件提供的技能。宿主已有同名技能优先，不会安装浏览器或 MCP 进程。
-- `gitMaster` 影响内置 git 和 git-master 技能的提示词。按上游默认，`commitFooter` 为 false，`includeCoAuthoredBy` 为 true，`gitEnvPrefix` 为 `GIT_MASTER=1`。不需要额外署名和前缀时使用 `gitMaster: {includeCoAuthoredBy: false, gitEnvPrefix: ""}`。这些选项只构造提示词，插件本身不运行 Git 命令。
-- 简单的 shell 读文件操作成功后会得到使用原生 read 的提醒，设置 `disabledHooks: [bash-file-read-guard]` 可关闭。大段工具输出、自动压缩和超限恢复直接使用 DSH 的 tool-result-pruner 和 compaction-basic。
-
-### 后台子任务的超时与清理
-
-DSH 继续负责并行数量、递归深度、任务树、取消和结果通知。以下可选字段放在 DSH 的 `dsh-omo` 插件配置中。省略时使用固定版本 OmO 的运行常量。计时只覆盖 OMO 启动或续接的后台任务。
-
-| `backgroundTask` 字段 | 默认值（毫秒） | 下限（毫秒） | 作用 |
-|---|---:|---:|---|
-| `messageStalenessTimeoutMs` | 3600000 | 60000 | 从启动起一直没有输出或工具进展 |
-| `staleTimeoutMs` | 2700000 | 60000 | 从最后一次进展开始持续静默 |
-| `sessionGoneTimeoutMs` | 60000 | 10000 | 连续三次未发现运行会话后，再核对 DSH 的持久化目录 |
-| `taskTtlMs` | 1800000 | 300000 | 非活跃普通任务的保留时间，运行中的会话和团队成员除外 |
-| `taskCleanupDelayMs` | 600000 | 60000 | 任务结束后保留本次运行的耗时和超时原因 |
-
-每三秒检查一次。超时后通过 DSH 请求中止，在原有结果通知和 `background_output` 中说明原因。手动取消、模型错误仍使用各自的原生状态。切换到「关闭 OMO」、卸载或退出进程后停止该会话的计时。清理计时信息不会删除子会话及执行记录。可用 `npm run test:lifetime` 在独立 profile 验证。
-
-### 多媒体委派
-
-在主会话使用 `look_at` 可以将图片、JSON 或可渲染的 PDF 交给 Multimodal-Looker。用 `goal` 指定提取目标，使用 `file_path` 或 `file_paths` 指定文件，用 `image_data` 或 `image_data_list` 指定粘贴的 Base64 图片。列出的本地文件先处理，然后按顺序附加粘贴的图片。子会话 ID、内容和任务树均由 DSH 管理。输入不会发送到其他识别服务。
-
-- 图片文件由 DSH 自带的 `read_image` 读取，JSON 使用 `read`，沿用宿主截断和权限。文件图片及 PDF 需要当前模型和视觉角色的模型均支持图片。主模型只接受文本时，可以直接在对话中指定 `@multimodal-looker` 和本地图片路径，让视觉角色自行调用 `read_image`。
-- PDF 需要当前 profile 自带的 `document_render`。若已装配文档工具，可以先加载原生 office 技能。未开放渲染时插件会提示缺失的工具。插件不会自行安装 Office、Poppler 或媒体转换器。
-- 图片格式和大小沿用 DSH 附件限制。不能直接输入远程 URL 或未受支持的 HEIC 等格式。关闭 OMO、停用视觉角色或禁用 `look_at` 时不注册此入口。运行 `npm run test:visual` 可复核图片顺序、文件权限、子会话 ID 和 PDF 传输，PDF 用例需要本机 DSH Office Kit 和 Poppler。
-
-### Git 命令与交互提示
-
-直接执行 Git 或在分号、管道、条件运算符及多行命令中调用 Git 时，OMO 为 DSH 的 pwsh 或 bash 工具添加固定版本的非交互环境变量。不会重复添加前缀。若插入前缀会改变命令级权限匹配，或原规则要求拒绝或询问，保留原命令并交给 DSH 执行原来的授权流程。成功执行中命中可能阻塞的命令名时，会话会收到原版提示。可通过 `disabledHooks: [non-interactive-env]` 关闭这两项行为。运行 `npm run test:inputs` 可复核。
-
-### 按角色设置摘要模型
-
-DSH 的 `compaction-basic` 仍然负责何时压缩、写入摘要及恢复对话。需要单独指定摘要模型时，在插件的角色配置内填写 DSH 已有模型的标识及其支持的推理等级。示例中的标识需替换为本机目录中的值。
-
-```yaml
-roles:
-  sisyphus:
-    compaction:
-      provider: existing-provider
-      model: existing-model
-      reasoningEffort: high
-```
-
-未指定、模型不可用或等级不支持时沿用 DSH 摘要配置。聊天模型及其推理等级保持原值。摘要指令附加 OmO 原版八节模板和当前父会话的近期直接子任务，按上游限制保留至多 20 条。加入 `disabledHooks: [compaction-context-injector]` 可单独关闭模板和子任务清单。「关闭 OMO」同时取消摘要模型覆盖。运行 `npm run test:summaries` 可验证独立路由、关闭与冷恢复。
-
-### 上下文超限时清理重复结果
-
-下列选项默认关闭。开启后仍使用 DSH 的 Session、计量和原生摘要流程。只在模型报告上下文超限时去重，按工具名和规范化参数匹配，保留最后一次成功输出。仅替换较早的纯文本结果，不覆盖错误、混合媒体和原始日志。近期步骤保护仅在显式配置 `turnProtection` 时生效，取值为 1 至 10 步。
-
-```yaml
-dynamicContextPruning:
-  enabled: true
-  notification: detailed
-  turnProtection: {enabled: true, turns: 3}
-  protectedTools: [subagent, todo_write, todo_read, lsp_rename, session_read, session_write, session_search]
-  strategies:
-    deduplication: {enabled: true}
-```
-
-`notification` 控制替换标记的详细程度，可选 `detailed`、`minimal`、`off`。关闭说明后保留简短占位符，避免产生空的工具响应。若上下文仍超限且没有可清理的重复项，交回 DSH 的原生错误恢复。该策略不限制宿主自行触发的裁剪。
-
-开启 `aggressiveTruncation` 后，遇到明确的上下文超限和有效 Token 数时，按较大输出优先的顺序调用 DSH 的 tool-result-pruner。依据上游运行常量，目标是上下文上限的一半，按每个 Token 四个字符估算。插件按实际减少的字符数判断是否足够。达到目标就重试，每轮最多处理 20 条，未达到目标或缺少可靠计数时交回原生摘要。`truncateAllToolOutputs` 在进入下一步前对全部超长工具结果应用相同原生规则。二者都沿用 DSH 配置的首尾保留长度和阈值。若宿主未加载该服务，这两项不生效。
-
-### 失败回退与静默超时
-
-- `modelFallback` 和 `runtimeFallback` 默认关闭。前者使用上游错误分类器，优先选配置的 `fallbackModels`，跳过同一提供商下仅等级或点号写法不同的同一模型。没有自定义候选链时，按原版偏好在 DSH 可用模型中查找。后者启用时优先，继续使用 `retryStatuses`、`maxFallbackAttempts` 和冷却设置。
-- 仅当 `runtimeFallback` 开启且有可用候选时，`fallbackTimeoutSeconds` 控制连续无模型输出时长，默认 30 秒。子会话首次响应前使用 `firstPromptTimeoutSeconds`，默认 300 秒。各自设置为 0 可关闭相应计时。计时器跟踪 DSH 模型流，避开工具执行时间。发生超时时，DSH 先结束静默请求，再在同一会话续接，任务树保留原有父子关系。
-- `notifyOnFallback` 默认开启，切换成功时发送一条 DSH 会话通知。关闭后仍可在模型选择和请求记录里核对切换。回退会发送额外模型请求，可能增加用量。
-
-### 原生作业监控
-
-在 DSH 的 `dsh-omo` 配置中设置 `monitor.enabled` 即可启用。仅在主会话挂载，要求宿主已提供后台作业以及对应平台的 shell 工具。Windows 使用 `pwsh`，按原有审批、沙箱和角色限制执行。以下字段都位于 `monitor` 下。
-
-| 配置 | 默认值 | 含义 |
-|---|---|---|
-| `enabled`、`liveModeEnabled` | false、false | 工具开关、是否允许在下一步接收实时批次 |
-| `allowedCommands` | 省略 | 额外的命令限制。空数组全部拒绝。允许完整命令或带简单参数的程序名，不能免除 DSH 授权 |
-| `maxMonitorsPerSession`、`maxRuntimeMs` | 3、1800000 | 每个会话的监控作业数和单个作业的时限，单位毫秒 |
-| `batchMaxLines`、`batchMaxBytes`、`flushIntervalMs` | 50、16384、1000 | 满足任一条件即提交一批。沿用上游批处理器的字符串长度计数 |
-| `ringMaxLines`、`lineMaxBytes`、`patternMaxLength` | 1000、8192、512 | 每类保留行数、单行字节上限和匹配式长度上限 |
-
-`monitor_start` 接收 command、label、mode 和 match_pattern，返回原生作业 ID。默认 idle 在空闲时投递，live_safe 在允许时可在运行中的步骤之间投递。只推送匹配内容，按外部进程的不可信输出标记。原生作业记录仍可能显示命令，请勿在命令中写入密钥。可用 `monitor_list` 查看状态，`monitor_output` 按 stream、since_sequence、limit 查阅，`monitor_stop` 停止。切换角色、重新挂载配置或关闭 OMO 会清理当前监控。原生作业历史仍由 DSH 管理。
-
-### 在 DSH 团队中使用 OmO
-
-在启用 OMO 的主会话中输入 `team mode` 并说明任务，或使用 DSH 已开启的团队模式。举例可输入「team mode 用 quick 分类检查修改，用 Atlas 复核测试结果，完成后关闭这次团队」。成员及其任务仍在原有子会话和共享任务看板中显示。
-
-要让可用的主角色随时调用团队工具，可在 DSH 的 `dsh-omo` 配置中启用 `teamMode.enabled`，默认关闭。下例定义一个可通过 `team_create({teamName:"reviews"})` 使用的团队。
-
-```yaml
-- id: dsh-omo
-  config:
-    teamMode:
-      enabled: true
-      teams:
-        - name: reviews
-          scope: user
-          members:
-            - name: verify
-              category: quick
-              prompt: 运行相关测试并列出失败的用例和对应文件。
-            - name: review
-              subagentType: atlas
-              prompt: 核对测试结果与交付清单，向主会话报告差异。
-```
-
-- 也可用 `inline_spec` 传入团队名和成员列表，每个成员显式指定 `category` 或 `subagent_type`。团队复用当前主会话。只读角色走普通委派，例如 `@oracle`。Hephaestus 担任成员需要明确允许 `teammate`，并满足原有模型限制。
-- `team_list` 列出 DSH 配置中声明的团队及当前根会话的活动团队。`team_status` 对照原生会话、任务、容量和审批状态。共享任务使用 `team_task_*`，消息使用 `send_message`。没有额外看板或消息存储目录。
-- 主会话通过 `team_shutdown_request` 请求关闭，目标成员或主会话可用 `team_approve_shutdown`、`team_reject_shutdown` 审批。`team_delete` 保留 DSH 任务历史。指定 `force` 会停止本次团队中仍运行的成员。用户预先开启的 DSH 团队模式保持原状。
-- `maxMembers` 默认 8，含主会话。并发和深度仍取 DSH。创建过程按 `maxWallClockMinutes` 检查超时，默认 120 分钟。`messagePayloadMaxBytes` 默认 32768，`recipientUnreadMaxBytes` 默认 262144，按 UTF-8 消息和当前原生收件箱快照检查。与固定提交一致，`maxMessagesPerRun`、`maxMemberTurns` 记录在团队的 `bounds` 中，未强制截断 DSH 会话。
-- 只接受 DSH 能执行的成员设置。带独立工作树、权限覆盖或 tmux 后端的定义会被拒绝。关闭审批和角色关联由 DSH 的 storageDomain 持久化。
-
-### 原生共享任务和规划
-
-在 DSH 的 `dsh-omo` 配置里设置 `taskSystem: true` 可在执行角色下开启原生共享任务。默认关闭。任务的创建、查询、过滤、依赖、领取和完成直接使用 `team_task_*`。原生 `todo_write` 保持可用。任务 ID、版本检查和并发冲突由 DSH 管理。
-
-- `team_task_create` 可填写 `active_form`、`parent_id`、`repo_url`、`metadata` 和 `blocks`。省略描述时使用任务标题。所属会话 ID 由宿主提供。
-- `team_task_get` 读取真实任务和它的附加信息。附加字段存储在 DSH 的插件数据域，按根会话和任务 ID 隔离。成员需有同一看板的访问权限。关闭 OMO 仍能在原生看板上使用任务。
-- `team_task_list` 默认只显示活动任务及未完成的阻塞项。使用 `status: completed` 单独查看已完成任务。过滤后再计算页码和下一页游标。
-- `team_task_update` 仍要求最新 `expected_revision`。用 `edit` 合并元数据，值为 `null` 的键将删除。`add_blocks` 追加声明当前工作会影响哪些任务。实际执行顺序由依赖方的 `blocked_by` 决定。在依赖方调用 `set_dependencies` 时用 `add_blocked_by` 追加前置任务，或用原生 `blocked_by` 整体替换。两者只能选一项。
-
-更新附加字段前，DSH 先校验权限和任务版本。宿主任务日志和附加字段分别写入。若保存附加字段时中断，先用 `team_task_get` 检查任务和最新版本，避免重复创建。使用 `npm run test:board` 复测冷恢复、同 ID 隔离、分页、成员权限和删除。
-
-使用 `@plan 写一份拆分方案` 或 `/omo-wake plan 写一份拆分方案` 把规划交给绑定 Prometheus 的原生子会话。它会附加上游规划要求。主角色 Prometheus 仍可单独选择。已有同名自定义角色时由该角色接收任务。以下三个设置均默认为 true。
-
-- `planning.enabled` 控制 Prometheus 的可用性。
-- `planning.replacePlan` 控制内置的 plan 委派入口。
-- `planning.tdd` 控制委派和续接时是否追加测试驱动规划要求。
-
-Sisyphus 绑定缺少原生提示词的旧 GPT 型号时，如果 Hephaestus 已绑定受支持且可用的 GPT 型号，会切换到该角色并显示提示。否则会保留 Sisyphus。GPT 原生提示词的默认推理等级只在 DSH 目录支持且没有显式选定等级时生效。在 `disabledHooks` 加入 `no-sisyphus-gpt` 可禁用此行为。
-
-### 可选的 OpenClaw 事件通知
-
-默认关闭。只在需要时，使用 DSH 配置层声明可信的目标和要触发的事件。启用会把事件名、时间、会话 ID、项目名称和路径及填写的指令发给指定目标，不会附加聊天内容。下面的示例保留关闭状态。
-
-```yaml
-- id: dsh-omo
-  config:
-    openClaw:
-      enabled: false
-      gateways:
-        local:
-          type: http
-          url: http://127.0.0.1:8765/events
-          method: POST
-          timeout: 10000
-      hooks:
-        session-start:
-          gateway: local
-          instruction: "{{projectName}} 的会话 {{sessionId}} 已创建"
-        stop:
-          gateway: local
-          instruction: "{{projectName}} 的会话 {{sessionId}} 已空闲"
-```
-
-`session.created`、`session.idle` 分别优先于 `session-start`、`stop`。HTTP 支持 POST、PUT、PATCH 及 `headers`。仅允许 HTTPS 与本机回环 HTTP，不跟随重定向。配置能在宿主设置中读取，避免在请求头、地址或命令中写入凭据。
-
-`type: command` 的目标以 `command` 数组指定程序和参数。程序名必须固定，参数支持与指令相同的变量和 `{{instruction}}`。命令交给当前智能体的 DSH 原生 pwsh 或 bash，服从角色限制和宿主审批。会话创建的命令在首次执行前触发。超时单位为毫秒，HTTP 默认 10000，命令默认 5000。Windows 冷启动较慢时可显式设为 30000。尚未对接永久删除事件、聊天平台回信或独立守护进程。
-
-### 技能的作用范围
-
-`skillDefinitions` 通过 DSH 的技能服务声明或调整 OMO 技能。优先使用已安装的同名 DSH 技能。本机目录和外部技能发现仍由宿主管理。
-
-同一条用户消息重复引用同一技能时，由 DSH 去重。未知技能按原文交给当前角色。已展开的指令和代码围栏内的示例不会自动加载 OMO 技能。在 `disabledHooks` 中加入 `auto-slash-command` 可以关闭 OMO 技能的自动展开，仍保留 DSH 原生技能、注册命令和显式 `skill` 工具。DSH 的 `tool-skill.excludedSkills` 也适用于 OMO 自动模型选择和委派参数 `load_skills`。可运行 `npm run test:slash` 复核这些行为。
-
-示例将 `/qa-check 检查改动` 交给 Oracle 执行，默认沿用角色模型。
-
-```yaml
-- id: dsh-omo
-  config:
-    skillDefinitions:
-      qa-check:
-        description: 检查变更和测试缺口
-        argumentHint: 文件或目录
-        agent: oracle
-        subtask: true
-        template: 对用户指定的代码做只读审查，按影响排序报告问题，标明文件和行号。
-        allowedTools: [read, grep, glob]
-```
-
-- 可指定 DSH 现有的 `model` 选择及 `reasoningEffort`。技能可用 `license`、`compatibility`、`metadata` 记录兼容信息。用 `enabledSkills` 选择 OMO 技能子集，用 `disabledSkills` 或单项 `disabled` 停用。
-- 主会话直接调用技能时，选择的主角色必须符合技能约束。`subtask` 要求显式选择辅助角色，已委派的正文不在主会话重复执行。同一任务加载多个技能时，工具范围取交集，模型选择冲突会报错。
-- 未设置 `allowedTools` 时使用当前角色和 DSH 的权限。显式空数组禁止调用工具。允许列表只能进一步限制权限。
-- 提问选项默认保留上游 30 字符上限。重名或 Unicode 代理对截断风险会保留原标签。直接 Git 调用会添加上游非交互环境变量。配置按命令匹配的权限时保留原命令。可在 `disabledHooks` 中分别关闭 `question-label-truncator` 和 `non-interactive-env`。
-
-### 复用现有插件
-
-内置服务及接入条件见上文。可在 OMO 单独关闭服务，例如 `disabledMcps: [context7, lsp]`。
-
-如果宿主已启用交互式终端，则用 DSH 的 terminal_open、terminal_send、terminal_read、terminal_list、terminal_close 管理同一终端会话。插件不会主动启用终端。本机 DSH 0.3.0-rc.4 的独立测试只通过了拒绝规则，交互终端在启动或回收时失败。需要可靠的长命令执行时可使用原生 pwsh 与作业工具。角色的 `bash: deny` 或 `bash: ask` 同样约束这组工具。按命令匹配的规则无法判断分段的交互输入，默认拒绝此入口，除非给具体终端工具设置了明确权限。最终授权仍按宿主执行。
-
-`0.3.1` 补齐上游 stdio LSP 直接发布的 `diagnostics`、`goto_definition` 等查询名，同时支持带 `lsp_` 的名称。只读角色不能调用 rename、format 或 install_decision。
-
-DSH 的 `agent-instructions` 默认读取适用的 AGENTS.md。若需要同样加载目录 README，可在 DSH 的该插件中把 `README.md` 加入 `instructionFileCandidates`，保留已有候选及 `maxBytes`。这是原生 profile 的全局设置，关闭 OMO 后仍按 DSH 设置生效。视觉子角色调用原生 `read_image`，需要支持图片的模型。PowerShell 后台工作复用原生 `pwsh`、`job_list`、`job_output` 和 `job_kill`。
-
-## 源码构建与验证
-
-开发环境使用 Node.js 26、npm、PowerShell 7。构建从项目内固定的上游源码生成 Host、Client、提示词和技能文件，无需原 OmO 工作目录。
-
-```powershell
-npm ci --legacy-peer-deps --ignore-scripts
-npm run build
-npm run check
-npm test
-npm run test:records
-npm run benchmark:verify
-npm run benchmark:verify -- --historical
-npm pack --ignore-scripts
-```
-
-`test:records` 复核随源码提供的本地 DSH 脱敏会话证据。`benchmark:verify` 离线复跑六份提交的冒烟和独立测试，不调用模型。安装 Python 3 和 DSH CLI 后可执行 `npm run test:native`，会使用临时 DSH_HOME、临时工作区和本机 18733 端口的确定性响应服务。`npm run test:policies` 覆盖模型回退、原生压缩、推理等级、重复调用和技能策略。`npm run test:monitor`、`npm run test:routing` 和 `npm run test:plans` 分别覆盖监控、回退和计划格式。`npm run test:catalog` 和 `npm run test:teams` 覆盖模型目录及团队操作。`npm run test:skills` 检查技能注册和权限，`npm run test:inputs` 检查原生提问与命令记录。`npm run test:workflow` 覆盖共享任务、规划委派和模型等级。`npm run test:gateway` 只访问临时回环服务，`npm run test:recovery` 仅在新建临时目录模拟日志截断。`npm run test:lineage` 复核冷续接和多级子会话。`npm run test:supervision` 包含一次 60 秒超时测试。`npm run test:pruning` 复核重复结果、超限恢复与冷启动，`npm run test:registry` 复核工具上限和目标工具。`npm run test:atlas` 验证计划命令、终审暂停、模型回退标题和角色环境。`npm run test:reviews` 验证审查记录与原生工作区指令。`npm run test:adapters` 复核角色权限、网页重定向与压缩后的待办。各套测试均使用本地响应端，不读取真实模型凭据，依次运行以免占用同一端口。MCP 连接对接本地 stdio 测试服务，后台作业在临时工作区执行。性能数据以各报告内的版本号和 Host 摘要为准。
-
-[原生验收记录](review/NATIVE_VERIFICATION.md) · [三组模型实测 · 0.3.0](review/benchmark-0.3.0/COMPARISON.md) · [历史对照 · 0.1.0](review/benchmark/COMPARISON.md) · [实施计划](IMPLEMENTATION_PLAN.md) · [上游来源和修改](NOTICE.md) · [上游许可](LICENSE.upstream.md)
-
-## 按路径加载规则与行锚点编辑
-
-已有的 AGENTS.md 和 CLAUDE.md 由 DSH 负责。OMO 会在本地文件操作成功后，按最近的项目根目录查找工作区内的 `.cursor/rules`、`.claude/rules`、`.github/instructions/*.instructions.md` 和 `.github/copilot-instructions.md`。支持 globs、paths、applyTo、alwaysApply 和排除模式。相同内容在同一会话去重。用 `disabledHooks: [rules-injector]` 可关闭。仅在角色有读权限时执行，单份规则文件最大 256 KiB，每次最多补充约 12000 字符。旧 OmO 用户和项目配置目录均不加载。
-
-原生配置中的 `hashlineEdit: true` 为可选开关，默认关闭。启用后，先用 DSH 的 read 在同一窗口中读取要修改的完整行，再给 edit 传入 file_path 和 edits。例如读取结果为 `2#BB|second` 时，可使用以下参数。
-
-```json
-{"file_path":"sample.txt","edits":[{"op":"replace","pos":"2#BB","lines":["new"]}]}
-```
-
-支持 replace、append、prepend 及同一快照的批量操作。多行替换使用 end 指定末行。删除整行使用空数组。每次修改后重新读取文件。只处理未截断的本地文本，最多缓存最近 16 个路径的读取窗口。锚点在记录和审批之前转成原生替换参数，沿用 DSH 的审批、版本检查、差异展示和权限策略。直接使用 old_string 和 new_string 仍然有效。新建文件使用原生 write，移动或删除文件使用 DSH 已有的文件工具。可用 `disabledHooks: [hashline-read-enhancer]` 停用锚点。
-
-运行 `npm run test:hashline`、`npm run test:rules` 和 `npm run test:metadata` 可分别复核文件编辑、项目规则和工具结果中的原生子会话关联。这些测试使用独立的临时配置。另可运行 npm run test:work 验证计时、停用、冷恢复、取消和工作树隔离。它会创建临时 Git 仓库和一个本地测试工作树。
+这是基于 OmO 5.1.164 独立修改的 DSH 移植版。项目免费提供，上游材料按 [Sustainable Use License 1.0](LICENSE.upstream.md) 限于免费、非商业目的分发。上游保留内容、适配改动和第三方声明见 [NOTICE.md](NOTICE.md)。

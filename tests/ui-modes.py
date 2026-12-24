@@ -2,14 +2,14 @@
 import json, os, re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import read_text, txt
+from native_ui import launch_browser, read_text, txt
 
 home = Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
 assert home.resolve().parent == Path(os.environ['TEMP']).resolve()
 url = re.search(r'http://127\.0\.0\.1:18742/\?token=[A-Za-z0-9_-]+',read_text(home/'log.out')+read_text(home/'log.err'))[0]
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="msedge",headless=True)
+    browser = launch_browser(pw)
     page = browser.new_page(viewport={'width':1480,'height':1030},locale='zh-CN')
     page.set_default_timeout(12000)
     page.goto(url)
@@ -38,10 +38,11 @@ with sync_playwright() as pw:
     txt(page,'OMO').click()
     rows=page.locator('.omo-row')
     expect(rows).to_have_count(12)
-    for label, text in [('Oracle','只读架构咨询'),('Atlas','辅助智能体'),('资料核验','主智能体 · 可委派')]:
+    for label, text in [('Oracle','神谕者'),('Atlas','阿特拉斯'),('资料核验','自定义主智能体 · 可委派')]:
         target=rows.filter(has=page.get_by_text(label,exact=True))
         expect(target).to_have_count(1)
-        expect(target).to_contain_text(text)
+        expect(target.locator('.omo-muted')).to_have_text(text)
+        expect(target.locator('.omo-title .omo-help button')).to_be_visible()
     expect(rows.filter(has=page.get_by_text("Oracle",exact=True)).locator('strong').first).to_have_css('border-inline-start-color',colors['oracle'])
     (home/'ui-modes.json').write_text(json.dumps({'options':options, 'colors':colors,'afterReload':'off','rows':rows.count()},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Verified DSH selector, color accents, role grouping and OFF after reload')

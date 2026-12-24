@@ -2,7 +2,7 @@ import type { ModelSelection } from "../config.ts";
 
 // Updating through DSH's rename() would turn a generated title into a pinned
 // user rename. Keep user-authored titles and the native title provider intact.
-export function fallbackTitle(title: string, selection: ModelSelection) {
+function fallbackTitle(title: string, selection: ModelSelection) {
   const base =
     title.replace(/\s*\[fallback:[^\]]+\]$/i, "").trim() || "Session";
   const label =

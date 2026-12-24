@@ -202,45 +202,8 @@ declare module "@dsh-omo/upstream" {
     text: string,
     edits: HashEdit[],
   ): { content: string; noopEdits: number; deduplicatedEdits: number };
-  export function extractSinglePlanPath(text: string): string | null;
-  export function extractMomusVerdictBlock(text: string): string | null;
-  export function parseMomusVerdict(text: string): "okay" | "reject" | null;
   export function createEnvContext(): string;
-  export function classifyFinalWaveVerdict(
-    output: string,
-  ): "approve" | "reject" | "missing";
-  export function finalWaveState(body: string): {
-    pendingImplementationTaskCount: number;
-    pendingFinalWaveTaskCount: number;
-  };
-  export function shouldPauseForFinalWaveApproval(input: {
-    planPath: string;
-    taskOutput: string;
-    sessionState: object;
-  }): boolean;
-  export function buildOrchestratorReminder(
-    name: string,
-    progress: { total: number; completed: number },
-    id: string,
-    autoCommit: boolean,
-    includeGate?: boolean,
-  ): string;
-  export function buildFinalWaveApprovalReminder(
-    name: string,
-    progress: { total: number; completed: number },
-    id: string,
-  ): string;
-  export function buildMissingVerdictEscalation(
-    name: string,
-    label: string,
-    id: string,
-  ): string;
-  export function buildRejectedVerdictEscalation(
-    name: string,
-    label: string,
-    id: string,
-  ): string;
-  export function buildStandaloneVerificationReminder(id: string): string;
+  export function getNativePromptSource(model?: string): string;
   export function trimToolsToCap(
     tools: Record<string, unknown>,
     maxTools: number,
@@ -432,36 +395,6 @@ declare module "@dsh-omo/upstream" {
     toolName?: string;
     repeatedCount?: number;
   };
-  export const BOULDER_COMPLETE_PROMPT: string;
-  export const DEFAULT_STALE_WORK_THRESHOLD_MS: number;
-  export function isWorkStale(input: {
-    lastActivityMs: number | null;
-    nowMs: number;
-    thresholdMs: number;
-  }): boolean;
-  export function formatDurationHuman(ms: number): string;
-  export function planTaskRows(markdown: string): {
-    key: string;
-    label: string;
-    title: string;
-    section: "todo" | "final-wave";
-    status: "open" | "done" | "in-progress";
-  }[];
-  export function parsePlanChecklist(markdown: string): {
-    total: number;
-    completed: number;
-    remaining: number;
-    nextTaskLabel: string | null;
-  };
-  export function parsePlanRequest(prompt: string): {
-    planName: string | null;
-    explicitWorktreePath: string | null;
-    makePr: boolean;
-    ship: boolean;
-    light: boolean;
-  };
-  export const NOTEPAD_DIRECTIVE: string;
-  export const SYSTEM_DIRECTIVE_PREFIX: string;
   export const EDIT_ERROR_PATTERNS: readonly string[];
   export const EDIT_ERROR_REMINDER: string;
   export const JSON_ERROR_PATTERNS: readonly RegExp[];
@@ -470,20 +403,6 @@ declare module "@dsh-omo/upstream" {
   export const REMINDER_MESSAGE: string;
   export function buildReminderMessage(
     skills: { name: string; location: string }[],
-  ): string;
-  export function normalizePlanEffort(
-    body: string,
-  ): { content: string; band: string; original: string } | null;
-  export function analyzeStructuredSections(body: string): {
-    rawCount: number;
-    hasEmptySection: boolean;
-    hasMalformedRows: boolean;
-    recognized: boolean;
-  };
-  export function buildPlanWarning(
-    raw: number,
-    parsed: number,
-    empty: boolean,
   ): string;
   export function detectDelegateTaskError(
     body: string,
@@ -494,16 +413,10 @@ declare module "@dsh-omo/upstream" {
   }): string;
   export const JSON_ERROR_TOOL_EXCLUDE_LIST: readonly string[];
   export function emptyTaskWarning(): Promise<string>;
-  export const PLANNING_CONSULT_WARNING: string;
   export function isHephaestusSupportedModel(model?: string): boolean;
   export const CONTINUATION_PROMPT: string;
   export const MAX_STAGNATION_COUNT: number;
   export const DEFAULT_SKIP_AGENTS: string[];
-  export function resolveAllowedFile(
-    path: string,
-    workspace: string,
-    mode?: "content" | "entry",
-  ): string | undefined;
   export const categoryDescriptions: Record<string, string>;
   export const agentMetadata: Record<string, Record<string, unknown>>;
   export function categoryPrompt(id: string, model?: string): string;
@@ -535,9 +448,9 @@ declare module "@dsh-omo/upstream" {
     template: string;
     metadata?: Record<string, string>;
   }[];
-  export function builtinCommands(): Record<
+  export function builtinCommands(teamMode?: boolean): Record<
     string,
-    { description: string; template: string; agent?: string }
+    { description: string; template: string }
   >;
   export function preferredModel(
     role: string,

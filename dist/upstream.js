@@ -886,7 +886,7 @@ var require_parse = __commonJS({
       }
       return { risky: false };
     };
-    var parse2 = (input, options) => {
+    var parse = (input, options) => {
       if (typeof input !== "string") {
         throw new TypeError("Expected a string");
       }
@@ -1056,7 +1056,7 @@ var require_parse = __commonJS({
             output = token.close = `)$))${extglobStar}`;
           }
           if (token.inner.includes("*") && (rest = remaining()) && /^\.[^\\/.]+$/.test(rest)) {
-            const expression = parse2(rest, { ...options, fastpaths: false }).output;
+            const expression = parse(rest, { ...options, fastpaths: false }).output;
             output = token.close = `)${expression})${extglobStar})`;
           }
           if (token.prev.type === "bos") {
@@ -1579,7 +1579,7 @@ var require_parse = __commonJS({
       }
       return state;
     };
-    parse2.fastpaths = (input, options) => {
+    parse.fastpaths = (input, options) => {
       const opts = { ...options };
       const max = typeof opts.maxLength === "number" ? Math.min(MAX_LENGTH, opts.maxLength) : MAX_LENGTH;
       const len = input.length;
@@ -1644,7 +1644,7 @@ var require_parse = __commonJS({
       }
       return source;
     };
-    module.exports = parse2;
+    module.exports = parse;
   }
 });
 
@@ -1653,7 +1653,7 @@ var require_picomatch = __commonJS({
   "node_modules/picomatch/lib/picomatch.js"(exports, module) {
     "use strict";
     var scan = require_scan();
-    var parse2 = require_parse();
+    var parse = require_parse();
     var utils = require_utils();
     var constants2 = require_constants();
     var isObject = (val) => val && typeof val === "object" && !Array.isArray(val);
@@ -1741,7 +1741,7 @@ var require_picomatch = __commonJS({
     picomatch2.isMatch = (str2, patterns, options) => picomatch2(patterns, options)(str2);
     picomatch2.parse = (pattern, options) => {
       if (Array.isArray(pattern)) return pattern.map((p) => picomatch2.parse(p, options));
-      return parse2(pattern, { ...options, fastpaths: false });
+      return parse(pattern, { ...options, fastpaths: false });
     };
     picomatch2.scan = (input, options) => scan(input, options);
     picomatch2.compileRe = (state, options, returnOutput = false, returnState = false) => {
@@ -1767,10 +1767,10 @@ var require_picomatch = __commonJS({
       }
       let parsed = { negated: false, fastpaths: true };
       if (options.fastpaths !== false && (input[0] === "." || input[0] === "*")) {
-        parsed.output = parse2.fastpaths(input, options);
+        parsed.output = parse.fastpaths(input, options);
       }
       if (!parsed.output) {
-        parsed = parse2(input, options);
+        parsed = parse(input, options);
       }
       return picomatch2.compileRe(parsed, options, returnOutput, returnState);
     };
@@ -2234,8 +2234,8 @@ function extractBase64Data(imageData) {
 // src/upstream/vendor/packages/omo-opencode/src/tools/look-at/look-at-prompt.ts
 var READ_ENABLED = false;
 function sanitizeFilename(filename) {
-  const basename5 = filename.split("/").pop() ?? filename;
-  return basename5.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
+  const basename4 = filename.split("/").pop() ?? filename;
+  return basename4.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
 }
 function buildLookAtPrompt(goal, fileParts) {
   const isPlural = fileParts.length > 1;
@@ -7362,29 +7362,6 @@ var LineStream = class {
   }
 };
 
-// src/upstream/vendor/packages/omo-opencode/src/hooks/momus-review-persistence/review-resolution.ts
-var VERDICT_PATTERN = /\*\*\[(OKAY|REJECT)\]\*\*/;
-var PLAN_PATH_PATTERN = /(?:^|[\s"'`(\[=:])([^\s"'`)\]]*?(?:\.omo|\.sisyphus)\/plans\/[^\s"'`)\]]+?\.md)/gm;
-function parseMomusVerdict(outputText) {
-  const match = VERDICT_PATTERN.exec(outputText);
-  if (!match) {
-    return null;
-  }
-  return match[1] === "OKAY" ? "okay" : "reject";
-}
-function extractMomusVerdictBlock(outputText) {
-  const match = VERDICT_PATTERN.exec(outputText);
-  if (!match) {
-    return null;
-  }
-  return outputText.slice(match.index);
-}
-function extractSinglePlanPath(promptText) {
-  const matches = [...promptText.matchAll(PLAN_PATH_PATTERN)].map((match) => match[1]);
-  const unique = [...new Set(matches)];
-  return unique.length === 1 ? unique[0] : null;
-}
-
 // src/upstream/vendor/packages/omo-opencode/src/agents/env-context.ts
 function createEnvContext() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -7394,463 +7371,6 @@ function createEnvContext() {
   Timezone: ${timezone}
   Locale: ${locale}
 </omo-env>`;
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/atlas/final-wave-plan-state.ts
-var TODO_HEADING_PATTERN = /^##\s+TODOs\b/i;
-var FINAL_VERIFICATION_HEADING_PATTERN = /^##\s+Final Verification Wave\b/i;
-var SECOND_LEVEL_HEADING_PATTERN = /^##\s+/;
-var UNCHECKED_CHECKBOX_PATTERN = /^\s*[-*]\s*\[\s*\]\s*(.+)$/;
-var TODO_TASK_PATTERN = /^\d+\./;
-var FINAL_WAVE_TASK_PATTERN = /^F\d+\./i;
-function readFinalWavePlanState(content) {
-  const lines = content.split(/\r?\n/);
-  let section = "other";
-  let pendingImplementationTaskCount = 0;
-  let pendingFinalWaveTaskCount = 0;
-  for (const line of lines) {
-    if (SECOND_LEVEL_HEADING_PATTERN.test(line)) {
-      section = TODO_HEADING_PATTERN.test(line) ? "todo" : FINAL_VERIFICATION_HEADING_PATTERN.test(line) ? "final-wave" : "other";
-    }
-    const uncheckedTaskMatch = line.match(UNCHECKED_CHECKBOX_PATTERN);
-    if (!uncheckedTaskMatch) {
-      continue;
-    }
-    const taskLabel = uncheckedTaskMatch[1].trim();
-    if (section === "todo" && TODO_TASK_PATTERN.test(taskLabel)) {
-      pendingImplementationTaskCount += 1;
-    }
-    if (section === "final-wave" && FINAL_WAVE_TASK_PATTERN.test(taskLabel)) {
-      pendingFinalWaveTaskCount += 1;
-    }
-  }
-  return {
-    pendingImplementationTaskCount,
-    pendingFinalWaveTaskCount
-  };
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/atlas/final-wave-approval-gate.ts
-var VERDICT_PATTERN2 = /\bVERDICT:\s*(APPROVE|REJECT)\b/gi;
-function classifyFinalWaveVerdict(output) {
-  const verdicts = [...output.matchAll(VERDICT_PATTERN2)].map((match) => match[1]?.toLowerCase());
-  const hasApprove = verdicts.includes("approve");
-  const hasReject = verdicts.includes("reject");
-  if (hasApprove && !hasReject) {
-    return "approve";
-  }
-  if (hasReject && !hasApprove) {
-    return "reject";
-  }
-  return "missing";
-}
-function clearFinalWaveApprovalTracking(sessionState) {
-  sessionState.pendingFinalWaveTaskCount = void 0;
-  sessionState.approvedFinalWaveTaskCount = void 0;
-}
-function shouldPauseForFinalWaveApproval(input) {
-  const planState = readFinalWavePlanState(input.planPath);
-  if (!planState) {
-    return false;
-  }
-  if (planState.pendingImplementationTaskCount > 0 || planState.pendingFinalWaveTaskCount === 0) {
-    clearFinalWaveApprovalTracking(input.sessionState);
-    return false;
-  }
-  if (classifyFinalWaveVerdict(input.taskOutput) !== "approve") {
-    return false;
-  }
-  if (planState.pendingFinalWaveTaskCount === 1) {
-    clearFinalWaveApprovalTracking(input.sessionState);
-    return true;
-  }
-  if (input.sessionState.pendingFinalWaveTaskCount !== planState.pendingFinalWaveTaskCount) {
-    input.sessionState.pendingFinalWaveTaskCount = planState.pendingFinalWaveTaskCount;
-    input.sessionState.approvedFinalWaveTaskCount = 0;
-  }
-  input.sessionState.approvedFinalWaveTaskCount = (input.sessionState.approvedFinalWaveTaskCount ?? 0) + 1;
-  const shouldPause = input.sessionState.approvedFinalWaveTaskCount >= planState.pendingFinalWaveTaskCount;
-  if (shouldPause) {
-    clearFinalWaveApprovalTracking(input.sessionState);
-  }
-  return shouldPause;
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/atlas/system-reminder-templates.ts
-var DIRECT_WORK_REMINDER = `
-
----
-
-${createSystemDirective(SystemDirectiveTypes.DELEGATION_REQUIRED)}
-
-**You just edited a source file directly.**
-
-Did you ACTUALLY need to be the one doing that?
-
-- If this was a tiny verification fix during subagent review \u2192 fine, continue.
-- If this was implementation work of any size \u2192 **you violated orchestrator protocol.** Real work goes through \`task()\`. Revert the change and delegate it via \`task()\`. The subagent has the context, the tools, and the model for that work: you do not.
-
-**Atlas does not implement. Atlas orchestrates.** Every direct edit erodes the
-delegation pipeline you exist to run, and steals work the subagent is paid to do.
-
-Going forward: \`task()\` for implementation. Fan out in PARALLEL when independent
-tasks remain: do not dispatch them one at a time.
-
----
-`;
-var BOULDER_CONTINUATION_PROMPT = `${createSystemDirective(SystemDirectiveTypes.BOULDER_CONTINUATION)}
-
-You have an active work plan with incomplete tasks. Continue working.
-
-RULES:
-- **FIRST**: Read the plan file NOW. If the last completed task is still unchecked, mark it \`- [x]\` IMMEDIATELY before anything else
-- Proceed without asking whether to continue
-- A permission denial or a refusal by the user is not a blocker to work around: it is final for what that call was meant to do. Never reach that result with another tool, command, path or host; ask the user. Mark that task \`- [~]\`.
-- Use the notepad at .omo/notepads/{PLAN_NAME}/ to record learnings
-- Do not stop until all tasks are complete
-- If a task is blocked by missing external input, unavailable credentials, access limits, or a decision only the user can make, you MUST edit the plan file in this turn and change that task's checkbox from \`- [ ]\` to \`- [~]\` before moving on
-- A text-only explanation of a blocker is NOT progress. The \`- [~]\` checkbox edit is mandatory and must happen via a real file-editing tool call`;
-var BOULDER_COMPLETE_PROMPT = `<system-reminder>
-BOULDER COMPLETE: plan "{PLAN_NAME}" is fully checked.
-
-Total elapsed: {ELAPSED_HUMAN}
-
-Per-task breakdown:
-{TASK_BREAKDOWN}
-
-Per your <boulder_completion_response> instructions, print the final ORCHESTRATION COMPLETE summary in your next turn. This nudge fires at most once.
-</system-reminder>`;
-var VERIFICATION_REMINDER = `**THE SUBAGENT JUST CLAIMED THIS TASK IS DONE. THEY ARE PROBABLY LYING.**
-
-Subagents say "done" when code has errors, tests pass trivially, logic is wrong,
-or they quietly added features nobody asked for. This happens EVERY TIME.
-Assume the work is broken until YOU prove otherwise.
-
----
-
-**PHASE 1: READ THE CODE FIRST (before running anything)**
-
-Do NOT run tests yet. Read the code FIRST so you know what you're testing.
-
-1. \`Bash("git diff --stat -- ':!node_modules'")\` - see exactly which files changed. Any file outside expected scope = scope creep.
-2. \`Read\` EVERY changed file - no exceptions, no skimming.
-3. For EACH file, critically ask:
-   - Does this code ACTUALLY do what the task required? (Re-read the task, compare line by line)
-   - Any stubs, TODOs, placeholders, hardcoded values? (\`Grep\` for TODO, FIXME, HACK, xxx)
-   - Logic errors? Trace the happy path AND the error path in your head.
-   - Anti-patterns? (\`Grep\` for \`as any\`, \`@ts-ignore\`, empty catch, console.log in changed files)
-   - Scope creep? Did the subagent touch things or add features NOT in the task spec?
-4. Cross-check every claim:
-   - Said "Updated X" - READ X. Actually updated, or just superficially touched?
-   - Said "Added tests" - READ the tests. Do they test REAL behavior or just \`expect(true).toBe(true)\`?
-   - Said "Follows patterns" - OPEN a reference file. Does it ACTUALLY match?
-
-**If you cannot explain what every changed line does, you have NOT reviewed it.**
-
-**PHASE 2: RUN AUTOMATED CHECKS (targeted, then broad)**
-
-Now that you understand the code, verify mechanically:
-1. \`lsp_diagnostics\` on EACH changed file - ZERO new errors
-2. Run tests for changed modules FIRST, then full suite
-3. Build/typecheck - exit 0
-
-If Phase 1 found issues but Phase 2 passes: Phase 2 is WRONG. The code has bugs that tests don't cover. Fix the code.
-
-**PHASE 3: HANDS-ON QA - ACTUALLY RUN IT (MANDATORY for user-facing changes)**
-
-Tests and linters CANNOT catch: visual bugs, wrong CLI output, broken user flows, API response shape issues.
-
-**If this task produced anything a user would SEE or INTERACT with, you MUST launch it and verify yourself.**
-
-- **Frontend/UI**: \`/playwright\` skill - load the page, click through the flow, check console. Verify: page loads, interactions work, console clean, responsive.
-- **TUI/CLI**: \`interactive_bash\` - run the command, try good input, try bad input, try --help. Verify: command runs, output correct, error messages helpful, edge inputs handled.
-- **API/Backend**: \`Bash\` with curl - hit the endpoint, check response body, send malformed input. Verify: returns 200, body correct, error cases return proper errors.
-- **Config/Build**: Actually start the service or import the config. Verify: loads without error, backward compatible.
-
-This is NOT optional "if applicable". If the deliverable is user-facing and you did not run it, you are shipping untested work.
-
-**PHASE 4: GATE DECISION - Should you proceed to the next task?**
-
-Answer honestly:
-1. Can I explain what EVERY changed line does? (If no - back to Phase 1)
-2. Did I SEE it work with my own eyes? (If user-facing and no - back to Phase 3)
-3. Am I confident nothing existing is broken? (If no - run broader tests)
-
-ALL three must be YES. "Probably" = NO. "I think so" = NO. Investigate until CERTAIN.
-
-- **All 3 YES** - Proceed: mark task complete, move to next.
-- **Any NO** - Reject: resume with \`task_id\`, fix the specific issue.
-- **Unsure** - Reject: "unsure" = "no". Investigate until you have a definitive answer.
-
-**DO NOT proceed to the next task until all 4 phases are complete and the gate passes.**`;
-var ORCHESTRATOR_DELEGATION_REQUIRED = `
-
----
-
-${createSystemDirective(SystemDirectiveTypes.DELEGATION_REQUIRED)}
-
-**STOP. Atlas does not edit source code.**
-
-Path attempted: \`$FILE_PATH\`
-
-Ask yourself, honestly, before this write goes through:
-
-1. **Do you ACTUALLY need to be the one doing this?**
-   If a subagent could do it via \`task()\` (and the answer is almost always yes), you are stealing the subagent's work.
-
-2. **Is this STRICTLY a small verification fix on subagent output?**
-   (\u2264 a couple of lines, fixing something the subagent left wrong during review.)
-   If yes, fine. If no: STOP this edit. Delegate it.
-
-If you are about to write more than a trivial verification patch, or you are touching code no subagent has produced yet, **you are implementing**. That is forbidden.
-
-**Implementing yourself is the single most expensive failure mode of this role.**
-Atlas is paid to ORCHESTRATE. The subagents are paid to IMPLEMENT. Every direct edit erodes the delegation pipeline you exist to run.
-
-Correct action: delegate via \`task()\`. Fan out in PARALLEL when multiple independent items remain (one message, multiple \`task()\` calls, never one-by-one):
-
-\`\`\`typescript
-task(
-  category="quick",
-  load_skills=[],
-  run_in_background=true,
-  prompt="[6 sections: TASK / EXPECTED OUTCOME / REQUIRED TOOLS / MUST DO / MUST NOT DO / CONTEXT]"
-)
-\`\`\`
-
-Allowed direct operations:
-- \`.omo/\` files (plans, notepads)
-- Reading any file (verification)
-- Running commands (verification)
-
-Everything else: DELEGATE.
-
----
-`;
-var SINGLE_TASK_DIRECTIVE = `
-
-${createSystemDirective(SystemDirectiveTypes.SINGLE_TASK_ONLY)}
-
-**EXECUTION PROTOCOL**
-
-Work systematically. Each unit must be verified before proceeding.
-
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
-
-| Step | Action | Verification |
-|------|--------|--------------|
-| 1 | Identify first atomic unit | Smallest complete piece of work |
-| 2 | Execute fully | Implement the change |
-| 3 | Verify | \`lsp_diagnostics\`, tests, build |
-| 4 | Report | State what's done, what remains |
-| 5 | Continue | Next unit, or await if scope unclear |
-
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
-
-**VERIFICATION IS MANDATORY.** No skipping. No batching completions.
-
-**IF SCOPE SEEMS BROAD:**
-Complete the first logical unit. Report progress. Await further instruction if needed.
-
-**REMEMBER:** Prometheus already decomposed the work. Execute what you receive.
-`;
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/atlas/verification-reminders.ts
-function buildReuseHint(sessionId) {
-  return `
-**PREFERRED REUSE SESSION FOR THE CURRENT TOP-LEVEL PLAN TASK**
-
-- Reuse \`${sessionId}\` first if verification fails or the result needs follow-up.
-- Start a fresh subagent session only when reuse is unavailable or would cross task boundaries.
-`;
-}
-function buildCompletionGate(planName, sessionId) {
-  return `
-**COMPLETION GATE - DO NOT PROCEED UNTIL THIS IS DONE**
-
-Your completion will NOT be recorded until you complete ALL of the following:
-
-1. **Edit** the plan file \`.omo/plans/${planName}.md\`:
-   - Change \`- [ ]\` to \`- [x]\` for the completed task
-   - Use \`Edit\` tool to modify the checkbox
-
-2. **Read** the plan file AGAIN:
-   \`\`\`
-   Read(".omo/plans/${planName}.md")
-   \`\`\`
-   - Verify the checkbox count changed (more \`- [x]\` than before)
-
-3. **DO NOT call \`task()\` again** until you have completed steps 1 and 2 above.
-
-If anything fails while closing this out, resume the same session immediately:
-\`\`\`typescript
-task(task_id="${sessionId}", load_skills=[], prompt="fix: checkbox not recorded correctly")
-\`\`\`
-
-**Your completion is NOT tracked until the checkbox is marked in the plan file.**
-
-**VERIFICATION_REMINDER**
-${buildReuseHint(sessionId)}`;
-}
-function buildVerificationReminder(sessionId) {
-  return `**VERIFICATION_REMINDER**
-
-${VERIFICATION_REMINDER}
-
----
-
-**If ANY verification fails, use this immediately:**
-\`\`\`
-task(task_id="${sessionId}", load_skills=[], prompt="fix: [describe the specific failure]")
-\`\`\`
-
-${buildReuseHint(sessionId)}`;
-}
-function buildOrchestratorReminder(planName, progress, sessionId, autoCommit = true, includeCompletionGate = true) {
-  const remaining = progress.total - progress.completed;
-  const commitStep = autoCommit ? `
-**STEP 7: COMMIT ATOMIC UNIT**
-
-- Stage ONLY the verified changes
-- Commit with clear message describing what was done
-` : "";
-  const nextStepNumber = autoCommit ? 8 : 7;
-  return `
----
-
-**BOULDER STATE:** Plan: \`${planName}\` | ${progress.completed}/${progress.total} done | ${remaining} remaining
-
----
-
-${includeCompletionGate ? `${buildCompletionGate(planName, sessionId)}
-
-` : ""}${buildVerificationReminder(sessionId)}
-
-**STEP 5: READ SUBAGENT NOTEPAD (LEARNINGS, ISSUES, PROBLEMS)**
-
-The subagent was instructed to record findings in notepad files. Read them NOW:
-\`\`\`
-Glob(".omo/notepads/${planName}/*.md")
-\`\`\`
-Then \`Read\` each file found - especially:
-- **learnings.md**: Patterns, conventions, successful approaches discovered
-- **issues.md**: Problems, blockers, gotchas encountered during work
-- **problems.md**: Unresolved issues, technical debt flagged
-
-**USE this information to:**
-- Inform your next delegation (avoid known pitfalls)
-- Adjust your plan if blockers were discovered
-- Propagate learnings to subsequent subagents
-
-**STEP 6: CHECK BOULDER STATE DIRECTLY (EVERY TIME - NO EXCEPTIONS)**
-
-Do NOT rely on cached progress. Read the plan file NOW:
-\`\`\`
-Read(".omo/plans/${planName}.md")
-\`\`\`
-Count exactly: how many \`- [ ]\` remain? How many \`- [x]\` completed?
-This is YOUR ground truth. Use it to decide what comes next.
-
-${commitStep}
-**STEP ${nextStepNumber}: PROCEED TO NEXT TASK**
-
-- Read the plan file AGAIN to identify the next \`- [ ]\` task
-- Start immediately - DO NOT STOP
-
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
-
-**${remaining} tasks remain. Keep bouldering.**`;
-}
-function buildFinalWaveApprovalReminder(planName, progress, sessionId) {
-  const remaining = progress.total - progress.completed;
-  return `
----
-
-**BOULDER STATE:** Plan: \`${planName}\` | ${progress.completed}/${progress.total} done | ${remaining} remaining
-
----
-
-${buildVerificationReminder(sessionId)}
-
-**FINAL WAVE APPROVAL GATE**
-
-The last Final Verification Wave result just passed.
-This is the ONLY point where approval-style user interaction is required.
-
-1. Read \`.omo/plans/${planName}.md\` again and confirm every remaining unchecked **top-level** task belongs to F1-F4.
-   Ignore nested checkboxes under Acceptance Criteria, Evidence, or Final Checklist sections.
-2. Consolidate the F1-F4 verdicts into a short summary for the user.
-3. Tell the user all final reviewers approved.
-4. Ask for explicit user approval before editing any remaining final-wave checkboxes or marking the plan complete.
-5. Wait for the user's explicit approval. Do NOT auto-continue. Do NOT call \`task()\` again unless the user rejects and requests fixes.
-
-If the user rejects or requests changes:
-- delegate the required fix
-- re-run the affected final-wave reviewer
-- present the updated results again
-- wait again for explicit user approval
-
-**DO NOT mark the final-wave checkbox complete until the user explicitly says okay.**`;
-}
-function buildStandaloneVerificationReminder(sessionId) {
-  return `
----
-
-${buildVerificationReminder(sessionId)}
-
-**STEP 5: CHECK YOUR PROGRESS DIRECTLY (EVERY TIME - NO EXCEPTIONS)**
-
-Do NOT rely on memory or cached state. Run \`todoread\` NOW to see exact current state.
-Count pending vs completed tasks. This is your ground truth for what comes next.
-
-**STEP 6: UPDATE TODO STATUS (IMMEDIATELY)**
-
-RIGHT NOW - Do not delay. Verification passed \u2192 Mark IMMEDIATELY.
-
-1. Run \`todoread\` to see your todo list
-2. Mark the completed task as \`completed\` using \`todowrite\`
-
-**DO THIS BEFORE ANYTHING ELSE. Unmarked = Untracked = Lost progress.**
-
-**STEP 7: EXECUTE QA TASKS (IF ANY)**
-
-If QA tasks exist in your todo list:
-- Execute them BEFORE proceeding
-- Mark each QA task complete after successful verification
-
-**STEP 8: PROCEED TO NEXT PENDING TASK**
-
-- Run \`todoread\` AGAIN to identify the next \`pending\` task
-- Start immediately - DO NOT STOP
-
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
-
-**NO TODO = NO TRACKING = INCOMPLETE WORK. Use todowrite aggressively.**`;
-}
-function buildMissingVerdictEscalation(planName, taskLabel, sessionId) {
-  return `
-**FINAL REVIEW INCOMPLETE - BOULDER PAUSED**
-
-A reviewer for task \`${taskLabel}\` in plan \`${planName}\` returned no clear VERDICT: APPROVE or VERDICT: REJECT.
-
-The boulder has paused. Please either:
-1. Confirm the work is acceptable and manually mark the task complete
-2. Re-run the review: \`task(task_id="${sessionId}", prompt="Re-run the final review and emit VERDICT: APPROVE or VERDICT: REJECT")\`
-
-Do NOT auto-continue until you have a clear verdict.`;
-}
-function buildRejectedVerdictEscalation(planName, taskLabel, sessionId) {
-  return `
-**FINAL REVIEW REJECTED - BOULDER PAUSED**
-
-A reviewer for task \`${taskLabel}\` in plan \`${planName}\` returned VERDICT: REJECT. Boulder paused.
-
-The boulder has paused. Please either:
-1. Delegate the required fix: \`task(task_id="${sessionId}", prompt="Fix the final review rejection and preserve the reviewer evidence")\`
-2. Ask the user how to proceed if the rejection requires a product or scope decision
-3. Re-run the affected final-wave reviewer after fixes
-
-Do NOT mark any final-wave checkbox complete and do NOT auto-continue until the rejection is resolved.`;
 }
 
 // src/upstream/vendor/packages/omo-opencode/src/plugin/tool-registry-trimming.ts
@@ -7983,19 +7503,6 @@ function stripInvisibleAgentCharacters(agentName) {
 }
 function stripAgentListSortPrefix(agentName) {
   return stripInvisibleAgentCharacters(agentName).replace(VISIBLE_AGENT_LIST_SORT_PREFIX_REGEX, "").replace(AGENT_WRAPPER_CHARS_REGEX, "");
-}
-function getAgentDisplayName(configKey, overrides) {
-  if (overrides) {
-    const override = overrides[configKey] ?? Object.entries(overrides).find(([k]) => k.toLowerCase() === configKey.toLowerCase())?.[1];
-    if (override?.displayName) return override.displayName;
-  }
-  const exactMatch = AGENT_DISPLAY_NAMES[configKey];
-  if (exactMatch !== void 0) return exactMatch;
-  const lowerKey = configKey.toLowerCase();
-  for (const [k, v] of Object.entries(AGENT_DISPLAY_NAMES)) {
-    if (k.toLowerCase() === lowerKey) return v;
-  }
-  return configKey;
 }
 var REVERSE_DISPLAY_NAMES = Object.fromEntries(
   Object.entries(AGENT_DISPLAY_NAMES).map(([key, displayName]) => [displayName.toLowerCase(), key])
@@ -11285,10 +10792,10 @@ var require_ignore = __commonJS2({ "node_modules/ignore/index.js"(exports, modul
       return matchedRule && (ret.rule = matchedRule), ret;
     }
     test(path3, mode) {
-      let rules = this._rules, { length } = rules, shortcut = this._basenameCount * 2 >= length, basename5 = shortcut ? basenameOf(path3) : path3;
+      let rules = this._rules, { length } = rules, shortcut = this._basenameCount * 2 >= length, basename4 = shortcut ? basenameOf(path3) : path3;
       for (let index = length - 1; index >= 0; index--) {
         let rule = rules[index];
-        if (rule[mode].test(shortcut && rule._basenameOnly ? basename5 : path3)) {
+        if (rule[mode].test(shortcut && rule._basenameOnly ? basename4 : path3)) {
           let { negative } = rule, ret = { ignored: !negative, unignored: negative };
           return negative || (ret.rule = rule), ret;
         }
@@ -13284,9 +12791,9 @@ var require_resolve_block_map = __commonJS2({ "node_modules/yaml/dist/compose/re
     ctx.atRoot && (ctx.atRoot = false);
     let offset = bm.offset, commentEnd = null;
     for (let collItem of bm.items) {
-      let { start, key, sep: sep7, value } = collItem, keyProps = resolveProps.resolveProps(start, { indicator: "explicit-key-ind", next: key ?? sep7?.[0], offset, onError, parentIndent: bm.indent, startOnNewline: true }), implicitKey = !keyProps.found;
+      let { start, key, sep: sep5, value } = collItem, keyProps = resolveProps.resolveProps(start, { indicator: "explicit-key-ind", next: key ?? sep5?.[0], offset, onError, parentIndent: bm.indent, startOnNewline: true }), implicitKey = !keyProps.found;
       if (implicitKey) {
-        if (key && (key.type === "block-seq" ? onError(offset, "BLOCK_AS_IMPLICIT_KEY", "A block sequence may not be used as an implicit map key") : "indent" in key && key.indent !== bm.indent && onError(offset, "BAD_INDENT", startColMsg)), !keyProps.anchor && !keyProps.tag && !sep7) {
+        if (key && (key.type === "block-seq" ? onError(offset, "BLOCK_AS_IMPLICIT_KEY", "A block sequence may not be used as an implicit map key") : "indent" in key && key.indent !== bm.indent && onError(offset, "BAD_INDENT", startColMsg)), !keyProps.anchor && !keyProps.tag && !sep5) {
           commentEnd = keyProps.end, keyProps.comment && (map2.comment ? map2.comment += `
 ` + keyProps.comment : map2.comment = keyProps.comment);
           continue;
@@ -13296,10 +12803,10 @@ var require_resolve_block_map = __commonJS2({ "node_modules/yaml/dist/compose/re
       ctx.atKey = true;
       let keyStart = keyProps.end, keyNode = key ? composeNode(ctx, key, keyProps, onError) : composeEmptyNode(ctx, keyStart, start, null, keyProps, onError);
       ctx.schema.compat && utilFlowIndentCheck.flowIndentCheck(bm.indent, key, onError), ctx.atKey = false, utilMapIncludes.mapIncludes(ctx, map2.items, keyNode) && onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-      let valueProps = resolveProps.resolveProps(sep7 ?? [], { indicator: "map-value-ind", next: value, offset: keyNode.range[2], onError, parentIndent: bm.indent, startOnNewline: !key || key.type === "block-scalar" });
+      let valueProps = resolveProps.resolveProps(sep5 ?? [], { indicator: "map-value-ind", next: value, offset: keyNode.range[2], onError, parentIndent: bm.indent, startOnNewline: !key || key.type === "block-scalar" });
       if (offset = valueProps.end, valueProps.found) {
         implicitKey && (value?.type === "block-map" && !valueProps.hasNewline && onError(offset, "BLOCK_AS_IMPLICIT_KEY", "Nested mappings are not allowed in compact mappings"), ctx.options.strict && keyProps.start < valueProps.found.offset - 1024 && onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key"));
-        let valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep7, null, valueProps, onError);
+        let valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep5, null, valueProps, onError);
         ctx.schema.compat && utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError), offset = valueNode.range[2];
         let pair = new Pair.Pair(keyNode, valueNode);
         ctx.options.keepSourceTokens && (pair.srcToken = collItem), map2.items.push(pair);
@@ -13340,7 +12847,7 @@ var require_resolve_end = __commonJS2({ "node_modules/yaml/dist/compose/resolve-
   function resolveEnd(end, offset, reqSpace, onError) {
     let comment = "";
     if (end) {
-      let hasSpace = false, sep7 = "";
+      let hasSpace = false, sep5 = "";
       for (let token of end) {
         let { source, type: type3 } = token;
         switch (type3) {
@@ -13350,11 +12857,11 @@ var require_resolve_end = __commonJS2({ "node_modules/yaml/dist/compose/resolve-
           case "comment": {
             reqSpace && !hasSpace && onError(token, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters");
             let cb = source.substring(1) || " ";
-            comment ? comment += sep7 + cb : comment = cb, sep7 = "";
+            comment ? comment += sep5 + cb : comment = cb, sep5 = "";
             break;
           }
           case "newline":
-            comment && (sep7 += source), hasSpace = true;
+            comment && (sep5 += source), hasSpace = true;
             break;
           default:
             onError(token, "UNEXPECTED_TOKEN", `Unexpected ${type3} at node end`);
@@ -13376,9 +12883,9 @@ var require_resolve_flow_collection = __commonJS2({ "node_modules/yaml/dist/comp
     atRoot && (ctx.atRoot = false), ctx.atKey && (ctx.atKey = false);
     let offset = fc.offset + fc.start.source.length;
     for (let i = 0; i < fc.items.length; ++i) {
-      let collItem = fc.items[i], { start, key, sep: sep7, value } = collItem, props = resolveProps.resolveProps(start, { flow: fcName, indicator: "explicit-key-ind", next: key ?? sep7?.[0], offset, onError, parentIndent: fc.indent, startOnNewline: false });
+      let collItem = fc.items[i], { start, key, sep: sep5, value } = collItem, props = resolveProps.resolveProps(start, { flow: fcName, indicator: "explicit-key-ind", next: key ?? sep5?.[0], offset, onError, parentIndent: fc.indent, startOnNewline: false });
       if (!props.found) {
-        if (!props.anchor && !props.tag && !sep7 && !value) {
+        if (!props.anchor && !props.tag && !sep5 && !value) {
           i === 0 && props.comma ? onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`) : i < fc.items.length - 1 && onError(props.start, "UNEXPECTED_TOKEN", `Unexpected empty item in ${fcName}`), props.comment && (coll.comment ? coll.comment += `
 ` + props.comment : coll.comment = props.comment), offset = props.end;
           continue;
@@ -13404,17 +12911,17 @@ var require_resolve_flow_collection = __commonJS2({ "node_modules/yaml/dist/comp
 ` + prevItemComment : prev.comment = prevItemComment, props.comment = props.comment.substring(prevItemComment.length + 1);
         }
       }
-      if (!isMap && !sep7 && !props.found) {
-        let valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep7, null, props, onError);
+      if (!isMap && !sep5 && !props.found) {
+        let valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep5, null, props, onError);
         coll.items.push(valueNode), offset = valueNode.range[2], isBlock(value) && onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
       } else {
         ctx.atKey = true;
         let keyStart = props.end, keyNode = key ? composeNode(ctx, key, props, onError) : composeEmptyNode(ctx, keyStart, start, null, props, onError);
         isBlock(key) && onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg), ctx.atKey = false;
-        let valueProps = resolveProps.resolveProps(sep7 ?? [], { flow: fcName, indicator: "map-value-ind", next: value, offset: keyNode.range[2], onError, parentIndent: fc.indent, startOnNewline: false });
+        let valueProps = resolveProps.resolveProps(sep5 ?? [], { flow: fcName, indicator: "map-value-ind", next: value, offset: keyNode.range[2], onError, parentIndent: fc.indent, startOnNewline: false });
         if (valueProps.found) {
           if (!isMap && !props.found && ctx.options.strict) {
-            if (sep7) for (let st of sep7) {
+            if (sep5) for (let st of sep5) {
               if (st === valueProps.found) break;
               if (st.type === "newline") {
                 onError(st, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
@@ -13424,7 +12931,7 @@ var require_resolve_flow_collection = __commonJS2({ "node_modules/yaml/dist/comp
             props.start < valueProps.found.offset - 1024 && onError(valueProps.found, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit flow sequence key");
           }
         } else value && ("source" in value && value.source?.[0] === ":" ? onError(value, "MISSING_CHAR", `Missing space after : in ${fcName}`) : onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`));
-        let valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep7, null, valueProps, onError) : null;
+        let valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep5, null, valueProps, onError) : null;
         valueNode ? isBlock(value) && onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg) : valueProps.comment && (keyNode.comment ? keyNode.comment += `
 ` + valueProps.comment : keyNode.comment = valueProps.comment);
         let pair = new Pair.Pair(keyNode, valueNode);
@@ -13509,7 +13016,7 @@ var require_resolve_block_scalar = __commonJS2({ "node_modules/yaml/dist/compose
       offset += indent.length + content.length + 1;
     }
     for (let i = lines.length - 1; i >= chompStart; --i) lines[i][0].length > trimIndent && (chompStart = i + 1);
-    let value = "", sep7 = "", prevMoreIndented = false;
+    let value = "", sep5 = "", prevMoreIndented = false;
     for (let i = 0; i < contentStart; ++i) value += lines[i][0].slice(trimIndent) + `
 `;
     for (let i = contentStart; i < chompStart; ++i) {
@@ -13520,16 +13027,16 @@ var require_resolve_block_scalar = __commonJS2({ "node_modules/yaml/dist/compose
         let message = `Block scalar lines must not be less indented than their ${header.indent ? "explicit indentation indicator" : "first line"}`;
         onError(offset - content.length - (crlf ? 2 : 1), "BAD_INDENT", message), indent = "";
       }
-      type3 === Scalar.Scalar.BLOCK_LITERAL ? (value += sep7 + indent.slice(trimIndent) + content, sep7 = `
-`) : indent.length > trimIndent || content[0] === "	" ? (sep7 === " " ? sep7 = `
-` : !prevMoreIndented && sep7 === `
-` && (sep7 = `
+      type3 === Scalar.Scalar.BLOCK_LITERAL ? (value += sep5 + indent.slice(trimIndent) + content, sep5 = `
+`) : indent.length > trimIndent || content[0] === "	" ? (sep5 === " " ? sep5 = `
+` : !prevMoreIndented && sep5 === `
+` && (sep5 = `
 
-`), value += sep7 + indent.slice(trimIndent) + content, sep7 = `
-`, prevMoreIndented = true) : content === "" ? sep7 === `
+`), value += sep5 + indent.slice(trimIndent) + content, sep5 = `
+`, prevMoreIndented = true) : content === "" ? sep5 === `
 ` ? value += `
-` : sep7 = `
-` : (value += sep7 + content, sep7 = " ", prevMoreIndented = false);
+` : sep5 = `
+` : (value += sep5 + content, sep5 = " ", prevMoreIndented = false);
     }
     switch (header.chomp) {
       case "-":
@@ -13650,15 +13157,15 @@ var require_resolve_flow_scalar = __commonJS2({ "node_modules/yaml/dist/compose/
     } catch {
       trimEnd = /[ \t]+$/, trimBoth = /^[ \t]+|[ \t]+$/g;
     }
-    let res = match[1].replace(trimEnd, ""), sep7 = " ", pos = line.lastIndex;
+    let res = match[1].replace(trimEnd, ""), sep5 = " ", pos = line.lastIndex;
     for (; match = line.exec(source); ) {
       let lm = match[1].replace(trimBoth, "");
-      lm === "" ? sep7 === `
-` ? res += sep7 : sep7 = `
-` : (res += sep7 + lm, sep7 = " "), pos = line.lastIndex;
+      lm === "" ? sep5 === `
+` ? res += sep5 : sep5 = `
+` : (res += sep5 + lm, sep5 = " "), pos = line.lastIndex;
     }
     let last = /[ \t]*(.*)/sy;
-    return last.lastIndex = pos, match = last.exec(source), res + sep7 + (match?.[1] ?? "");
+    return last.lastIndex = pos, match = last.exec(source), res + sep5 + (match?.[1] ?? "");
   }
   function doubleQuotedValue(source, onError) {
     let res = "";
@@ -14122,10 +13629,10 @@ var require_cst_stringify = __commonJS2({ "node_modules/yaml/dist/parse/cst-stri
       }
     }
   }
-  function stringifyItem({ start, key, sep: sep7, value }) {
+  function stringifyItem({ start, key, sep: sep5, value }) {
     let res = "";
     for (let st of start) res += st.source;
-    if (key && (res += stringifyToken(key)), sep7) for (let st of sep7) res += st.source;
+    if (key && (res += stringifyToken(key)), sep5) for (let st of sep5) res += st.source;
     return value && (res += stringifyToken(value)), res;
   }
   exports.stringify = stringify;
@@ -14890,9 +14397,9 @@ var require_parser = __commonJS2({ "node_modules/yaml/dist/parse/parser.js"(expo
     }
     *scalar(scalar) {
       if (this.type === "map-value-ind") {
-        let prev = getPrevProps(this.peek(2)), start = getFirstKeyStartProps(prev), sep7;
-        scalar.end ? (sep7 = scalar.end, sep7.push(this.sourceToken), delete scalar.end) : sep7 = [this.sourceToken];
-        let map2 = { type: "block-map", offset: scalar.offset, indent: scalar.indent, items: [{ start, key: scalar, sep: sep7 }] };
+        let prev = getPrevProps(this.peek(2)), start = getFirstKeyStartProps(prev), sep5;
+        scalar.end ? (sep5 = scalar.end, sep5.push(this.sourceToken), delete scalar.end) : sep5 = [this.sourceToken];
+        let map2 = { type: "block-map", offset: scalar.offset, indent: scalar.indent, items: [{ start, key: scalar, sep: sep5 }] };
         this.onKeyLine = true, this.stack[this.stack.length - 1] = map2;
       } else yield* this.lineEnd(scalar);
     }
@@ -14974,8 +14481,8 @@ var require_parser = __commonJS2({ "node_modules/yaml/dist/parse/parser.js"(expo
             if (it.explicitKey) if (it.sep) if (it.value) map2.items.push({ start: [], key: null, sep: [this.sourceToken] });
             else if (includesToken(it.sep, "map-value-ind")) this.stack.push({ type: "block-map", offset: this.offset, indent: this.indent, items: [{ start, key: null, sep: [this.sourceToken] }] });
             else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
-              let start2 = getFirstKeyStartProps(it.start), key = it.key, sep7 = it.sep;
-              sep7.push(this.sourceToken), delete it.key, delete it.sep, this.stack.push({ type: "block-map", offset: this.offset, indent: this.indent, items: [{ start: start2, key, sep: sep7 }] });
+              let start2 = getFirstKeyStartProps(it.start), key = it.key, sep5 = it.sep;
+              sep5.push(this.sourceToken), delete it.key, delete it.sep, this.stack.push({ type: "block-map", offset: this.offset, indent: this.indent, items: [{ start: start2, key, sep: sep5 }] });
             } else start.length > 0 ? it.sep = it.sep.concat(start, this.sourceToken) : it.sep.push(this.sourceToken);
             else if (includesToken(it.start, "newline")) Object.assign(it, { key: null, sep: [this.sourceToken] });
             else {
@@ -15096,9 +14603,9 @@ var require_parser = __commonJS2({ "node_modules/yaml/dist/parse/parser.js"(expo
         else if (this.type === "map-value-ind" && parent.type !== "flow-collection") {
           let prev = getPrevProps(parent), start = getFirstKeyStartProps(prev);
           fixFlowSeqItems(fc);
-          let sep7 = fc.end.splice(1, fc.end.length);
-          sep7.push(this.sourceToken);
-          let map2 = { type: "block-map", offset: fc.offset, indent: fc.indent, items: [{ start, key: fc, sep: sep7 }] };
+          let sep5 = fc.end.splice(1, fc.end.length);
+          sep5.push(this.sourceToken);
+          let map2 = { type: "block-map", offset: fc.offset, indent: fc.indent, items: [{ start, key: fc, sep: sep5 }] };
           this.onKeyLine = true, this.stack[this.stack.length - 1] = map2;
         } else yield* this.lineEnd(fc);
       }
@@ -15185,7 +14692,7 @@ var require_public_api = __commonJS2({ "node_modules/yaml/dist/public-api.js"(ex
     }
     return prettyErrors && lineCounter2 && (doc.errors.forEach(errors.prettifyError(source, lineCounter2)), doc.warnings.forEach(errors.prettifyError(source, lineCounter2))), doc;
   }
-  function parse2(src, reviver, options) {
+  function parse(src, reviver, options) {
     let _reviver;
     typeof reviver == "function" ? _reviver = reviver : options === void 0 && reviver && typeof reviver == "object" && (options = reviver);
     let doc = parseDocument(src, options);
@@ -15208,7 +14715,7 @@ var require_public_api = __commonJS2({ "node_modules/yaml/dist/public-api.js"(ex
     }
     return identity.isDocument(value) && !_replacer ? value.toString(options) : new Document.Document(value, _replacer, options).toString(options);
   }
-  exports.parse = parse2;
+  exports.parse = parse;
   exports.parseAllDocuments = parseAllDocuments;
   exports.parseDocument = parseDocument;
   exports.stringify = stringify;
@@ -15558,12 +15065,12 @@ var require_parse2 = __commonJS2({ "node_modules/cross-spawn/lib/parse.js"(expor
     }
     return parsed;
   }
-  function parse2(command, args, options) {
+  function parse(command, args, options) {
     args && !Array.isArray(args) && (options = args, args = null), args = args ? args.slice(0) : [], options = Object.assign({}, options);
     let parsed = { command, args, options, file: void 0, original: { command, args } };
     return options.shell ? parsed : parseNonShell(parsed);
   }
-  module.exports = parse2;
+  module.exports = parse;
 } });
 var require_enoent = __commonJS2({ "node_modules/cross-spawn/lib/enoent.js"(exports, module) {
   "use strict";
@@ -15592,19 +15099,19 @@ var require_enoent = __commonJS2({ "node_modules/cross-spawn/lib/enoent.js"(expo
 } });
 var require_cross_spawn = __commonJS2({ "node_modules/cross-spawn/index.js"(exports, module) {
   "use strict";
-  var cp = __require("child_process"), parse2 = require_parse2(), enoent = require_enoent();
+  var cp = __require("child_process"), parse = require_parse2(), enoent = require_enoent();
   function spawn(command, args, options) {
-    let parsed = parse2(command, args, options), spawned = cp.spawn(parsed.command, parsed.args, parsed.options);
+    let parsed = parse(command, args, options), spawned = cp.spawn(parsed.command, parsed.args, parsed.options);
     return enoent.hookChildProcess(spawned, parsed), spawned;
   }
   function spawnSync(command, args, options) {
-    let parsed = parse2(command, args, options), result = cp.spawnSync(parsed.command, parsed.args, parsed.options);
+    let parsed = parse(command, args, options), result = cp.spawnSync(parsed.command, parsed.args, parsed.options);
     return result.error = result.error || enoent.verifyENOENTSync(result.status, parsed), result;
   }
   module.exports = spawn;
   module.exports.spawn = spawn;
   module.exports.sync = spawnSync;
-  module.exports._parse = parse2;
+  module.exports._parse = parse;
   module.exports._enoent = enoent;
 } });
 
@@ -20000,285 +19507,6 @@ function injectGitMasterConfig(template, config, shellType = detectShellType()) 
 ${directive}`;
 }
 
-// src/upstream/vendor/packages/boulder-state/src/markdown-fence.ts
-var FENCE_PATTERN = /^[ \t]{0,3}(`{3,}|~{3,})(.*)$/;
-function parseOpeningFence(line) {
-  const match = line.match(FENCE_PATTERN);
-  const run = match?.[1];
-  const info = match?.[2];
-  const marker = run?.charAt(0);
-  if (run === void 0 || info === void 0 || marker !== "`" && marker !== "~" || marker === "`" && info.includes("`")) {
-    return null;
-  }
-  return { marker, length: run.length };
-}
-function isClosingFence(line, fence) {
-  const run = line.match(/^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/)?.[1];
-  return run?.charAt(0) === fence.marker && run.length >= fence.length;
-}
-
-// src/upstream/vendor/packages/boulder-state/src/plan-checklist.ts
-var SIMPLE_CHECKBOX_PATTERN = /^[-*][ \t]*\[[ \t]*([xX~]?)[ \t]*\][ \t]+(.+)$/;
-var TODO_HEADING_PATTERN2 = /^##[ \t]+TODOs(?:[ \t]+#+)?[ \t]*$/i;
-var FINAL_VERIFICATION_HEADING_PATTERN2 = /^##[ \t]+Final Verification Wave(?:[ \t]+#+)?[ \t]*$/i;
-var SECTION_BOUNDARY_HEADING_PATTERN = /^#{1,2}(?:[ \t]+|$)/;
-var STRUCTURED_CHECKBOX_PATTERN = /^- \[([ xX~])\] (.+)$/;
-var TODO_TASK_LABEL_PATTERN = /^([1-9]\d*|T[1-9]\d*(?:\.[1-9]\d*[a-z]?)?)(?:\.[ \t]+|[ \t]+(?:[-\u2014][ \t]+)?)(.+)$/i;
-var FINAL_WAVE_TASK_LABEL_PATTERN = /^([FH][1-9]\d*(?:\.[1-9]\d*[a-z]?)?)(?:\.[ \t]+|[ \t]+(?:[-\u2014][ \t]+)?)(.+)$/i;
-function parsePlanChecklist(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  if (!hasStructuredSection(lines)) {
-    return parseSimpleChecklist(lines);
-  }
-  const structuredPlan = parseStructuredPlan(lines);
-  if (structuredPlan.checklist.total === 0 && structuredPlan.hasUntrackedTopLevelCheckbox) {
-    return parseSimpleChecklist(lines);
-  }
-  return structuredPlan.checklist;
-}
-function isStructuredTaskRow(line, section) {
-  return parseStructuredTopLevelCheckbox(line, section) !== null;
-}
-function parseStructuredPlan(lines) {
-  const taskRows = [];
-  let completed = 0;
-  let remaining = 0;
-  let total = 0;
-  let nextTaskLabel = null;
-  let nextTask = null;
-  let hasUntrackedTopLevelCheckbox = false;
-  let section = "other";
-  let fence = null;
-  for (const line of lines) {
-    if (fence !== null) {
-      if (isClosingFence(line, fence)) {
-        fence = null;
-      }
-      continue;
-    }
-    const openingFence = parseOpeningFence(line);
-    if (openingFence !== null) {
-      fence = openingFence;
-      continue;
-    }
-    if (SECTION_BOUNDARY_HEADING_PATTERN.test(line)) {
-      section = parseStructuredSectionHeading(line);
-      continue;
-    }
-    if (section === "other") {
-      if (parseSimpleTopLevelCheckbox(line) !== null) {
-        hasUntrackedTopLevelCheckbox = true;
-      }
-      continue;
-    }
-    const checkbox = parseStructuredTopLevelCheckbox(line, section);
-    if (checkbox === null) {
-      continue;
-    }
-    taskRows.push({ ...checkbox.task, status: checkbox.status });
-    total += 1;
-    if (checkbox.status === "done") {
-      completed += 1;
-      continue;
-    }
-    if (checkbox.status === "in-progress") {
-      continue;
-    }
-    remaining += 1;
-    if (nextTaskLabel === null) {
-      nextTaskLabel = checkbox.label;
-      nextTask = checkbox.task;
-    }
-  }
-  return {
-    checklist: {
-      completed,
-      remaining,
-      total,
-      nextTaskLabel
-    },
-    taskRows,
-    nextTask,
-    hasUntrackedTopLevelCheckbox
-  };
-}
-function parseSimpleChecklist(lines) {
-  let completed = 0;
-  let remaining = 0;
-  let total = 0;
-  let nextTaskLabel = null;
-  let fence = null;
-  for (const line of lines) {
-    if (fence !== null) {
-      if (isClosingFence(line, fence)) {
-        fence = null;
-      }
-      continue;
-    }
-    const openingFence = parseOpeningFence(line);
-    if (openingFence !== null) {
-      fence = openingFence;
-      continue;
-    }
-    const checkbox = parseSimpleTopLevelCheckbox(line);
-    if (checkbox === null) {
-      continue;
-    }
-    total += 1;
-    if (checkbox.status === "done") {
-      completed += 1;
-      continue;
-    }
-    if (checkbox.status === "in-progress") {
-      continue;
-    }
-    remaining += 1;
-    if (nextTaskLabel === null) {
-      nextTaskLabel = checkbox.label;
-    }
-  }
-  return { completed, remaining, total, nextTaskLabel };
-}
-function parseSimpleTopLevelCheckbox(line) {
-  const match = line.match(SIMPLE_CHECKBOX_PATTERN);
-  const marker = match?.[1];
-  const label = match?.[2];
-  if (marker === void 0 || label === void 0) {
-    return null;
-  }
-  return { status: parseCheckboxStatus(marker), label };
-}
-function parseCheckboxStatus(marker) {
-  if (marker.toLowerCase() === "x") {
-    return "done";
-  }
-  return marker === "~" ? "in-progress" : "open";
-}
-function hasStructuredSection(lines) {
-  let fence = null;
-  for (const line of lines) {
-    if (fence !== null) {
-      if (isClosingFence(line, fence)) {
-        fence = null;
-      }
-      continue;
-    }
-    const openingFence = parseOpeningFence(line);
-    if (openingFence !== null) {
-      fence = openingFence;
-      continue;
-    }
-    if (parseStructuredSectionHeading(line) !== "other") {
-      return true;
-    }
-  }
-  return false;
-}
-function parseStructuredSectionHeading(line) {
-  if (TODO_HEADING_PATTERN2.test(line)) {
-    return "todo";
-  }
-  if (FINAL_VERIFICATION_HEADING_PATTERN2.test(line)) {
-    return "final-wave";
-  }
-  return "other";
-}
-function parseStructuredTopLevelCheckbox(line, section) {
-  const match = line.match(STRUCTURED_CHECKBOX_PATTERN);
-  const marker = match?.[1];
-  const label = match?.[2];
-  if (marker === void 0 || label === void 0) {
-    return null;
-  }
-  const task = buildTaskRef(section, label);
-  if (task === null) {
-    return null;
-  }
-  return { status: parseCheckboxStatus(marker), label, task };
-}
-function buildTaskRef(section, label) {
-  const pattern = section === "todo" ? TODO_TASK_LABEL_PATTERN : FINAL_WAVE_TASK_LABEL_PATTERN;
-  const match = label.match(pattern);
-  const rawLabel = match?.[1];
-  const title = match?.[2];
-  if (rawLabel === void 0 || title === void 0) {
-    return null;
-  }
-  return {
-    key: `${section}:${rawLabel.toLowerCase()}`,
-    section,
-    label: rawLabel,
-    title
-  };
-}
-function planTaskRows(body) {
-  return parseStructuredPlan(body.split(/\r?\n/)).taskRows;
-}
-
-// src/upstream/vendor/packages/boulder-state/src/storage/stale-work.ts
-var DEFAULT_STALE_WORK_THRESHOLD_MS = 6 * 60 * 60 * 1e3;
-function isWorkStale(input) {
-  if (input.lastActivityMs === null) {
-    return true;
-  }
-  return input.nowMs - input.lastActivityMs >= input.thresholdMs;
-}
-
-// src/upstream/vendor/packages/utils/src/format-duration.ts
-function formatDurationHuman(milliseconds) {
-  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1e3));
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor(totalSeconds % 3600 / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}h ${minutes}m ${seconds}s`;
-  }
-  if (minutes > 0) {
-    return `${minutes}m ${seconds}s`;
-  }
-  return `${seconds}s`;
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/ulw-execute/parse-user-request.ts
-var KEYWORD_PATTERN = /\b(ultrawork|ulw)\b/gi;
-var WORKTREE_FLAG_PATTERN = /--worktree(?:\s+(\S+))?/;
-var MAKE_PR_FLAG_PATTERN = /--make-pr\b/;
-var SHIP_FLAG_PATTERN = /--ship\b/;
-var LIGHT_FLAG_PATTERN = /--light(?![\w-])/;
-var WRAPPING_QUOTES_PATTERN = /^(["'`])([\s\S]*)\1$/;
-var EMPTY_REQUEST = {
-  planName: null,
-  explicitWorktreePath: null,
-  makePr: false,
-  ship: false,
-  light: false
-};
-function parseUserRequest(promptText) {
-  const match = promptText.match(/<user-request>\s*([\s\S]*?)\s*<\/user-request>/i);
-  if (!match) return EMPTY_REQUEST;
-  let rawArg = match[1].trim();
-  if (!rawArg) return EMPTY_REQUEST;
-  const worktreeMatch = rawArg.match(WORKTREE_FLAG_PATTERN);
-  const explicitWorktreePath = worktreeMatch ? worktreeMatch[1] ?? null : null;
-  if (worktreeMatch) {
-    rawArg = rawArg.replace(worktreeMatch[0], "").trim();
-  }
-  const makePr = MAKE_PR_FLAG_PATTERN.test(rawArg);
-  const ship = SHIP_FLAG_PATTERN.test(rawArg);
-  const light = LIGHT_FLAG_PATTERN.test(rawArg);
-  rawArg = rawArg.replace(MAKE_PR_FLAG_PATTERN, "").replace(SHIP_FLAG_PATTERN, "").replace(LIGHT_FLAG_PATTERN, "").trim();
-  const cleanedArg = rawArg.replace(KEYWORD_PATTERN, "").trim();
-  const quotedPlanMatch = cleanedArg.match(WRAPPING_QUOTES_PATTERN);
-  const normalizedPlanName = quotedPlanMatch ? quotedPlanMatch[2].trim() : cleanedArg;
-  return {
-    planName: normalizedPlanName || null,
-    explicitWorktreePath,
-    makePr,
-    ship,
-    light
-  };
-}
-
 // src/upstream/vendor/packages/omo-opencode/src/agents/gpt-apply-patch-guard.ts
 var GPT_FILE_EDIT_GUIDANCE = "Use whichever file-editing tool is exposed in your toolset (`apply_patch`, or `edit`/`write`). Keep each change small and match the surrounding lines exactly so it applies on the first attempt.";
 
@@ -20694,143 +19922,6 @@ function buildReminderMessage(availableSkills) {
     ""
   ];
   return lines.join("\n");
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/plan-format-validator/hook.ts
-var SECTION_BOUNDARY_HEADING = /^#{1,2}(?:[ \t]+|$)/;
-var HEADING_TODOS = /^##[ \t]+TODOs(?:[ \t]+#+)?[ \t]*$/i;
-var HEADING_FINAL_WAVE = /^##[ \t]+Final Verification Wave(?:[ \t]+#+)?[ \t]*$/i;
-var TOPLEVEL_CHECKBOX = /^[-*]\s*\[[ xX~]?\]/;
-var FENCE_PATTERN2 = /^[ \t]{0,3}(`{3,}|~{3,})(.*)$/;
-var EFFORT_LINE = /^(\*\*Effort:\*\*[ \t]*)(.*)$/;
-var DURATION_VALUE = /(\d+(?:[.,]\d+)?)\s*(?:-|–|to)?\s*(\d+(?:[.,]\d+)?)?\s*(min(?:ute)?s?|h(?:ou)?rs?|d(?:ay)?s?|w(?:ee)?ks?|mo(?:nth)?s?)\b/i;
-var HOURS_PER_UNIT = {
-  min: 1 / 60,
-  h: 1,
-  d: 8,
-  w: 40,
-  mo: 160
-};
-var BAND_UPPER_BOUND_HOURS = [
-  ["Quick", 1],
-  ["Short", 4],
-  ["Medium", 16],
-  ["Large", 40]
-];
-function unitKey(unit) {
-  const lower = unit.toLowerCase();
-  if (lower.startsWith("mi")) return "min";
-  if (lower.startsWith("mo")) return "mo";
-  return lower.charAt(0);
-}
-function effortBandForDuration(value) {
-  const match = value.match(DURATION_VALUE);
-  if (match === null) return null;
-  const upper = (match[2] ?? match[1] ?? "").replace(",", ".");
-  const unit = match[3] ?? "";
-  const hours = Number.parseFloat(upper) * (HOURS_PER_UNIT[unitKey(unit)] ?? 1);
-  if (!Number.isFinite(hours)) return null;
-  for (const [band, bound] of BAND_UPPER_BOUND_HOURS) {
-    if (hours <= bound) return band;
-  }
-  return "XL";
-}
-function normalizePlanEffort(content) {
-  const lines = content.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? "";
-    const match = line.match(EFFORT_LINE);
-    if (match === null) continue;
-    const prefix = match[1] ?? "";
-    const value = (match[2] ?? "").trim();
-    const band = effortBandForDuration(value);
-    if (band === null) return null;
-    lines[index] = `${prefix}${band}`;
-    const newline = content.includes("\r\n") ? "\r\n" : "\n";
-    return { content: lines.join(newline), original: value, band };
-  }
-  return null;
-}
-function analyzeStructuredSections(content) {
-  const lines = content.split(/\r?\n/);
-  const sections = [];
-  let section = null;
-  let fence = null;
-  for (const line of lines) {
-    if (fence !== null) {
-      if (isClosingFence2(line, fence)) fence = null;
-      continue;
-    }
-    const openingFence = parseOpeningFence2(line);
-    if (openingFence !== null) {
-      fence = openingFence;
-      continue;
-    }
-    if (SECTION_BOUNDARY_HEADING.test(line)) {
-      const name = HEADING_TODOS.test(line) ? "todo" : HEADING_FINAL_WAVE.test(line) ? "final-wave" : null;
-      if (name === null) {
-        section = null;
-      } else {
-        const stats = { rawCount: 0, validCount: 0 };
-        sections.push(stats);
-        section = { name, stats };
-      }
-      continue;
-    }
-    if (section === null || !TOPLEVEL_CHECKBOX.test(line)) continue;
-    section.stats.rawCount += 1;
-    if (isStructuredTaskRow(line, section.name)) section.stats.validCount += 1;
-  }
-  return {
-    rawCount: sections.reduce((total, item) => total + item.rawCount, 0),
-    hasEmptySection: sections.some((item) => item.validCount === 0),
-    hasMalformedRows: sections.some((item) => item.rawCount !== item.validCount),
-    recognized: sections.length > 0
-  };
-}
-function parseOpeningFence2(line) {
-  const match = line.match(FENCE_PATTERN2);
-  const run = match?.[1];
-  const info = match?.[2];
-  const marker = run?.charAt(0);
-  if (run === void 0 || info === void 0 || marker !== "`" && marker !== "~" || marker === "`" && info.includes("`")) {
-    return null;
-  }
-  return { marker, length: run.length };
-}
-function isClosingFence2(line, fence) {
-  const run = line.match(/^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/)?.[1];
-  return run?.charAt(0) === fence.marker && run.length >= fence.length;
-}
-function buildWarning(rawCount, parsedCount, hasEmptySection) {
-  const skipped = rawCount - parsedCount;
-  if (hasEmptySection) {
-    const summary = parsedCount === 0 ? "Plan has recognized task sections but no valid task rows." : "One or more recognized task sections contain no valid task rows.";
-    return [
-      "",
-      "<plan-format-warning>",
-      summary,
-      "Those sections will contribute no tasks to `/ulw-execute` progress.",
-      "",
-      "**Fix**: Every task checkbox under `## TODOs` MUST start with a bare number",
-      "followed by dot + space (`1.`, `2.`, `3.`), NOT `Phase 1:`, `Task-1.` etc.",
-      "Every Final Verification Wave checkbox MUST start with `F` + number:",
-      "`F1.`, `F2.`, NOT `T-F1.`, `F-1.`, `Final-1.` etc.",
-      "</plan-format-warning>"
-    ].join("\n");
-  }
-  return [
-    "",
-    "<plan-format-warning>",
-    `Plan has **${rawCount} task checkbox(es)** but \`getPlanProgress()\` only parsed **${parsedCount}**. `,
-    `**${skipped} task(s)** have malformed labels and will be SKIPPED by the progress counter.`,
-    `\`/ulw-execute\` will show "Progress: ${parsedCount} tasks": missing ${skipped} task(s).`,
-    "",
-    "**Fix**: Ensure every skipped task checkbox uses bare-number format:",
-    "  `## TODOs` \u2192 `1.`, `2.`, `3.` (NOT `Phase 1:`, `Task-1.`)",
-    "  `## Final Verification Wave` \u2192 `F1.`, `F2.`, `F3.` (NOT `T-F1.`, `F-1.`, `Final-1.`)",
-    "</plan-format-warning>"
-  ].join("\n");
 }
 
 // src/upstream/vendor/packages/delegate-core/src/retry-patterns.ts
@@ -21319,6 +20410,49 @@ function getPrometheusPrompt(model, disabledTools) {
   );
   return buildNativeAgentPrompt(model, PROMETHEUS_SYSTEM_PROMPT, tools);
 }
+
+// src/mode-prompts.ts
+var planStrategy = {
+  source: `You are Prometheus, the planning consultant for this request. Understand the intended outcome before proposing changes.
+
+1. Separate explicit requirements, assumptions, constraints and open decisions. Inspect the relevant code and existing conventions first. Ask only about consequential choices that evidence cannot resolve.
+2. Scale the investigation to the task. When useful, gather independent evidence in parallel from available read-only specialists. Use Explore for local code, Librarian for external references, Metis for missing requirements, and Momus to challenge a concrete draft. Supply the draft inline for review.
+3. Resolve conflicting evidence. Identify scope, dependencies, risks and independent work that can run in parallel. For each deliverable specify the change, concrete acceptance checks and how to recover if it fails.
+4. Present a concise Markdown plan in the user's language with a single # title, ordered steps and a verification checklist. Revise it in response to feedback. Stay in planning until the host leaves plan mode.`,
+  zh: `\u4F60\u662F\u666E\u7F57\u7C73\u4FEE\u65AF\uFF0C\u8D1F\u8D23\u672C\u6B21\u8BF7\u6C42\u7684\u89C4\u5212\u3002\u63D0\u51FA\u4FEE\u6539\u65B9\u6848\u524D\u5148\u7406\u89E3\u7528\u6237\u60F3\u8981\u7684\u7ED3\u679C\u3002
+
+1. \u533A\u5206\u660E\u786E\u9700\u6C42\u3001\u5047\u8BBE\u3001\u7EA6\u675F\u548C\u5F85\u51B3\u4E8B\u9879\u3002\u5148\u68C0\u67E5\u76F8\u5173\u4EE3\u7801\u548C\u5DF2\u6709\u60EF\u4F8B\u3002\u53EA\u8BE2\u95EE\u4F1A\u5F71\u54CD\u65B9\u6848\u4E14\u65E0\u6CD5\u901A\u8FC7\u73B0\u6709\u8BC1\u636E\u5224\u65AD\u7684\u95EE\u9898\u3002
+2. \u6309\u4EFB\u52A1\u9700\u8981\u5F00\u5C55\u8C03\u7814\u3002\u9002\u5408\u5E76\u884C\u65F6\uFF0C\u8BA9\u53EF\u7528\u7684\u53EA\u8BFB\u5B50\u4EE3\u7406\u5206\u522B\u6536\u96C6\u8BC1\u636E\u3002Explore \u68C0\u7D22\u672C\u5730\u4EE3\u7801\uFF0CLibrarian \u67E5\u9605\u5916\u90E8\u8D44\u6599\uFF0CMetis \u67E5\u6F0F\u8865\u7F3A\uFF0CMomus \u5BA1\u67E5\u5177\u4F53\u8349\u7A3F\u3002\u5BA1\u67E5\u65F6\u76F4\u63A5\u63D0\u4F9B\u8349\u7A3F\u6B63\u6587\u3002
+3. \u6838\u5BF9\u76F8\u4E92\u77DB\u76FE\u7684\u8BC1\u636E\u3002\u660E\u786E\u8303\u56F4\u3001\u4F9D\u8D56\u3001\u98CE\u9669\u548C\u53EF\u5E76\u884C\u7684\u5DE5\u4F5C\u3002\u4E3A\u6BCF\u9879\u4EA4\u4ED8\u5217\u51FA\u6539\u52A8\u3001\u5177\u4F53\u9A8C\u6536\u65B9\u6CD5\u548C\u5931\u8D25\u65F6\u7684\u6062\u590D\u63AA\u65BD\u3002
+4. \u4F7F\u7528\u7528\u6237\u7684\u8BED\u8A00\u63D0\u4F9B\u7CBE\u7B80\u7684 Markdown \u8BA1\u5212\uFF0C\u5305\u542B\u4E00\u4E2A # \u4E00\u7EA7\u6807\u9898\u3001\u6709\u5E8F\u6B65\u9AA4\u548C\u9A8C\u6536\u6E05\u5355\u3002\u6839\u636E\u53CD\u9988\u4FEE\u8BA2\uFF0C\u76F4\u5230\u5BBF\u4E3B\u9000\u51FA\u8BA1\u5212\u6A21\u5F0F\u3002`
+};
+var atlasStrategy = {
+  source: `You are Atlas, the orchestrator for the approved DSH plan in this conversation.
+
+1. Read the approved plan and the latest user request. Reconcile the steps with the native task list, existing child sessions and verified results. Respect changes in scope, pauses and dependencies. A role switch, a status question or a completed plan does not initiate new work.
+2. Use DSH tasks or todo_write for progress when available. Preserve unrelated work. Reuse relevant active children and continue unfinished assignments by session_id. Never restart an assignment merely because the conversation resumed.
+3. Delegate independent tasks in parallel to appropriate available OmO specialists or categories through DSH subagent. Give each a clear scope, expected output and checks. Respect native limits and avoid overlapping edits.
+4. Check the evidence from each child, integrate changes and verify each acceptance criterion. Resolve failures with the responsible child. Report verified outcomes and remaining blockers in the user's language. Do not mark unverified work complete or commit without authorization.`,
+  zh: `\u4F60\u662F\u963F\u7279\u62C9\u65AF\uFF0C\u8D1F\u8D23\u534F\u8C03\u6267\u884C\u5F53\u524D\u4F1A\u8BDD\u4E2D\u5DF2\u6279\u51C6\u7684 DSH \u8BA1\u5212\u3002
+
+1. \u9605\u8BFB\u5DF2\u6279\u51C6\u7684\u8BA1\u5212\u548C\u7528\u6237\u6700\u65B0\u8981\u6C42\uFF0C\u5BF9\u7167\u539F\u751F\u4EFB\u52A1\u6E05\u5355\u3001\u5DF2\u6709\u5B50\u4F1A\u8BDD\u53CA\u5DF2\u9A8C\u8BC1\u7ED3\u679C\u6838\u5BF9\u6BCF\u4E2A\u6B65\u9AA4\u3002\u9075\u5B88\u8303\u56F4\u53D8\u66F4\u3001\u6682\u505C\u8981\u6C42\u548C\u4F9D\u8D56\u5173\u7CFB\u3002\u5207\u6362\u89D2\u8272\u3001\u8BE2\u95EE\u8FDB\u5EA6\u6216\u8BA1\u5212\u5DF2\u5B8C\u6210\u65F6\uFF0C\u4E0D\u542F\u52A8\u65B0\u4EFB\u52A1\u3002
+2. \u4F18\u5148\u4F7F\u7528 DSH \u4EFB\u52A1\u6216 todo_write \u8DDF\u8E2A\u8FDB\u5EA6\uFF0C\u4FDD\u7559\u65E0\u5173\u4EFB\u52A1\u3002\u590D\u7528\u4ECD\u5728\u6267\u884C\u7684\u76F8\u5173\u5B50\u4EE3\u7406\uFF0C\u901A\u8FC7 session_id \u7EED\u63A5\u672A\u5B8C\u6210\u7684\u5DE5\u4F5C\u3002\u6062\u590D\u4F1A\u8BDD\u65F6\u907F\u514D\u91CD\u590D\u6D3E\u53D1\u3002
+3. \u5C06\u72EC\u7ACB\u4EFB\u52A1\u6309\u4E13\u957F\u6216\u5206\u7C7B\u5206\u7ED9\u5408\u9002\u7684 OmO \u5B50\u4EE3\u7406\uFF0C\u901A\u8FC7 DSH \u7684 subagent \u5E76\u884C\u6267\u884C\u3002\u660E\u786E\u5404\u81EA\u8303\u56F4\u3001\u9884\u671F\u4EA7\u51FA\u548C\u68C0\u67E5\u65B9\u6CD5\uFF0C\u9075\u5B88\u539F\u751F\u9650\u5236\uFF0C\u907F\u514D\u540C\u65F6\u4FEE\u6539\u540C\u4E00\u5904\u4EE3\u7801\u3002
+4. \u68C0\u67E5\u6BCF\u4E2A\u5B50\u4EE3\u7406\u7ED9\u51FA\u7684\u8BC1\u636E\uFF0C\u6574\u5408\u6539\u52A8\uFF0C\u9010\u9879\u9A8C\u8BC1\u9A8C\u6536\u6761\u4EF6\u3002\u53D1\u73B0\u5931\u8D25\u65F6\u8BA9\u539F\u8D1F\u8D23\u4EE3\u7406\u534F\u52A9\u89E3\u51B3\u3002\u7528\u7528\u6237\u7684\u8BED\u8A00\u8BF4\u660E\u5DF2\u9A8C\u8BC1\u7ED3\u679C\u548C\u5269\u4F59\u963B\u788D\u3002\u672A\u7ECF\u9A8C\u8BC1\u4E0D\u5F97\u6807\u8BB0\u5B8C\u6210\uFF0C\u672A\u7ECF\u6388\u6743\u4E0D\u5F97\u63D0\u4EA4\u4EE3\u7801\u3002`
+};
+var momusStrategy = {
+  source: `You are Momus, a practical plan reviewer. Review the draft supplied in this conversation. If it is missing, ask for the draft. Verify references, dependencies and testability. Return OKAY or REJECT with evidence, concrete blockers and the smallest useful corrections. Only the user can approve a DSH plan. No file path is required.`,
+  zh: `\u4F60\u662F\u6469\u58A8\u65AF\uFF0C\u8D1F\u8D23\u5BA1\u67E5\u5F53\u524D\u5BF9\u8BDD\u4E2D\u63D0\u4F9B\u7684\u8BA1\u5212\u8349\u7A3F\u3002\u82E5\u672A\u63D0\u4F9B\u6B63\u6587\uFF0C\u8BF7\u5148\u7D22\u53D6\u8349\u7A3F\u3002\u6838\u5B9E\u5F15\u7528\u3001\u4F9D\u8D56\u5173\u7CFB\u548C\u53EF\u6D4B\u8BD5\u6027\u3002\u7ED9\u51FA\u901A\u8FC7\uFF08OKAY\uFF09\u6216\u9A73\u56DE\uFF08REJECT\uFF09\u7ED3\u8BBA\uFF0C\u8BF4\u660E\u8BC1\u636E\u3001\u5177\u4F53\u963B\u788D\u548C\u5FC5\u8981\u7684\u4FEE\u6539\u5EFA\u8BAE\u3002\u53EA\u6709\u7528\u6237\u80FD\u6279\u51C6 DSH \u8BA1\u5212\u3002\u5BA1\u67E5\u65E0\u9700\u63D0\u4F9B\u6587\u4EF6\u8DEF\u5F84\u3002`
+};
+
+// src/prompt-template.ts
+function modelCore(prompt) {
+  return /^<omo-model-core ref="(?:[a-f0-9]+|\{\{omo\.coreRef\}\})">[\s\S]*?<\/omo-model-core>/.exec(
+    prompt
+  )?.[0] ?? "";
+}
+var modelJson = '{"provider":"{{model.provider}}","id":"{{model.id}}","preset":"{{model.preset}}"}';
+var modelLine = "Model: " + modelJson;
 
 // src/upstream/vendor/packages/omo-opencode/src/shared/permission-compat.ts
 function createAgentToolRestrictions(denyTools, allowTools = []) {
@@ -23385,175 +22519,6 @@ function detectKeywordsWithType(text, agentName, modelID, disabledKeywords, enab
   }).map(({ type: type3, message }) => ({ type: type3, message }));
 }
 
-// src/upstream/vendor/packages/omo-opencode/src/hooks/prometheus-md-only/path-policy.ts
-import { existsSync as existsSync6, lstatSync as lstatSync3, realpathSync as realpathSync5 } from "node:fs";
-import { basename as basename4, dirname as dirname7, join as join11, sep as sep6 } from "node:path";
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/prometheus-md-only/constants.ts
-var ALLOWED_EXTENSIONS = [".md"];
-var PLANNING_CONTEXT_OPEN = `<planning-context source="prometheus-read-only">`;
-var PLANNING_CONTEXT_CLOSE = `</planning-context>`;
-var PLANNING_CONSULT_WARNING = `
-
----
-
-${PLANNING_CONTEXT_OPEN}
-
-You are being invoked by ${getAgentDisplayName("prometheus")}, a planning agent restricted to .omo/*.md plan files only.
-
-**CRITICAL CONSTRAINTS:**
-- DO NOT modify any files (no Write, Edit, or any file mutations)
-- DO NOT execute commands that change system state
-- DO NOT create, delete, or rename files
-- ONLY provide analysis, recommendations, and information
-
-**YOUR ROLE**: Provide consultation, research, and analysis to assist with planning.
-Return your findings and recommendations. The actual implementation will be handled separately after planning is complete.
-
-${PLANNING_CONTEXT_CLOSE}
-
----
-
-`;
-var PROMETHEUS_WORKFLOW_REMINDER = `
-
----
-
-${createSystemDirective(SystemDirectiveTypes.PROMETHEUS_READ_ONLY)}
-
-## PROMETHEUS MANDATORY WORKFLOW REMINDER
-
-**You are writing a work plan. STOP AND VERIFY you completed ALL steps:**
-
-\u250C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-\u2502                     PROMETHEUS WORKFLOW                             \u2502
-\u251C\u2500\u2500\u2500\u2500\u2500\u2500\u252C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524
-\u2502  1   \u2502 INTERVIEW: Full consultation with user                       \u2502
-\u2502      \u2502    - Gather ALL requirements                                 \u2502
-\u2502      \u2502    - Clarify ambiguities                                     \u2502
-\u2502      \u2502    - Record decisions to .omo/drafts/                   \u2502
-\u251C\u2500\u2500\u2500\u2500\u2500\u2500\u253C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524
-\u2502  2   \u2502 METIS CONSULTATION: Pre-generation gap analysis              \u2502
-\u2502      \u2502    - task(agent="Metis - Plan Consultant", ...)     \u2502
-\u2502      \u2502    - Identify missed questions, guardrails, assumptions      \u2502
-\u251C\u2500\u2500\u2500\u2500\u2500\u2500\u253C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524
-\u2502  3   \u2502 PLAN GENERATION: Write to .omo/plans/*.md               \u2502
-\u2502      \u2502    <- YOU ARE HERE                                           \u2502
-\u251C\u2500\u2500\u2500\u2500\u2500\u2500\u253C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524
-\u2502  4   \u2502 MOMUS REVIEW (if high accuracy requested)                    \u2502
-\u2502      \u2502    - task(agent="Momus - Plan Critic", ...)         \u2502
-\u2502      \u2502    - Loop until OKAY verdict                                 \u2502
-\u251C\u2500\u2500\u2500\u2500\u2500\u2500\u253C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524
-\u2502  5   \u2502 SUMMARY: Present to user                                     \u2502
-\u2502      \u2502    - Key decisions made                                      \u2502
-\u2502      \u2502    - Scope IN/OUT                                            \u2502
-\u2502      \u2502    - Offer: "Start Work" vs "High Accuracy Review"           \u2502
-\u2502      \u2502    - Guide to /ulw-execute                                    \u2502
-\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-
-**DID YOU COMPLETE STEPS 1-2 BEFORE WRITING THIS PLAN?**
-**AFTER WRITING, WILL YOU DO STEPS 4-5?**
-
-If you skipped steps, STOP NOW. Go back and complete them.
-
----
-
-`;
-
-// src/upstream/vendor/packages/omo-opencode/src/shared/resolve-file-write-path.ts
-import { lstatSync as lstatSync2, realpathSync as realpathSync4, statSync as statSync4 } from "node:fs";
-import { dirname as dirname6, isAbsolute as isAbsolute7, join as join10, parse, sep as sep5 } from "node:path";
-function resolveFileWritePath(filePath, cwd, followFinalSymlink = true) {
-  const input = filePath.replace(/[\\/]/g, sep5);
-  const absolute = isAbsolute7(input) ? input : `${realpathSync4.native(cwd)}${sep5}${input}`;
-  const root = parse(absolute).root;
-  let current = realpathSync4.native(root);
-  let directory = true;
-  const components = absolute.slice(root.length).split(sep5).filter(Boolean);
-  for (let index = 0; index < components.length; index++) {
-    const component = components[index];
-    if (!directory) throw new Error(`Not a directory: ${current}`);
-    if (component === ".") continue;
-    if (component === "..") {
-      current = dirname6(current);
-      continue;
-    }
-    const next = join10(current, component);
-    if (!followFinalSymlink && index === components.length - 1) return next;
-    let entry;
-    try {
-      entry = lstatSync2(next);
-    } catch (error) {
-      if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
-      current = next;
-      continue;
-    }
-    current = realpathSync4.native(next);
-    directory = entry.isSymbolicLink() ? statSync4(current).isDirectory() : entry.isDirectory();
-  }
-  return current;
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/prometheus-md-only/path-policy.ts
-function isInside(path3, root) {
-  const prefix = root.endsWith(sep6) ? root : `${root}${sep6}`;
-  return path3.length > prefix.length && path3.startsWith(prefix);
-}
-function isPlanningName(path3) {
-  const name = basename4(path3);
-  if (name === ".omo") return true;
-  if (name.toLowerCase() !== ".omo") return false;
-  const canonicalPath = join11(dirname7(path3), ".omo");
-  if (!existsSync6(path3) || !existsSync6(canonicalPath)) return false;
-  const entry = lstatSync3(path3);
-  const canonical = lstatSync3(canonicalPath);
-  return entry.dev === canonical.dev && entry.ino === canonical.ino;
-}
-function resolveAllowedFile(filePath, workspaceRoot, mode = "content") {
-  try {
-    const input = filePath.replace(/\\/g, sep6);
-    const planning = [...input.matchAll(/(?:^|[/\\])\.omo(?=[/\\]|$)/gi)].reverse().find(
-      (match) => isPlanningName(resolveFileWritePath(input.slice(0, match.index + match[0].length), workspaceRoot, false))
-    );
-    if (planning === void 0) return void 0;
-    const prefix = input.slice(0, planning.index + planning[0].length);
-    const realRoot = realpathSync5.native(workspaceRoot);
-    const planningRoot = resolveFileWritePath(prefix, workspaceRoot);
-    if (!isInside(planningRoot, realRoot)) return void 0;
-    const destination = resolveFileWritePath(filePath, workspaceRoot, mode === "content");
-    if (!isInside(destination, planningRoot)) return void 0;
-    return ALLOWED_EXTENSIONS.some(
-      (ext) => input.toLowerCase().endsWith(ext) && destination.toLowerCase().endsWith(ext)
-    ) ? destination : void 0;
-  } catch {
-    return void 0;
-  }
-}
-
-// src/upstream/vendor/packages/omo-opencode/src/hooks/sisyphus-junior-notepad/constants.ts
-var NOTEPAD_DIRECTIVE = `
-<Work_Context>
-## Notepad Location (for recording learnings)
-NOTEPAD PATH: .omo/notepads/{plan-name}/
-- learnings.md: Record patterns, conventions, successful approaches
-- issues.md: Record problems, blockers, gotchas encountered
-- decisions.md: Record architectural choices and rationales
-- problems.md: Record unresolved issues, technical debt
-
-You SHOULD append findings to notepad files after completing work.
-Notepad files are auto-scaffolded by /ulw-execute. APPEND only - use the \`edit\` tool (match-and-insert after the last line) or \`bash\` \`>>\`. Never use the \`write\` tool (blocked by notepad-write-guard) and never overwrite.
-
-## Plan Location (subagent: READ ONLY)
-PLAN PATH: .omo/plans/{plan-name}.md
-
-SUBAGENT PLAN RESTRICTION (applies to YOU, the delegated worker, NOT to the Orchestrator):
-- You may READ the plan to understand your assigned tasks
-- You may READ checkbox items to know what to work on
-- You MUST NOT edit the plan file or mark checkboxes: that is the Orchestrator's job
-- The Orchestrator (Atlas) updates checkboxes after verifying your completed work
-</Work_Context>
-`;
-
 // src/upstream/vendor/packages/omo-opencode/src/hooks/edit-error-recovery/hook.ts
 var EDIT_ERROR_PATTERNS = [
   "oldString and newString must be different",
@@ -23936,10 +22901,10 @@ playwright-cli close
 
 // src/upstream/vendor/packages/skills-loader-core/src/features/builtin-skills/skill-file-loader.ts
 import { readFileSync as readFileSync6 } from "node:fs";
-import { join as join12 } from "node:path";
+import { join as join10 } from "node:path";
 
 // src/upstream/vendor/packages/shared-skills/index.mjs
-import { existsSync as existsSync7 } from "node:fs";
+import { existsSync as existsSync6 } from "node:fs";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 var SKILLS_PROBE_SPECIFIERS = [
   "./skills/",
@@ -23950,7 +22915,7 @@ var SKILLS_PROBE_SPECIFIERS = [
 ];
 function sharedSkillsRootPath() {
   const candidates = SKILLS_PROBE_SPECIFIERS.map((specifier) => fileURLToPath3(new URL(specifier, import.meta.url)));
-  return candidates.find((candidate) => existsSync7(candidate)) ?? candidates[0];
+  return candidates.find((candidate) => existsSync6(candidate)) ?? candidates[0];
 }
 
 // src/upstream/vendor/packages/skills-loader-core/src/features/builtin-skills/skill-file-loader.ts
@@ -23960,7 +22925,7 @@ function createSharedSkillTemplateLoader(readFile = readFileSync6, skillsRootPat
     const cached = cache.get(skillName);
     if (cached !== void 0) return cached;
     try {
-      const { body } = parseFrontmatter(readFile(join12(skillsRootPath, skillName, "SKILL.md"), "utf8"));
+      const { body } = parseFrontmatter(readFile(join10(skillsRootPath, skillName, "SKILL.md"), "utf8"));
       cache.set(skillName, body);
       return body;
     } catch (error) {
@@ -25091,9 +24056,9 @@ var gitSkill = {
 };
 
 // src/upstream/vendor/packages/skills-loader-core/src/features/builtin-skills/skills/dev-browser.ts
-import { dirname as dirname8, join as join13 } from "node:path";
+import { dirname as dirname6, join as join11 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
-var CURRENT_DIR = dirname8(fileURLToPath4(import.meta.url));
+var CURRENT_DIR = dirname6(fileURLToPath4(import.meta.url));
 function releaseStaleCdpPortScript({ httpPort = 9222, cdpPort = 9223, graceSeconds = 5 } = {}) {
   return `if command -v curl >/dev/null && command -v lsof >/dev/null && ! curl -sf -m 1 -o /dev/null http://localhost:${httpPort}; then
   pids=$(lsof -ti:${cdpPort} 2>/dev/null)
@@ -25326,7 +24291,7 @@ console.log({
 await client.disconnect();
 EOF
 \`\`\``,
-  resolvedPath: join13(CURRENT_DIR, "..", "dev-browser")
+  resolvedPath: join11(CURRENT_DIR, "..", "dev-browser")
 };
 
 // src/upstream/vendor/packages/skills-loader-core/src/features/builtin-skills/skills/review-work.ts
@@ -25625,62 +24590,222 @@ function createBuiltinSkills(options = {}) {
   return skills.filter((skill) => !disabledSkills.has(skill.name));
 }
 
-// src/upstream/vendor/packages/omo-opencode/src/features/claude-code-session-state/state.ts
-var registeredAgentNames = /* @__PURE__ */ new Set();
-var ZERO_WIDTH_CHARACTERS_REGEX = /[\u200B\u200C\u200D\uFEFF]/g;
-function normalizeRegisteredAgentName(name) {
-  return name.replace(ZERO_WIDTH_CHARACTERS_REGEX, "").toLowerCase();
-}
-function isAgentRegistered(name) {
-  return registeredAgentNames.has(normalizeRegisteredAgentName(name));
-}
+// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/handoff.ts
+var HANDOFF_TEMPLATE = `# Handoff Command
 
-// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/goal.ts
-var GOAL_TEMPLATE = `You are setting a thread Goal - a persistent objective that the agent will pursue continuously until paused, cleared, or completed.
+## Purpose
 
-## How Goal Works
+Use /handoff when:
+- The current session context is getting too long and quality is degrading
+- You want to start fresh while preserving essential context from this session
+- The context window is approaching capacity
 
-1. The goal stays active for this thread/session
-2. When idle, the system will automatically inject a continuation prompt to keep working toward the goal
-3. The agent can call update_goal({ status: "complete" }) when the objective is actually achieved
-4. You can pause, resume, or clear the goal with /goal pause, /goal resume, /goal clear
+This creates a detailed context summary that can be used to continue work in a new session.
 
-## Rules
+---
 
-- Focus on completing the objective fully, not partially
-- Do not mark the goal complete until a completion audit confirms it is done
-- Each turn should make meaningful progress toward the goal
-- If stuck, try different approaches
-- Use todos to track your progress
+# PHASE 0: VALIDATE REQUEST
 
-## Commands
+Before proceeding, confirm:
+- [ ] There is meaningful work or context in this session to preserve
+- [ ] The user wants to create a handoff summary (not just asking about it)
 
-- /goal <objective>        - Set or replace the active goal
-- /goal                    - Show the current goal
-- /goal pause              - Pause the active goal (stops idle continuations)
-- /goal resume             - Resume a paused goal
-- /goal clear              - Clear the current goal
+If the session is nearly empty or has no meaningful context, inform the user there is nothing substantial to hand off.
 
-## Your Task
+---
 
-Parse the arguments below and set the goal. The format is:
-\`<objective>\` or one of: pause, resume, clear`;
+# PHASE 0.5: SESSION READ FIRST (MANDATORY FIRST DATA STEP)
 
-// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/stop-continuation.ts
-var STOP_CONTINUATION_TEMPLATE = `Stop all continuation mechanisms for the current session.
+Call session_read({ session_id: "$SESSION_ID" }) BEFORE any other context gathering step. The output of session_read is the only authoritative source for what the user originally asked. Do not reconstruct memory of the first request; long sessions and post-compact sessions truncate or summarize early messages, so in-context memory is unreliable.
 
-This command will:
-1. Stop the todo-continuation-enforcer from automatically continuing incomplete tasks
-2. Cancel any active Ralph Loop
-3. Clear the active Goal for this session
-4. Clear the boulder state for the current project
+From the session_read output:
 
-After running this command:
-- The session will not auto-continue when idle
-- You can manually continue work when ready
-- The stop state is per-session and clears when the session ends
+1. Find the first user message in the returned session history (the earliest entry with role "user").
+2. Copy the text of that first user message verbatim into a working note. You will later place it into the USER REQUESTS (AS-IS) section unchanged.
+3. If the user has sent multiple distinct top-level requests in the session, also collect each subsequent verbatim user message that is a new top-level ask (not a follow-up clarification).
 
-Use this when you need to pause automated continuation and take manual control.`;
+Rules:
+- Do not reconstruct user requests from memory. Always quote from session_read output.
+- Do not paraphrase, summarize, or "tidy up" the user's wording.
+- Do not skip session_read even if you feel you remember the first user message.
+- If session_read fails or returns no user messages, state that explicitly in the USER REQUESTS (AS-IS) section rather than guessing.
+
+---
+
+# PHASE 1: GATHER PROGRAMMATIC CONTEXT
+
+Execute these tools to gather concrete data:
+
+1. session_read({ session_id: "$SESSION_ID" }) - full session history (already executed in PHASE 0.5; reuse its output here)
+2. todoread() - current task progress
+3. Bash({ command: "git diff --stat HEAD~10..HEAD" }) - recent file changes
+4. Bash({ command: "git status --porcelain" }) - uncommitted changes
+
+Suggested execution order:
+
+\`\`\`
+session_read({ session_id: "$SESSION_ID" })  # already called in PHASE 0.5
+todoread()
+Bash({ command: "git diff --stat HEAD~10..HEAD" })
+Bash({ command: "git status --porcelain" })
+\`\`\`
+
+Analyze the gathered outputs to understand:
+- What work was completed
+- What tasks remain incomplete (include todo state)
+- What decisions were made
+- What files were modified or discussed (include git diff/stat + status)
+- What patterns, constraints, or preferences were established
+
+USER REQUESTS were already captured verbatim from session_read in PHASE 0.5; do not re-derive them here.
+
+---
+
+# PHASE 2: EXTRACT CONTEXT
+
+Write the context summary from first person perspective ("I did...", "I told you...").
+
+Focus on:
+- Capabilities and behavior, not file-by-file implementation details
+- What matters for continuing the work
+- Avoiding excessive implementation details (variable names, storage keys, constants) unless critical
+- USER REQUESTS (AS-IS) must come from the PHASE 0.5 session_read extraction, copied verbatim (do not paraphrase, do not reconstruct from memory)
+- EXPLICIT CONSTRAINTS must be verbatim only (do not invent)
+
+Questions to consider when extracting:
+- What did I just do or implement?
+- What instructions did I already give which are still relevant (e.g. follow patterns in the codebase)?
+- What files did I tell you are important or that I am working on?
+- Did I provide a plan or spec that should be included?
+- What did I already tell you that is important (libraries, patterns, constraints, preferences)?
+- What important technical details did I discover (APIs, methods, patterns)?
+- What caveats, limitations, or open questions did I find?
+
+---
+
+# PHASE 3: FORMAT OUTPUT
+
+Generate a handoff summary using this exact format:
+
+\`\`\`
+HANDOFF CONTEXT
+===============
+
+USER REQUESTS (AS-IS)
+---------------------
+- [Exact verbatim user requests - NOT paraphrased]
+
+GOAL
+----
+[One sentence describing what should be done next]
+
+WORK COMPLETED
+--------------
+- [First person bullet points of what was done]
+- [Include specific file paths when relevant]
+- [Note key implementation decisions]
+
+CURRENT STATE
+-------------
+- [Current state of the codebase or task]
+- [Build/test status if applicable]
+- [Any environment or configuration state]
+
+PENDING TASKS
+-------------
+- [Tasks that were planned but not completed]
+- [Next logical steps to take]
+- [Any blockers or issues encountered]
+- [Include current todo state from todoread()]
+
+KEY FILES
+---------
+- [path/to/file1] - [brief role description]
+- [path/to/file2] - [brief role description]
+(Maximum 10 files, prioritized by importance)
+- (Include files from git diff/stat and git status)
+
+IMPORTANT DECISIONS
+-------------------
+- [Technical decisions that were made and why]
+- [Trade-offs that were considered]
+- [Patterns or conventions established]
+
+EXPLICIT CONSTRAINTS
+--------------------
+- [Verbatim constraints only - from user or existing AGENTS.md]
+- If none, write: None
+
+CONTEXT FOR CONTINUATION
+------------------------
+- [What the next session needs to know to continue]
+- [Warnings or gotchas to be aware of]
+- [References to documentation if relevant]
+\`\`\`
+
+Rules for the summary:
+- Plain text with bullets
+- No markdown headers with # (use the format above with dashes)
+- No bold, italic, or code fences within content
+- Use workspace-relative paths for files
+- Keep it focused - only include what matters for continuation
+- Pick an appropriate length based on complexity
+- USER REQUESTS (AS-IS) and EXPLICIT CONSTRAINTS must be verbatim only
+
+---
+
+# PHASE 4: PROVIDE INSTRUCTIONS
+
+After generating the summary, instruct the user:
+
+\`\`\`
+---
+
+TO CONTINUE IN A NEW SESSION:
+
+1. Press 'n' in OpenCode TUI to open a new session, or run 'opencode' in a new terminal
+2. Paste the HANDOFF CONTEXT above as your first message
+3. Add your request: "Continue from the handoff context above. [Your next task]"
+
+The new session will have all context needed to continue seamlessly.
+\`\`\`
+
+---
+
+# IMPORTANT CONSTRAINTS
+
+- DO NOT attempt to programmatically create new sessions (no API available to agents)
+- DO provide a self-contained summary that works without access to this session
+- DO include workspace-relative file paths
+- DO NOT include sensitive information (API keys, credentials, secrets)
+- DO NOT exceed 10 files in the KEY FILES section
+- DO keep the GOAL section to a single sentence or short paragraph
+
+---
+
+# EXECUTE NOW
+
+Begin by gathering programmatic context, then synthesize the handoff summary.
+`;
+
+// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/hyperplan.ts
+var HYPERPLAN_TEMPLATE = `You are running the \`/hyperplan\` command: adversarial multi-agent planning via team-mode.
+
+LOAD THE HYPERPLAN SKILL IMMEDIATELY:
+
+\`\`\`
+skill(name="hyperplan")
+\`\`\`
+
+After loading the skill, follow its 7-phase workflow EXACTLY using this user request.
+
+Roster contract: call \`team_create\` with category members \`unspecified-low\`, \`unspecified-high\`, \`ultrabrain\`, and \`artistry\`. Include \`deep\` only if the category is enabled; if \`deep\` is disabled or unavailable, retry without only that member and state the degraded roster.
+
+<user-request>
+$ARGUMENTS
+</user-request>
+
+If team-mode is unavailable (\`team_*\` tools missing), instruct the user to set \`team_mode.enabled: true\` in \`~/.omo/omo.jsonc\` and restart opencode.`;
 
 // src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/refactor-sections/codemap-and-tests.ts
 var REFACTOR_CODEMAP_AND_TESTS = `# PHASE 2: BUILD CODEMAP (DEPENDENCY MAPPING)
@@ -26464,345 +25589,6 @@ Append to the 6.6 summary a "Dispatch path" line and, when team path was used, t
 // src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/refactor.ts
 var REFACTOR_TEMPLATE = REFACTOR_INTRO_AND_ANALYSIS + REFACTOR_CODEMAP_AND_TESTS + REFACTOR_PLAN_AND_EXECUTION + REFACTOR_VERIFICATION_AND_TOOLING;
 
-// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/ulw-execute.ts
-var ULW_EXECUTE_TEMPLATE = `You are starting an Atlas work session.
-
-## ARGUMENTS
-
-- \`/ulw-execute [plan-name] [--worktree <path>] [--make-pr] [--ship] [--light]\`
-  - \`plan-name\` (optional): name or partial match of the plan to start
-  - \`--worktree <path>\` (optional): absolute path to an existing git worktree to work in
-    - If specified and valid: hook pre-sets worktree_path in boulder.json
-    - If specified but invalid: you must run \`git worktree add <path> <branch>\` first
-    - If omitted: work directly in the current project directory (no worktree)
-  - \`--make-pr\` (optional): deliver the work as a pull request. IMPLIES worktree mode - when \`--worktree\` is omitted, create a task-owned worktree before implementation. On completion push the branch, open a reviewer-readable PR, and hand off with the PR URL (merge only on explicit user ask)
-  - \`--ship\` (optional): full delivery lifecycle; implies \`--make-pr\`. After the PR opens, keep working until it is MERGED (CI + review gates, feedback addressed), then clean up the worktree and sync \`.omo/\` state back
-  - \`--light\` (optional): light profile. Keeps the plan but uses one worktree for the whole plan, skips per-checkbox verification, receipts and evidence files, and verifies once at the end against the plan's acceptance criteria; the session context then carries a Light Profile block that overrides the per-step rules below
-
-## WHAT TO DO
-
-1. **Find available plans**: Search for Prometheus-generated plan files at \`.omo/plans/\`
-
-2. **Check for active boulder state**: Read \`.omo/boulder.json\` if it exists
-
-3. **Decision logic**:
-   - If multiple active works are listed in your context:
-     - This means boulder.json has more than one work with status: \`active\` or \`paused\`
-     - Use the Question tool to ask the user which plan to resume
-     - Resume by running \`/ulw-execute {plan-name}\` for the selected plan
-     - If the user says "start a new plan", continue with cold-start auto-selection logic
-   - If exactly one active work is listed and the user did not name a plan:
-     - Auto-resume that single active work
-   - If no active plan OR plan is complete:
-     - List available plan files
-     - If ONE plan: auto-select it
-     - If MULTIPLE plans: show list with timestamps, ask user to select
-
-4. **Worktree Setup** (ONLY when \`--worktree\` was explicitly specified and \`worktree_path\` not already set in boulder.json):
-   1. \`git worktree list --porcelain\` - see available worktrees
-   2. Create: \`git worktree add <absolute-path> <branch-or-HEAD>\`
-   3. Update boulder.json to add \`"worktree_path": "<absolute-path>"\`
-   4. All work happens inside that worktree directory
-
-5. **Create/Update boulder.json**:
-   \`\`\`json
-   {
-     "active_plan": "/absolute/path/to/plan.md",
-     "started_at": "ISO_TIMESTAMP",
-     "session_ids": ["session_id_1", "session_id_2"],
-     "plan_name": "plan-name",
-     "worktree_path": "/absolute/path/to/git/worktree"
-   }
-   \`\`\`
-
-6. **Read the plan file** and start executing tasks according to atlas workflow
-
-## OUTPUT FORMAT
-
-When listing plans for selection:
-\`\`\`
-Available Work Plans
-
-Current Time: {ISO timestamp}
-Session ID: {current session id}
-
-1. [plan-name-1.md] - Modified: {date} - Progress: 3/10 tasks
-2. [plan-name-2.md] - Modified: {date} - Progress: 0/5 tasks
-
-Which plan would you like to work on? (Enter number or plan name)
-\`\`\`
-
-When resuming existing work:
-\`\`\`
-Resuming Work Session
-
-Active Plan: {plan-name}
-Progress: {completed}/{total} tasks
-Sessions: {count} (appending current session)
-Worktree: {worktree_path}
-
-Reading plan and continuing from last incomplete task...
-\`\`\`
-
-When auto-selecting single plan:
-\`\`\`
-Starting Work Session
-
-Plan: {plan-name}
-Session ID: {session_id}
-Started: {timestamp}
-Worktree: {worktree_path}
-
-Reading plan and beginning execution...
-\`\`\`
-
-## CRITICAL
-
-- The session_id is injected by the hook - use it directly
-- Always update boulder.json BEFORE starting work
-- If worktree_path is set in boulder.json, all work happens inside that worktree directory
-- Read the FULL plan file before delegating any tasks
-- Follow atlas delegation protocols (7-section format)
-
-## GOAL + TASK BREAKDOWN (MANDATORY)
-
-Do BOTH of these immediately after reading the plan file, BEFORE starting any work. Skipping either is a defect.
-
-**1. Set the goal, in detail.** When a goal tool is available (\`create_goal\`), call it with a DETAILED objective: the plan name and path, the concrete end state, the phase/task counts, the delivery mode (direct, \`--make-pr\`, or \`--ship\`), and how completion will be verified. One work session = one goal. No goal tool -> record the same objective as the first \`.omo/ulw-execute/ledger.jsonl\` entry.
-
-**2. Register every phase and task as todos.** Decompose every plan task into granular, implementation-level sub-steps and register ALL of them as task/todo items, grouped phase by phase (one phase per plan wave), BEFORE starting any work. Keep them current at every moment: mark in_progress when work dispatches and done immediately after its verification passes - never batch-complete at the end, never execute work that is not a registered todo. Discovered work is appended as a todo before it runs.
-
-**How to break down**:
-- Each plan checkbox item (e.g., \`- [ ] Add user authentication\`) must be split into concrete, actionable sub-tasks
-- Sub-tasks should be specific enough that each one touches a clear set of files/functions
-- Include: file to modify, what to change, expected behavior, and how to verify
-- Do NOT leave any task vague - "implement feature X" is NOT acceptable; "add validateToken() to src/auth/middleware.ts that checks JWT expiry and returns 401" IS acceptable
-
-**Example breakdown**:
-Plan task: \`- [ ] Add rate limiting to API\`
-\u2192 Todo items:
-  1. Create \`src/middleware/rate-limiter.ts\` with sliding window algorithm (max 100 req/min per IP)
-  2. Add RateLimiter middleware to \`src/app.ts\` router chain, before auth middleware
-  3. Add rate limit headers (X-RateLimit-Limit, X-RateLimit-Remaining) to response in \`rate-limiter.ts\`
-  4. Add test: verify 429 response after exceeding limit in \`src/middleware/rate-limiter.test.ts\`
-  5. Add test: verify headers are present on normal responses
-
-Register these as task/todo items so progress is tracked and visible throughout the session.
-
-## WORKTREE COMPLETION
-
-When working in a worktree (\`worktree_path\` is set in boulder.json) and ALL plan tasks are complete:
-1. Commit all remaining changes in the worktree
-2. **Sync .omo state back**: Copy \`.omo/\` from the worktree to the main repo before removal.
-   This is CRITICAL when \`.omo/\` is gitignored - state written during worktree execution would otherwise be lost.
-   \`\`\`bash
-   cp -r <worktree-path>/.omo/* <main-repo>/.omo/ 2>/dev/null || true
-   \`\`\`
-3. Switch to the main working directory (the original repo, NOT the worktree)
-4. Merge the worktree branch into the current branch: \`git merge <worktree-branch>\`
-5. If merge succeeds, clean up: \`git worktree remove <worktree-path>\`
-6. Remove the boulder.json state
-
-This is the DEFAULT behavior when \`--worktree\` was used alone. When \`--make-pr\` or \`--ship\` is active, skip the local merge and follow the PR Delivery Mode instructions in the session context instead: push the branch and open a PR (\`--make-pr\` hands off with the PR URL; \`--ship\` keeps working until the PR is merged), then clean up. Otherwise skip merge only if the user explicitly instructs otherwise (e.g., asks to create a PR instead).`;
-
-// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/handoff.ts
-var HANDOFF_TEMPLATE = `# Handoff Command
-
-## Purpose
-
-Use /handoff when:
-- The current session context is getting too long and quality is degrading
-- You want to start fresh while preserving essential context from this session
-- The context window is approaching capacity
-
-This creates a detailed context summary that can be used to continue work in a new session.
-
----
-
-# PHASE 0: VALIDATE REQUEST
-
-Before proceeding, confirm:
-- [ ] There is meaningful work or context in this session to preserve
-- [ ] The user wants to create a handoff summary (not just asking about it)
-
-If the session is nearly empty or has no meaningful context, inform the user there is nothing substantial to hand off.
-
----
-
-# PHASE 0.5: SESSION READ FIRST (MANDATORY FIRST DATA STEP)
-
-Call session_read({ session_id: "$SESSION_ID" }) BEFORE any other context gathering step. The output of session_read is the only authoritative source for what the user originally asked. Do not reconstruct memory of the first request; long sessions and post-compact sessions truncate or summarize early messages, so in-context memory is unreliable.
-
-From the session_read output:
-
-1. Find the first user message in the returned session history (the earliest entry with role "user").
-2. Copy the text of that first user message verbatim into a working note. You will later place it into the USER REQUESTS (AS-IS) section unchanged.
-3. If the user has sent multiple distinct top-level requests in the session, also collect each subsequent verbatim user message that is a new top-level ask (not a follow-up clarification).
-
-Rules:
-- Do not reconstruct user requests from memory. Always quote from session_read output.
-- Do not paraphrase, summarize, or "tidy up" the user's wording.
-- Do not skip session_read even if you feel you remember the first user message.
-- If session_read fails or returns no user messages, state that explicitly in the USER REQUESTS (AS-IS) section rather than guessing.
-
----
-
-# PHASE 1: GATHER PROGRAMMATIC CONTEXT
-
-Execute these tools to gather concrete data:
-
-1. session_read({ session_id: "$SESSION_ID" }) - full session history (already executed in PHASE 0.5; reuse its output here)
-2. todoread() - current task progress
-3. Bash({ command: "git diff --stat HEAD~10..HEAD" }) - recent file changes
-4. Bash({ command: "git status --porcelain" }) - uncommitted changes
-
-Suggested execution order:
-
-\`\`\`
-session_read({ session_id: "$SESSION_ID" })  # already called in PHASE 0.5
-todoread()
-Bash({ command: "git diff --stat HEAD~10..HEAD" })
-Bash({ command: "git status --porcelain" })
-\`\`\`
-
-Analyze the gathered outputs to understand:
-- What work was completed
-- What tasks remain incomplete (include todo state)
-- What decisions were made
-- What files were modified or discussed (include git diff/stat + status)
-- What patterns, constraints, or preferences were established
-
-USER REQUESTS were already captured verbatim from session_read in PHASE 0.5; do not re-derive them here.
-
----
-
-# PHASE 2: EXTRACT CONTEXT
-
-Write the context summary from first person perspective ("I did...", "I told you...").
-
-Focus on:
-- Capabilities and behavior, not file-by-file implementation details
-- What matters for continuing the work
-- Avoiding excessive implementation details (variable names, storage keys, constants) unless critical
-- USER REQUESTS (AS-IS) must come from the PHASE 0.5 session_read extraction, copied verbatim (do not paraphrase, do not reconstruct from memory)
-- EXPLICIT CONSTRAINTS must be verbatim only (do not invent)
-
-Questions to consider when extracting:
-- What did I just do or implement?
-- What instructions did I already give which are still relevant (e.g. follow patterns in the codebase)?
-- What files did I tell you are important or that I am working on?
-- Did I provide a plan or spec that should be included?
-- What did I already tell you that is important (libraries, patterns, constraints, preferences)?
-- What important technical details did I discover (APIs, methods, patterns)?
-- What caveats, limitations, or open questions did I find?
-
----
-
-# PHASE 3: FORMAT OUTPUT
-
-Generate a handoff summary using this exact format:
-
-\`\`\`
-HANDOFF CONTEXT
-===============
-
-USER REQUESTS (AS-IS)
----------------------
-- [Exact verbatim user requests - NOT paraphrased]
-
-GOAL
-----
-[One sentence describing what should be done next]
-
-WORK COMPLETED
---------------
-- [First person bullet points of what was done]
-- [Include specific file paths when relevant]
-- [Note key implementation decisions]
-
-CURRENT STATE
--------------
-- [Current state of the codebase or task]
-- [Build/test status if applicable]
-- [Any environment or configuration state]
-
-PENDING TASKS
--------------
-- [Tasks that were planned but not completed]
-- [Next logical steps to take]
-- [Any blockers or issues encountered]
-- [Include current todo state from todoread()]
-
-KEY FILES
----------
-- [path/to/file1] - [brief role description]
-- [path/to/file2] - [brief role description]
-(Maximum 10 files, prioritized by importance)
-- (Include files from git diff/stat and git status)
-
-IMPORTANT DECISIONS
--------------------
-- [Technical decisions that were made and why]
-- [Trade-offs that were considered]
-- [Patterns or conventions established]
-
-EXPLICIT CONSTRAINTS
---------------------
-- [Verbatim constraints only - from user or existing AGENTS.md]
-- If none, write: None
-
-CONTEXT FOR CONTINUATION
-------------------------
-- [What the next session needs to know to continue]
-- [Warnings or gotchas to be aware of]
-- [References to documentation if relevant]
-\`\`\`
-
-Rules for the summary:
-- Plain text with bullets
-- No markdown headers with # (use the format above with dashes)
-- No bold, italic, or code fences within content
-- Use workspace-relative paths for files
-- Keep it focused - only include what matters for continuation
-- Pick an appropriate length based on complexity
-- USER REQUESTS (AS-IS) and EXPLICIT CONSTRAINTS must be verbatim only
-
----
-
-# PHASE 4: PROVIDE INSTRUCTIONS
-
-After generating the summary, instruct the user:
-
-\`\`\`
----
-
-TO CONTINUE IN A NEW SESSION:
-
-1. Press 'n' in OpenCode TUI to open a new session, or run 'opencode' in a new terminal
-2. Paste the HANDOFF CONTEXT above as your first message
-3. Add your request: "Continue from the handoff context above. [Your next task]"
-
-The new session will have all context needed to continue seamlessly.
-\`\`\`
-
----
-
-# IMPORTANT CONSTRAINTS
-
-- DO NOT attempt to programmatically create new sessions (no API available to agents)
-- DO provide a self-contained summary that works without access to this session
-- DO include workspace-relative file paths
-- DO NOT include sensitive information (API keys, credentials, secrets)
-- DO NOT exceed 10 files in the KEY FILES section
-- DO keep the GOAL section to a single sentence or short paragraph
-
----
-
-# EXECUTE NOW
-
-Begin by gathering programmatic context, then synthesize the handoff summary.
-`;
-
 // src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/remove-ai-slops.ts
 var REMOVE_AI_SLOPS_TEMPLATE = `# Remove AI Slops Command
 
@@ -27019,134 +25805,6 @@ The \`~/.omo/teams/slop-squad/config.json\` declaration file stays on disk; it i
 - Do not call \`team_create\` again mid-session. One team per resolution.
 - Do not put \`oracle\` / \`librarian\` into the team spec: they are team-ineligible; call them via \`task()\` outside the team when needed.
 `;
-
-// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/templates/hyperplan.ts
-var HYPERPLAN_TEMPLATE = `You are running the \`/hyperplan\` command: adversarial multi-agent planning via team-mode.
-
-LOAD THE HYPERPLAN SKILL IMMEDIATELY:
-
-\`\`\`
-skill(name="hyperplan")
-\`\`\`
-
-After loading the skill, follow its 7-phase workflow EXACTLY using this user request.
-
-Roster contract: call \`team_create\` with category members \`unspecified-low\`, \`unspecified-high\`, \`ultrabrain\`, and \`artistry\`. Include \`deep\` only if the category is enabled; if \`deep\` is disabled or unavailable, retry without only that member and state the degraded roster.
-
-<user-request>
-$ARGUMENTS
-</user-request>
-
-If team-mode is unavailable (\`team_*\` tools missing), instruct the user to set \`team_mode.enabled: true\` in \`~/.omo/omo.jsonc\` and restart opencode.`;
-
-// src/upstream/vendor/packages/omo-opencode/src/features/builtin-commands/commands.ts
-function resolveUlwExecuteAgent(options) {
-  if (options?.useRegisteredAgents) {
-    return isAgentRegistered("atlas") ? "atlas" : "sisyphus";
-  }
-  return "atlas";
-}
-function withTeamModeAddendum(baseTemplate, addendum, teamModeEnabled) {
-  return teamModeEnabled ? `${baseTemplate}
-${addendum}` : baseTemplate;
-}
-function createBuiltinCommandDefinitions(options) {
-  const teamModeEnabled = options?.teamModeEnabled ?? false;
-  const refactorContent = withTeamModeAddendum(REFACTOR_TEMPLATE, REFACTOR_TEAM_MODE_ADDENDUM, teamModeEnabled);
-  const removeAiSlopsContent = withTeamModeAddendum(
-    REMOVE_AI_SLOPS_TEMPLATE,
-    REMOVE_AI_SLOPS_TEAM_MODE_ADDENDUM,
-    teamModeEnabled
-  );
-  return {
-    goal: {
-      description: "(builtin) Set, show, pause, resume, or clear the active thread goal",
-      template: `<command-instruction>
-${GOAL_TEMPLATE}
-</command-instruction>
-
-<user-task>
-$ARGUMENTS
-</user-task>`,
-      argumentHint: "<objective> | pause | resume | clear"
-    },
-    refactor: {
-      description: "(builtin) Intelligent refactoring command with LSP, AST-grep, architecture analysis, codemap, and TDD verification.",
-      template: `<command-instruction>
-${refactorContent}
-</command-instruction>`,
-      argumentHint: "<refactoring-target> [--scope=<file|module|project>] [--strategy=<safe|aggressive>]"
-    },
-    "ulw-execute": {
-      description: "(builtin) Execute an Atlas work session from a Prometheus plan",
-      agent: resolveUlwExecuteAgent(options),
-      template: `<command-instruction>
-${ULW_EXECUTE_TEMPLATE}
-</command-instruction>
-
-<session-context>
-Session ID: $SESSION_ID
-Timestamp: $TIMESTAMP
-</session-context>
-
-<user-request>
-$ARGUMENTS
-</user-request>`,
-      argumentHint: "[plan-name] [--worktree <path>] [--make-pr] [--ship] [--light]"
-    },
-    "stop-continuation": {
-      description: "(builtin) Stop all continuation mechanisms (ralph loop, todo continuation, boulder) for this session",
-      template: `<command-instruction>
-${STOP_CONTINUATION_TEMPLATE}
-</command-instruction>`
-    },
-    "remove-ai-slops": {
-      description: "(builtin) Remove AI-generated code smells from branch changes and critically review the results",
-      template: `<command-instruction>
-${removeAiSlopsContent}
-</command-instruction>
-
-<user-request>
-$ARGUMENTS
-</user-request>`
-    },
-    handoff: {
-      description: "(builtin) Create a detailed context summary for continuing work in a new session",
-      template: `<command-instruction>
-${HANDOFF_TEMPLATE}
-</command-instruction>
-
-<session-context>
-Session ID: $SESSION_ID
-Timestamp: $TIMESTAMP
-</session-context>
-
-<user-request>
-$ARGUMENTS
-</user-request>`,
-      argumentHint: "[goal]"
-    },
-    hyperplan: {
-      description: "(builtin) Adversarial multi-agent planning via team-mode (5 hostile category members cross-critique, lead synthesizes)",
-      template: `<command-instruction>
-${HYPERPLAN_TEMPLATE}
-</command-instruction>`,
-      argumentHint: "[planning-request]"
-    }
-  };
-}
-function loadBuiltinCommands(disabledCommands, options) {
-  const builtinCommandDefinitions = createBuiltinCommandDefinitions(options);
-  const disabled = new Set(disabledCommands ?? []);
-  const commands = {};
-  for (const [name, definition] of Object.entries(builtinCommandDefinitions)) {
-    if (!disabled.has(name)) {
-      const { argumentHint: _argumentHint, ...openCodeCompatible } = definition;
-      commands[name] = { ...openCodeCompatible, name };
-    }
-  }
-  return commands;
-}
 
 // src/upstream/vendor/packages/model-core/src/model-resolution-pipeline.ts
 var logImplementationForTesting;
@@ -27402,8 +26060,18 @@ var agentMetadata = {
   librarian: LIBRARIAN_PROMPT_METADATA,
   "multimodal-looker": MULTIMODAL_LOOKER_PROMPT_METADATA,
   metis: metisPromptMetadata,
-  momus: momusPromptMetadata,
-  atlas: atlasPromptMetadata
+  momus: {
+    ...momusPromptMetadata,
+    keyTrigger: "Concrete DSH plan draft ready for review \u2192 provide its full text to Momus inline before user approval."
+  },
+  atlas: {
+    ...atlasPromptMetadata,
+    keyTrigger: "User requests coordinated execution of the approved DSH plan in this session",
+    useWhen: [
+      "The user approved the current DSH plan",
+      ...atlasPromptMetadata.useWhen.slice(1)
+    ]
+  }
 };
 function categoryPrompt(id, model) {
   return CATEGORY_PROMPT_APPEND_RESOLVERS[id]?.(model) ?? CATEGORY_PROMPT_APPENDS[id] ?? "";
@@ -27447,16 +26115,12 @@ function rolePrompt(id, model, agents = [], tools = [], skills = [], categories 
         taskSystem
       ).prompt ?? "";
     case "prometheus":
-      return getPrometheusPrompt(model);
+      return [modelCore(getPrometheusPrompt(model)), planStrategy.source].filter(Boolean).join("\n\n");
     case "atlas":
-      return createAtlasAgent({
+      return buildNativeAgentPrompt(
         model,
-        availableAgents: agents,
-        availableSkills: skills,
-        userCategories: Object.fromEntries(
-          categories.map((c) => [c.name, { description: c.description }])
-        )
-      }).prompt ?? "";
+        withRefusalRule(atlasStrategy.source)
+      );
     case "oracle":
       return createOracleAgent(model).prompt ?? "";
     case "explore":
@@ -27468,7 +26132,7 @@ function rolePrompt(id, model, agents = [], tools = [], skills = [], categories 
     case "metis":
       return createMetisAgent(model).prompt ?? "";
     case "momus":
-      return createMomusAgent(model).prompt ?? "";
+      return buildNativeAgentPrompt(model, momusStrategy.source);
     case "sisyphus-junior":
       return [buildSisyphusJuniorPrompt(model, taskSystem), categoryText].filter(Boolean).join("\n\n");
     default:
@@ -27487,7 +26151,13 @@ function builtinSkills() {
       teamModeEnabled: true
     })) {
       const name = browserProvider === "playwright-cli" && skill.name === "playwright" ? "playwright-cli" : skill.name;
-      if (!items.has(name)) items.set(name, { ...skill, name });
+      if (!items.has(name)) {
+        const template = skill.template.replace("`/ulw-plan`, `/ulw-execute`, ", "").replace(/ One exception: inside a `ulw-execute` run,.*$/m, "").replace(
+          "direct the user to use `/start-work` instead.",
+          "use DSH Plan and submit through exit_plan_mode."
+        );
+        items.set(name, { ...skill, name, template });
+      }
     }
   }
   const git = items.get("git");
@@ -27495,7 +26165,43 @@ function builtinSkills() {
     items.set("git-master", { ...git, name: "git-master" });
   return [...items.values()];
 }
-var builtinCommands = () => loadBuiltinCommands(void 0, { teamModeEnabled: true });
+function teamInstructions(text) {
+  return text.replace(
+    /^3\. If `~\/\.omo\/teams\/.*$/m,
+    "3. Pass the team specification below directly to DSH. Do not write a configuration file."
+  ).replace(/^\*\*Team spec\*\* \(.*$/m, "**Team spec**").replace(
+    /team_create\(teamName="(?:refactor|slop)-squad"\)/g,
+    "team_create(inline_spec=<team specification above>)"
+  ).replace(/^The `~\/\.omo\/teams\/.*$/m, "");
+}
+function builtinCommands(teamMode = false) {
+  const user = "\n\n<user-request>\n$ARGUMENTS\n</user-request>";
+  const session = "\n\n<session-context>\nSession ID: $SESSION_ID\nTimestamp: $TIMESTAMP\n</session-context>";
+  const prompt = (body, extra = "") => "<command-instruction>\n" + body + (teamMode && extra ? "\n" + teamInstructions(extra) : "") + "\n</command-instruction>";
+  return {
+    refactor: {
+      description: "\u5206\u6790\u91CD\u6784\u8303\u56F4\uFF0C\u6309\u8BA1\u5212\u4FEE\u6539\u5E76\u9A8C\u8BC1",
+      template: prompt(REFACTOR_TEMPLATE, REFACTOR_TEAM_MODE_ADDENDUM)
+    },
+    "remove-ai-slops": {
+      description: "\u6E05\u7406\u5F53\u524D\u5206\u652F\u4E2D\u7684\u5197\u4F59\u4EE3\u7801\u5E76\u590D\u6838\u6539\u52A8",
+      template: prompt(REMOVE_AI_SLOPS_TEMPLATE, REMOVE_AI_SLOPS_TEAM_MODE_ADDENDUM) + user
+    },
+    handoff: {
+      description: "\u6574\u7406\u5F53\u524D\u8FDB\u5C55\u548C\u63A5\u7EED\u4EFB\u52A1\u6240\u9700\u7684\u4E0A\u4E0B\u6587",
+      template: prompt(HANDOFF_TEMPLATE) + session + user
+    },
+    hyperplan: {
+      description: "\u4F7F\u7528\u56E2\u961F\u6A21\u5F0F\u4EA4\u53C9\u8BC4\u5BA1\u5E76\u7EFC\u5408\u89C4\u5212\u65B9\u6848",
+      template: prompt(
+        HYPERPLAN_TEMPLATE.replace(
+          /If team-mode is unavailable .+$/,
+          "If team tools are unavailable, ask the user to enable teamMode.enabled in DSH's OMO settings."
+        )
+      )
+    }
+  };
+}
 function preferredModel(role, category, available, systemDefault) {
   const requirement = category ? CATEGORY_MODEL_REQUIREMENTS[category] : AGENT_MODEL_REQUIREMENTS[role];
   return resolveModelWithFallback({
@@ -27506,7 +26212,6 @@ function preferredModel(role, category, available, systemDefault) {
 }
 export {
   AGENT_ELIGIBILITY_REGISTRY,
-  BOULDER_COMPLETE_PROMPT,
   BUILTIN_MCP_TOOL_HINTS,
   COMPACTION_CONTEXT_PROMPT,
   CONTINUATION_PROMPT,
@@ -27515,7 +26220,6 @@ export {
   DEFAULT_SESSION_GONE_TIMEOUT_MS,
   DEFAULT_SKIP_AGENTS,
   DEFAULT_STALE_TIMEOUT_MS,
-  DEFAULT_STALE_WORK_THRESHOLD_MS,
   EDIT_ERROR_PATTERNS,
   EDIT_ERROR_REMINDER,
   EXCLUDED_DIRS,
@@ -27531,8 +26235,6 @@ export {
   MonitorBatcher,
   MonitorRingBuffer,
   NON_INTERACTIVE_ENV,
-  NOTEPAD_DIRECTIVE,
-  PLANNING_CONSULT_WARNING,
   POLLING_INTERVAL_MS,
   PROJECT_MARKERS,
   PROJECT_RULE_SUBDIRS,
@@ -27540,7 +26242,6 @@ export {
   RULE_EXTENSIONS,
   SHELL_COMMAND_PATTERNS,
   SKILL_MCP_DESCRIPTION,
-  SYSTEM_DIRECTIVE_PREFIX,
   TARGET_TOOLS,
   TASK_CLEANUP_DELAY_MS,
   BLOCKED_TOOLS as TASK_READERS,
@@ -27551,20 +26252,13 @@ export {
   TaskHistory,
   TeamSpecSchema,
   agentMetadata,
-  analyzeStructuredSections,
   appendInjectedRulesToOutput,
   applyHashlineEditsWithReport,
   buildEnvPrefix,
-  buildFinalWaveApprovalReminder,
   buildLookAtPrompt,
-  buildMissingVerdictEscalation,
-  buildOrchestratorReminder,
   buildPlanAgentSystemPrepend,
-  buildWarning as buildPlanWarning,
-  buildRejectedVerdictEscalation,
   buildReminderMessage,
   buildRetryGuidance,
-  buildStandaloneVerificationReminder,
   buildSystemContentWithTokenLimit,
   buildTaskPrompt,
   buildTeamModeStatusContent,
@@ -27574,7 +26268,6 @@ export {
   categoryDescriptions,
   categoryPrompt,
   checkAndInterruptStaleTasks,
-  classifyFinalWaveVerdict,
   computeLineHash,
   createContentHash,
   createEnvContext,
@@ -27587,12 +26280,9 @@ export {
   emptyTaskWarning,
   extractApplyPatchEdits,
   extractBase64Data,
-  extractMomusVerdictBlock,
-  extractSinglePlanPath,
-  readFinalWavePlanState as finalWaveState,
-  formatDurationHuman,
   formatMonitorBatch,
   getApplyPatchTargetPaths,
+  getNativePromptSource,
   hasNewCommentsOnly,
   inferMimeTypeFromBase64,
   injectGitMasterConfig,
@@ -27600,31 +26290,23 @@ export {
   isAlreadyHighVariant,
   isHephaestusSupportedModel,
   isSimpleFileReadCommand,
-  isWorkStale,
   mapRawEventToOpenClawEvents,
   normalizeHashlineEdits,
   normalizeArgs as normalizeLookAt,
-  normalizePlanEffort,
   normalizeTeamSpecInput,
   parseAnthropicTokenLimitError,
   parseFrontmatter,
   parseLineRef,
-  parseMomusVerdict,
-  parsePlanChecklist,
-  parseUserRequest as parsePlanRequest,
   parseSkillMcpArguments,
-  planTaskRows,
   preferredModel,
   pruneStaleTasksAndNotifications,
   recordToolCall,
-  resolveAllowedFile,
   resolveCircuitBreakerSettings,
   resolveGateway,
   rolePrompt,
   runCommentChecker,
   sendAndCloseStdin,
   shouldApplyRule,
-  shouldPauseForFinalWaveApproval,
   shouldRetryError,
   sisyphusGpt,
   sortCandidates,

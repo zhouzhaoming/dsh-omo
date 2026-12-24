@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { basename, resolve, join } from "node:path";
 import { zstdDecompressSync } from "node:zlib";
-import { createHash } from "node:crypto";
 const home = resolve(process.argv[2]),
   dir = join(home, "sessions");
 assert.match(basename(home), /^dsh-omo-qa-reviews-[a-f0-9]{8}$/);
@@ -31,6 +30,13 @@ for (const f of fs
   const turns = get("turn/end").map((e) => e.reason.kind);
   assert.ok(turns.length && turns.every((x) => x === "completed"));
   if (header.parentSession) {
+    const request = JSON.stringify(get("user/message"));
+    assert.match(request, /# Native draft/);
+    if (key !== "OTHER")
+      assert.match(
+        JSON.stringify(get("system/message")),
+        /Review the draft supplied in this conversation/,
+      );
     children.push({
       key,
       parent: header.parentSession,
@@ -49,7 +55,8 @@ for (const f of fs
       const value = JSON.parse(result.content[0].text);
       assert.equal(value.parent, header.id);
       assert.equal(value.session_id, JSON.parse(c.arguments).session_id);
-      return { id: value.session_id, review: value.momusReview ?? null };
+      assert.ok(!Object.hasOwn(value, "momusReview"));
+      return { id: value.session_id };
     });
   out[key] = { id: header.id, turns, info };
 }
@@ -64,37 +71,19 @@ fs.writeFileSync(
   join(home, "reviews.json"),
   JSON.stringify({ data: out, children }, null, 2) + "\n",
 );
-assert.equal(children.length, 9);
-assert.equal(Object.keys(out).length, 10);
+assert.equal(children.length, 4);
+assert.equal(Object.keys(out).length, 5);
 for (const c of children) {
   const item = out[c.key];
   assert.equal(c.parent, item.id);
   assert.equal(item.info.length, c.key === "OKAY" ? 2 : 1);
-  const { id, review } = item.info[0];
-  assert.equal(c.id, id);
-  if (!["OKAY", "REJECT", "WINDOWS", "DUPLICATE"].includes(c.key)) {
-    assert.equal(review, null, c.key);
-    continue;
-  }
-  assert.equal(review.verdict, c.key === "REJECT" ? "reject" : "okay");
-  assert.equal(review.planPath, ".omo/plans/qa.md");
-  assert.equal(
-    review.planHash,
-    createHash("sha256").update("# Root plan").digest("hex"),
-  );
-  assert.ok(
-    review.durationMs >= 0 && Number.isFinite(Date.parse(review.reviewedAt)),
-  );
-  assert.equal(
-    review.reviewerOutput,
-    "**[" + review.verdict.toUpperCase() + "]**\nQA_REVIEW_BODY",
-  );
-  assert.equal(review.model, "omo-fixture/" + c.model);
+  assert.equal(c.id, item.info[0].id);
+  if (c.key !== "OTHER") assert.equal(c.model, "omo-think");
 }
 assert.deepEqual(out.OKAY.info[0], out.OKAY.info[1]);
 assert.equal(out.OKAY.turns.length, 2);
 assert.equal(out.FORGE.turns.length, 2);
 assert.deepEqual(out.FORGE.instructionCounts, [1, 1, 1]);
 console.log(
-  "Verified scoped Momus reviews and Hephaestus instructions through a restart",
+  "Verified inline Momus review, native child linkage and workspace instructions after restart",
 );

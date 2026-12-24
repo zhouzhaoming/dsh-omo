@@ -1,6 +1,6 @@
 # dsh-omo 实现计划
 
-> **最新范围调整**　以 DSH 原生子代理的 OMO 模式为主线。原版内置 MCP 和 Skills 均保留，复用 DSH 服务和权限。详见[内置能力及精简版验收清单](review/OMO_MCP_SKILLS.md)。原全量移植清单留作历史对照。
+> **历史实施计划**　当前版本以 DSH 原生子代理、Plan 和 Goal 为基础。现行使用方式见 [README](README.md)，职责划分见[运行机制](docs/architecture.md)，版本验收见[功能清单](FEATURE_CHECKLIST.md)。下文保留原计划，包含已移除的文件计划等早期设计。
 
 在本工作目录从零实现 TypeScript DSH Bundle `dsh-omo`，将 OmO 的 OpenCode 插件角色、提示词、委派、分类及自动工作逻辑接入 DSH。使用 DSH 现有 Agent、模型、工具、子代理与任务管理机制，让用户在当前桌面应用中完成设置和使用。
 

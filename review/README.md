@@ -10,6 +10,8 @@ npm run build
 npm run check
 npm test
 npm run test:records
+npm pack --ignore-scripts --silent
+npm run test:package
 ```
 
-`npm run benchmark:verify` 和 `node tests/verify-delivery.mjs` 还需要对应版本的本地测试包和发布归档。仓库已包含构建好的 `dist` 目录，可在 DSH 中添加整个仓库根目录，或在项目根目录执行 `npm pack --ignore-scripts` 生成安装包。
+发布校验使用当前检出的代码和打包文件。`npm run benchmark:verify` 仍依赖本地历史快照。真实 DSH 的安装、审批、重连和检索用例见[开发与验证](../docs/development.md)。

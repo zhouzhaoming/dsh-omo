@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
   [string]$Bundle = (Get-Location).Path,
-  [ValidateSet('monitor','routing','plans','catalog','teams','skills','inputs','workflow','gateway','supervision','pruning','registry','atlas','reviews','adapters','board','hashline','rules','metadata','work','slash','lifetime','summaries','visual','ulw','comments','orphan','modes','wave','livepresets','presets','skillmcp')][string]$Suite='monitor',
+  [ValidateSet('monitor','routing','catalog','teams','skills','inputs','workflow','gateway','supervision','pruning','registry','atlas','reviews','adapters','board','hashline','rules','metadata','slash','lifetime','summaries','visual','ulw','comments','orphan','modes','wave','livepresets','presets','skillmcp','search')][string]$Suite='monitor',
   [string[]]$Only
 )
 $ErrorActionPreference='Stop'
@@ -24,7 +24,7 @@ try {
   if ($LASTEXITCODE) {throw 'Cannot create DSH profile'}
   dsh plugin --profile monitor add $Bundle|Out-Null
   if ($LASTEXITCODE) {throw 'Cannot install test package'}
-  if($Suite -in 'skills','workflow','atlas','work'){
+  if($Suite -in 'skills','workflow','atlas','search'){
     dsh plugin --profile monitor add (Join-Path $PSScriptRoot 'skill-probe') | Out-Null
     if($LASTEXITCODE){throw 'Cannot install the test skill metadata reader'}
   }
@@ -55,8 +55,6 @@ try {
       Set-Content -LiteralPath "$work\pressure.txt" -Value (1..350 |ForEach-Object {"Line $_ OMO synthetic test record."}) -Encoding utf8
     }
     if($Suite -eq 'reviews'){
-      New-Item -ItemType Directory -Path "$work\.omo\plans" -Force|Out-Null
-      Set-Content -LiteralPath "$work\.omo\plans\qa.md" -Encoding utf8 -Value "# Root plan" -NoNewline
       Set-Content -LiteralPath "$work\AGENTS.md" -Encoding utf8 -Value 'OMO_ROOT_INSTRUCTIONS_UNIQUE'
     }
     if($Suite -eq 'rules'){
@@ -84,7 +82,7 @@ try {
       }
     }
     $orphanCases=@{}
-    $cases=if($Only){$Only}elseif($Suite -eq 'wave'){'NEWS','ARCH','SLOTS','MIX','GAP','RETRY','DUP','EMPTY','ONE','OFF'}elseif($Suite -eq 'livepresets'){'EXA','DOCS','GREP'}elseif($Suite -eq 'presets'){'LSP','CHILD','DENY','OFF','BROWSER','DEFAULT','CLI','DEV','TEAM','NOTEAM','LIBRARY','DISABLED'}elseif($Suite -eq 'skillmcp'){'TOOL','STRING','RESOURCE','PROMPT','NOADAPTER','GREP','NOMATCH','INVALID','DOT','ERROR','OBJECT','MULTI','UNBOUND','PERMISSION','DISABLED','EXCLUDED','SKILL','ROLE','DENY','LIMIT','CDP','FOREIGN','OFF','CHILD','READONLY','UNKNOWN','REOPEN'}elseif($Suite -eq 'modes'){'CHILD','ALL','PRIMARY','ENFORCE','READONLY','ULW','REOPEN','OFF'}elseif($Suite -eq 'orphan'){'KEEP','GONE','PEER','EMPTY'}elseif($Suite -eq 'ulw'){
+    $cases=if($Only){$Only}elseif($Suite -eq 'wave'){'NEWS','ARCH','SLOTS','MIX','GAP','RETRY','DUP','EMPTY','ONE','OFF'}elseif($Suite -eq 'search'){'IMPLICIT','CUSTOM','AUTH','RATE','OFF','DISABLED'}elseif($Suite -eq 'livepresets'){'EXA','DOCS','GREP'}elseif($Suite -eq 'presets'){'LSP','CHILD','DENY','OFF','BROWSER','DEFAULT','CLI','DEV','TEAM','NOTEAM','LIBRARY','DISABLED'}elseif($Suite -eq 'skillmcp'){'TOOL','STRING','RESOURCE','PROMPT','NOADAPTER','GREP','NOMATCH','INVALID','DOT','ERROR','OBJECT','MULTI','UNBOUND','PERMISSION','DISABLED','EXCLUDED','SKILL','ROLE','DENY','LIMIT','CDP','FOREIGN','OFF','CHILD','READONLY','UNKNOWN','REOPEN'}elseif($Suite -eq 'modes'){'CHILD','ALL','PRIMARY','ENFORCE','READONLY','ULW','REOPEN','OFF'}elseif($Suite -eq 'orphan'){'KEEP','GONE','PEER','EMPTY'}elseif($Suite -eq 'ulw'){
       'PAIR','ONLINE','MIRROR','NEGATIVE','SERIAL','CUSTOM','AUTO','DOUBLE','DUP','OFF','NORMAL','NOHOOK','NOKEY','BACKUP','FEW','DENY','LIMIT','PLANNER','CODE','MODELS','FAILED'
     }elseif($Suite -eq 'comments'){
       'CUSTOM','DEFAULT','UNCHANGED','REPEAT','CLEAN','FAIL','OFF','NOHOOK','DISABLED','DENY'
@@ -96,8 +94,6 @@ try {
       'TIMERS','FAST','CANCEL','REOPEN','ERROR','OFF'
     }elseif($Suite -eq 'slash'){
       'DIRECT','DUPLICATE','REOPEN','UNKNOWN','HOOK','OFF','EXCLUDED','NATIVE','FENCED','WRAPPED','CHILD','CHILDOFF','TOOL','SKIPLOAD'
-    }elseif($Suite -eq 'work'){
-      'TIMER','OPEN','RENAME','BLOCK','HOOK','STOP','DONE','EMPTY','FORGE','BADTREE','TREE','CHECKOUT'
     }elseif($Suite -eq 'metadata'){
       'SYNC','BG','FORBIDDEN'
     }elseif($Suite -eq 'rules'){
@@ -109,9 +105,9 @@ try {
     }elseif($Suite -eq 'adapters'){
       'WEB','WEBLIMIT','WEBTEN','WEBOFF','WEBCROSS','WEBMISSING','LOOP','LOOPASK','LOOPALLOW','LOOPOFF','LOOPCHANGE','EXTERNAL','EXTERNALASK','EXTERNALALLOW','INTERNAL','MOVE','TODO','TODOHOOK','TODOOFF','TODOCHANGE','TODOEMPTY'
     }elseif($Suite -eq 'reviews'){
-      'OKAY','REJECT','DUPLICATE','OTHER','TWO','MISSING','OUTSIDE','OFF','WINDOWS','FORGE'
+      'OKAY','REJECT','OTHER','MISSING','FORGE'
     }elseif($Suite -eq 'atlas'){
-      'COMMIT','NOCOMMIT','DISABLE','APPROVE','MISSING','REJECT','DOUBLE','SOLO','TITLE','TITLEOFF','TITLEUSER','ENV','NOENV','FORGE','LIB','LIBOFF','OTHER','BGOK','BGREJECT','BGMISSING','BGDISABLE','BGFAIL','BGPARTIAL','BGCHANGED'
+      'TITLE','TITLEOFF','TITLEUSER','ENV','NOENV','FORGE','LIB','LIBOFF','OTHER'
     }elseif($Suite -eq 'registry'){
       'FULL','ONE','THREE','FILTER','LIMITED','GOAL','HOOK','NATIVE','OFF'
     }elseif($Suite -eq 'pruning'){
@@ -130,8 +126,6 @@ try {
       'FLOW','NAMED','MEMBER','KEYWORD','FAILED','FORCE','CAPACITY','ROUTE','DENIED','LIMIT','HOOK','TOOL','DEFAULT','OFF','READONLY','MAIL','GUARD'
     }elseif($Suite -eq 'catalog'){
       'LEVEL','BASIC','EXPLICIT','QUICK','FILTER'
-    }elseif($Suite -eq 'plans'){
-      'ALLOW','DISABLED','DENY','DUPLICATE','BAND','EDIT'
     }elseif($Suite -eq 'routing'){
       'MODEL','DISABLED','PRECEDENCE','SILENT','WAIT','WAIT_OFF','WAIT_NO_ROUTE','CHILD','CHILD_OFF','MISSING','DISABLED_PROVIDER','BUILTIN'
     } else {
@@ -159,11 +153,43 @@ try {
           '- id: subagent'
           if($case -eq 'SLOTS'){'  config: {maxActiveSubagents: 2}'}else{'  config: {maxActiveSubagents: 6}'}
         ) | Set-Content -LiteralPath $patch -Encoding utf8
+      }elseif($Suite -eq 'search'){
+        $message="OMO_TEST_SEARCH_$case"
+        $node=(Get-Command node.exe).Source.Replace('\','/').Replace("'","''")
+        $mcp=(Join-Path $PSScriptRoot 'mcp-fixture.mjs').Replace('\','/').Replace("'","''")
+        @(
+          '- insert:'
+          '    - id: mcp-manager'
+          "      name: '@deepseek-ai/dsh-mcp-manager'"
+          '      config:'
+          '        servers:'
+          '          exa:'
+          '            transport: stdio'
+          "            command: '$node'"
+          "            args: ['$mcp', 'websearch']"
+          '- id: web-search-deepseek'
+          '  disabled: true'
+          '- id: web-deepseek-api'
+          '  disabled: true'
+          if($case -in 'AUTH','CUSTOM'){
+            '- id: web'
+            '  config: {searchProvider: qa-search}'
+          }
+          '- id: dsh-omo'
+          '  config:'
+          if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
+          if($case -eq 'DISABLED'){'    disabledMcps: [websearch, context7, grep_app]'}else{'    disabledMcps: [context7, grep_app]'}
+        )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -in 'presets','livepresets'){
         $message="OMO_TEST_PRESET_$case"
         @('export const answer = 42;', 'console.log(answer);', 'const mismatch: string = answer;')|Set-Content -LiteralPath "$work/probe.ts" -Encoding utf8
         '{"compilerOptions":{"strict":true}}'|Set-Content -LiteralPath "$work/tsconfig.json" -Encoding utf8
         @(
+            if($Suite -eq 'livepresets'){
+              '- insert:'
+              '    - id: mcp-manager'
+              "      name: '@deepseek-ai/dsh-mcp-manager'"
+            }
           '- id: dsh-omo'
           '  config:'
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
@@ -196,7 +222,7 @@ try {
           '  config:'
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
           if($case -eq 'SKILL'){'    disabledSkills: [qa-query]'}
-          if($case -eq 'DISABLED'){'    disabledMcps: [context7]'}
+          if($case -eq 'DISABLED'){'    disabledMcps: [websearch, grep_app, context7]'}else{'    disabledMcps: [websearch, grep_app]'}
           if($case -eq 'PERMISSION'){'    roles: {sisyphus: {permission: {mcp__context7__query-docs: deny}}}'}
           if($case -eq 'DENY'){'    disabledTools: [mcp__context7__query-docs]'}
           '    skillDefinitions:'
@@ -374,47 +400,6 @@ try {
           if($case -in 'EXCLUDED','HOOK','DIRECT'){'        model: {provider: omo-fixture, model: omo-think, reasoningEffort: high}'}
           if($case -in 'EXCLUDED','SKIPLOAD'){'- id: tool-skill';'  config: {excludedSkills: [qa-slash]}'}
         )|Set-Content -LiteralPath $patch -Encoding utf8
-      }elseif($Suite -eq 'work'){
-        $env:OMO_QA_ATLAS=$case
-        $message="OMO_TEST_WAKE_$case"
-        $plans=Join-Path $work '.omo\plans'
-        $file=Join-Path $plans "OMO_TEST_WORK_$case.md"
-        New-Item -ItemType Directory -Path $plans -Force|Out-Null
-        @(
-          '# Task timings'
-          '## TODOs'
-          if($case -eq 'BLOCK'){'- [~] 1. WAIT'}
-          elseif($case -in 'DONE','HOOK'){'- [x] 1. DONE'}
-          elseif($case -ne 'EMPTY'){'- [ ] 1. DESIGN'}
-          if($case -eq 'TIMER'){'- [ ] 2. CODE'}
-          if($case -eq 'FORGE'){'    - [x] 1. DESIGN';'~~~';'- [x] 1. DESIGN';'~~~'}
-        )|Set-Content -LiteralPath $file -Encoding utf8
-        if($case -eq 'TREE'){
-          New-Item -ItemType Directory -Path "$work\alternate\.omo\plans" -Force|Out-Null
-          @('# Another workspace','## TODOs','- [x] 1. ALTERNATE')|Set-Content -LiteralPath "$work\alternate\.omo\plans\OMO_TEST_WORK_TREE.md" -Encoding utf8
-        }
-        if($case -eq 'CHECKOUT'){
-          git init --quiet
-          if($LASTEXITCODE){throw 'Cannot create disposable checkout'}
-          git -c core.hooksPath=NUL -c user.name=QA -c user.email=test@example.invalid commit --quiet --allow-empty --no-gpg-sign -m 'Isolated baseline'
-          if($LASTEXITCODE){throw 'Cannot prepare disposable checkout'}
-          git -c core.hooksPath=NUL worktree add --quiet --detach .agents/worktrees/qa
-          if($LASTEXITCODE){throw 'Cannot create test worktree'}
-          $dest=Join-Path $work '.agents\worktrees\qa\.omo\plans'
-          New-Item -ItemType Directory -Path $dest -Force|Out-Null
-          @('# Existing registered checkout','## TODOs','- [x] 1. CHECKOUT')|Set-Content -LiteralPath "$dest\OMO_TEST_WORK_CHECKOUT.md" -Encoding utf8
-        }
-        @(
-          if($case -eq 'CHECKOUT'){
-            '- insert:'
-            '    - id: worktree'
-            '      name: "@deepseek-ai/dsh-experimental-worktree"'
-          }
-          '- id: dsh-omo'
-          '  config:'
-          '    defaultRole: atlas'
-          if($case -eq 'HOOK'){'    disabledHooks: [atlas]'}
-        )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'metadata'){
         $message="OMO_TEST_META_$case"
         @('- id: dsh-omo','  config: {defaultRole: sisyphus}')|Set-Content -LiteralPath $patch -Encoding utf8
@@ -481,6 +466,7 @@ try {
         @(
           '- id: dsh-omo'
           '  config:'
+          '    extendedSessionTools: true'
           if($case -eq 'FORGE'){
             '    defaultRole: hephaestus'
             '    roles: {hephaestus: {model: {provider: omo-fixture, model: gpt-5.5-omo-test}}}'
@@ -488,24 +474,10 @@ try {
             '    defaultRole: sisyphus'
             '    roles: {momus: {model: {provider: omo-fixture, model: omo-think, reasoningEffort: high}}}'
           }
-          if($case -eq 'OFF'){'    disabledHooks: [momus-review-persistence]'}
         )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'atlas'){
         $env:OMO_QA_ATLAS=$case
         $message="OMO_TEST_AUDIT_$case"
-        if($case -like 'BG*' -or $case -in 'COMMIT','NOCOMMIT','DISABLE','APPROVE','MISSING','REJECT','DOUBLE'){
-          $plans=Join-Path $work '.omo\plans'
-          New-Item -ItemType Directory -Path $plans -Force |Out-Null
-          @(
-            '# Test Plan'
-            '## TODOs'
-            if($case -in 'COMMIT','NOCOMMIT','DISABLE'){'- [ ] 1. Check fixture'}else{'- [x] 1. Check fixture'}
-            '## Final Verification Wave'
-            '- [ ] F1. Review'
-            if($case -in 'DOUBLE','BGPARTIAL','BGCHANGED'){'- [ ] F2. Check'}
-          )|Set-Content -LiteralPath (Join-Path $plans "$message.md") -Encoding utf8
-          $message="OMO_TEST_BOOT_$case"
-        }
         @(
           '- id: llm-retry'
           '  disabled: true'
@@ -524,10 +496,6 @@ try {
           }elseif($case -in 'ENV','NOENV','LIB','LIBOFF','OTHER'){
             '    defaultRole: sisyphus'
             if($case -in 'NOENV','LIBOFF'){'    disableOmoEnv: true'}
-          }else{
-            '    defaultRole: atlas'
-            if($case -eq 'NOCOMMIT'){'    ulwExecute: {autoCommit: false}'}
-            if($case -in 'DISABLE','BGDISABLE'){'    disabledHooks: [atlas]'}
           }
         ) | Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'registry'){
@@ -781,15 +749,6 @@ try {
           '          members:'
           '            - {name: analyst, subagentType: atlas, prompt: OMO_TEST_PEER_NAMED}'
         )|Set-Content -LiteralPath $patch -Encoding utf8
-      }elseif ($Suite -eq 'plans') {
-        $message="OMO_TEST_FORMAT_$case"
-        @(
-          '- id: dsh-omo'
-          '  config:'
-          '    defaultRole: prometheus'
-          if($case -eq 'DENY') {'    disabledTools: [edit]'}
-          if($case -eq 'DISABLED') {'    disabledHooks: [plan-format-validator]'}
-        )|Set-Content -LiteralPath $patch -Encoding utf8
       } elseif ($Suite -in 'routing','catalog') {
         $message=if($Suite -eq 'catalog'){"OMO_TEST_CATALOG_$case"}else{"OMO_TEST_CHAIN_$case"}
         @(
@@ -931,14 +890,6 @@ try {
         dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never $message 2> "$dir\reopen-$case.err" |Out-Null
         if($LASTEXITCODE){throw 'Cannot repeat slash request'}
       }
-      if($Suite -eq 'work' -and $case -in 'TIMER','OPEN','RENAME','STOP','DONE','TREE'){
-        $id=($events|Where-Object type -EQ 'session'|Select-Object -First 1).sessionId
-        if(-not $id){throw "Missing work session"}
-        if($case -eq 'RENAME'){@('# Task timings','## TODOs','- [ ] 1. CHANGED')|Set-Content -LiteralPath $file -Encoding utf8}
-        $env:OMO_QA_ATLAS=if($case -eq 'STOP'){'STOPNOW'}elseif($case -eq 'TREE'){'SWITCH'}else{'REOPEN'}
-        dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_AGAIN_$case" 2> "$dir\reopen-$case.err" |Out-Null
-        if($LASTEXITCODE){throw "Work session failed to reopen $case"}
-      }
       if($Suite -eq 'metadata' -and $case -ne 'FORBIDDEN'){
         $id=($events|Where-Object type -EQ 'session'|Select-Object -First 1).sessionId
         if(-not $id){throw "Missing parent session"}
@@ -963,14 +914,6 @@ try {
         dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_BOARD_RETURN$case" 2> "$dir\reopen-$case.err" |Out-Null
         if($LASTEXITCODE){throw 'Board session failed to reopen'}
       }
-      if($Suite -eq 'atlas' -and $case -in 'BGOK','BGREJECT','BGMISSING','BGPARTIAL','BGCHANGED','APPROVE'){
-        $id=($events|Where-Object type -EQ 'session'|Select-Object -First 1).sessionId
-        if(-not $id){throw "Missing Atlas session"}
-        if($case -eq 'BGCHANGED'){Add-Content -LiteralPath (Join-Path $plans "OMO_TEST_AUDIT_$case.md") -Value 'Changed plan scope.' -Encoding utf8}
-        $env:OMO_QA_ATLAS='REOPEN'
-        dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_RETURN_$case" 2> "$dir\reopen-$case.err"|Out-Null
-        if($LASTEXITCODE){throw 'Atlas session failed to reopen'}
-      }
       if($Suite -eq 'pruning' -and $case -eq 'ON'){
         $id=($events | Where-Object type -EQ 'session' | Select-Object -First 1).sessionId
         if(-not $id){throw "No pruning session ID"}
@@ -990,7 +933,7 @@ try {
     node "$PSScriptRoot\check-$Suite.mjs" $dir
     if ($LASTEXITCODE) {throw 'Session assertions failed.'}
   }
-  if($Suite -in 'skills','workflow','atlas','work'){
+  if($Suite -in 'skills','workflow','atlas','search'){
     dsh plugin --profile monitor remove dsh-omo-skill-probe | Out-Null
     if($LASTEXITCODE){throw 'Cannot remove the test skill reader'}
   }

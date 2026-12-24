@@ -1,32 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { ReadPermissions } from "../src/host/files.ts";
-import { parsePlanChecklist, parsePlanRequest } from "../dist/upstream.js";
-test("plan parsing uses the pinned open, blocked, completed and final verification rows", () => {
-  const plan = [
-    "## TODOs",
-    "- [x] 1. First",
-    "- [~] 2. Blocked",
-    "~~~",
-    "- [ ] 3. Example",
-    "~~~",
-    "## Final Verification Wave",
-    "- [ ] F1. Verify",
-  ].join("\n");
-  const status = parsePlanChecklist(plan);
-  assert.deepEqual(status, {
-    total: 3,
-    completed: 1,
-    remaining: 1,
-    nextTaskLabel: "F1. Verify",
-  });
-  const req = parsePlanRequest(
-    '<user-request>"my plan" --light</user-request>',
-  );
-  assert.equal(req.planName, "my plan");
-  assert.ok(req.light);
-});
 test("file overwrite permission expires after a write, a change, or a role switch", () => {
   const root = mkdtempSync(join(tmpdir(), "dsh-omo-version-"));
   try {
@@ -63,11 +38,7 @@ import {
   validId,
 } from "../src/config.ts";
 import { Config } from "../src/host/schema.ts";
-import {
-  detectKeywordsWithType,
-  resolveAllowedFile,
-  rolePrompt,
-} from "../dist/upstream.js";
+import { detectKeywordsWithType, rolePrompt } from "../dist/upstream.js";
 import { tasks, starter } from "./benchmark/tasks.mjs";
 
 const settings = {
@@ -144,27 +115,18 @@ test("delegated and read-only roles do not create uncontrolled children", () => 
   ])
     assert.equal(canRead(t), false);
 });
-test("Prometheus confines write, rename, move and patch paths to planning markdown", () => {
-  const cwd = mkdtempSync(join(tmpdir(), "omo-policy-"));
-  try {
-    mkdirSync(join(cwd, ".omo"));
-    const check = (name, args) =>
-      checkPlanningWrite(name, args, cwd, resolveAllowedFile);
-    assert.equal(check("write", { path: ".omo/plans/a.md" }), undefined);
-    assert.ok(check("write", { path: "x.md" }));
-    assert.ok(check("edit", { path: ".omo/../x.md" }));
-    assert.ok(check("edit", { path: ".omo/plan.md", rename: "file.ts" }));
-    assert.ok(
-      check("apply_patch", {
-        input:
-          "*** Begin Patch\n*** Update File: .omo/a.md\n*** Move to: bad.md\n*** End Patch",
-      }),
-    );
-    assert.ok(check("pwsh", {}));
-    assert.equal(check("read", { path: "src/index.ts" }), undefined);
-  } finally {
-    rmSync(cwd, { recursive: true, force: true });
-  }
+test("Prometheus uses native review and cannot write files, including legacy plans", () => {
+  for (const name of [
+    "edit",
+    "write",
+    "apply_patch",
+    "pwsh",
+    "create_goal",
+    "update_goal",
+  ])
+    assert.ok(checkPlanningWrite(name), name);
+  for (const name of ["read", "subagent", "exit_plan_mode"])
+    assert.equal(checkPlanningWrite(name), undefined, name);
 });
 test("native settings schema rejects malformed assignments", () => {
   assert.throws(() =>

@@ -104,9 +104,9 @@ export interface PruningSettings {
   strategies?: { deduplication?: { enabled?: boolean } };
 }
 export interface Settings {
+  promptVariables?: Record<string, string>;
   disableOmoEnv?: boolean;
   modelFallbackTitle?: boolean;
-  ulwExecute?: { autoCommit?: boolean };
   maxTools?: number;
   goalTools?: boolean;
   dynamicContextPruning?: PruningSettings;
@@ -168,6 +168,7 @@ export interface Settings {
   keywords: string[];
   auto: boolean;
   goal: boolean;
+  goalPrompt?: string;
   disabledSkills?: string[];
   disabledCommands?: string[];
   disabledTools?: string[];
@@ -248,7 +249,7 @@ export const ROLE_DESCRIPTIONS: Record<string, string> = {
   sisyphus: "统筹任务、委派与执行",
   hephaestus: "深度自主工程执行",
   prometheus: "战略规划",
-  atlas: "计划与任务推进",
+  atlas: "执行本会话已批准的 DSH 计划",
   oracle: "只读架构咨询",
   explore: "代码库探索",
   librarian: "外部资料及源码查询",

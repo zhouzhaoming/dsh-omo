@@ -2,7 +2,7 @@
 import json, os, re, subprocess, sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import read_text, txt, send
+from native_ui import launch_browser, read_text, txt, send
 
 home = Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
@@ -37,7 +37,7 @@ def wait_for_root_turn(number):
     """, str(number)], check=True, timeout=25)
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="msedge",headless=True)
+    browser = launch_browser(pw)
     p = browser.new_page(viewport={'width':1480,'height':1030},locale='zh-CN')
     p.set_default_timeout(15000)
     p.goto(url)

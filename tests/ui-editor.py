@@ -2,14 +2,14 @@
 import json, os, re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import read_text, txt
+from native_ui import launch_browser, read_text, txt
 
 home=Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
 assert home.resolve().parent == Path(os.environ['TEMP']).resolve()
 url=re.search(r'http://127\.0\.0\.1:18742/\?token=[A-Za-z0-9_-]+',read_text(home/'log.out')+read_text(home/'log.err'))[0]
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel="msedge",headless=True)
+    browser=launch_browser(pw)
     p=browser.new_page(viewport={'width':1440,'height':960},locale='zh-CN')
     p.set_default_timeout(9000)
     def open_settings():
@@ -71,22 +71,44 @@ with sync_playwright() as pw:
         txt(p,'继续').wait_for()
         open_settings()
         expect(row("sisyphus")).to_have_count(1)
+        header = panel.locator('.omo-aux-header')
+        for width in (1440, 760):
+            p.set_viewport_size({'width':width,'height':960})
+            header.screenshot(path=str(home/f'header-{width}.png'))
+            label, action = header.evaluate("el => ['.omo-muted','button'].map(s=>el.querySelector(s).getBoundingClientRect().toJSON())")
+            assert action['x'] - label['x'] - label['width'] >= 12
+            assert abs(action['y']+action['height']/2-label['y']-label['height']/2) <= 1
+        p.set_viewport_size({'width':1440,'height':960})
         names = {"sisyphus":"西西弗斯", "hephaestus":"赫淮斯托斯",
                  "prometheus":"普罗米修斯", "atlas":"阿特拉斯"}
-        for key, name in names.items():
+        auxiliary = {"oracle":"神谕者", "explore":"探索者", "librarian":"图书馆员",
+                     "multimodal-looker":"多模态观察者", "metis":"墨提斯",
+                     "momus":"摩墨斯", "sisyphus-junior":"小西西弗斯"}
+        for key, name in {**names, **auxiliary}.items():
             item = row(key)
             expect(item.locator(".omo-muted")).to_have_text(name)
-            expect(item.locator(".omo-title strong")).to_have_text(key.capitalize())
-            item.locator(".omo-title .omo-help button").hover()
+            expect(item.locator(".omo-title strong")).to_have_text(key.title())
+            help_button = item.locator(".omo-title strong + .omo-help button")
+            expect(help_button).to_have_accessible_name(key.title() + " 智能体说明")
+            help_button.hover()
             tip = item.get_by_role("tooltip")
             expect(tip).to_be_visible()
             assert len(tip.inner_text()) > 35 and re.search(r"[一-龥]",tip.inner_text())
             expect(panel.get_by_role("tooltip")).to_have_count(1)
             if key=="hephaestus": image("main-roles")
+        row("sisyphus-junior").scroll_into_view_if_needed()
+        row("oracle").locator(".omo-help button").focus()
+        expect(row("oracle").get_by_role("tooltip")).to_contain_text("架构")
+        image("auxiliary-roles")
         p.keyboard.press("Escape")
         expect(panel.get_by_role("tooltip")).to_have_count(0)
         expect(button(panel,"删除")).to_have_count(0)
         add('review-helper')
+        expect(row("review-helper").locator(".omo-title strong")).to_have_text("review-helper")
+        expect(row("review-helper").locator(".omo-muted")).to_have_text("核对员")
+        row("review-helper").locator(".omo-help button").hover()
+        expect(row("review-helper").get_by_role("tooltip")).to_have_text("核对原始数据")
+        p.keyboard.press("Escape")
         button(row("review-helper"),"设置").click()
         dialog.get_by_label("显示名称",exact=True).fill("不应保存")
         p.keyboard.press("Escape")
@@ -107,7 +129,8 @@ with sync_playwright() as pw:
         prompt=dialog.get_by_label("提示词",exact=True)
         base=prompt.input_value()
         tip=dialog.get_by_role("tooltip")
-        dialog.locator('.omo-help button').hover()
+        button(dialog,"默认提示词（中文）").hover()
+        expect(tip).to_contain_text("{{omo.default}}")
         expect(tip).to_contain_text("自主任务")
         image("category-default")
         p.keyboard.press("Escape")
@@ -115,7 +138,7 @@ with sync_playwright() as pw:
         dialog.locator('select').first.select_option(label='OMO model variant fixture')
         assert prompt.input_value()!=base
         prompt.hover()
-        dialog.locator('.omo-help button').hover()
+        button(dialog,"默认提示词（中文）").hover()
         expect(tip).to_contain_text("编排者")
         prompt.fill("DSH_QA_EDITED")
         dialog.locator("select").first.select_option(label="OMO reasoning fixture")
@@ -132,7 +155,7 @@ with sync_playwright() as pw:
         finish("取消")
         add('review-topic')
         button(row('review-topic'),'设置').click()
-        dialog.locator('.omo-help button').hover()
+        button(dialog,"默认提示词（中文）").hover()
         expect(tip).to_contain_text("核对来源。")
         finish("取消")
         p.reload()
@@ -142,16 +165,22 @@ with sync_playwright() as pw:
         tab(1)
         expect(row('review-topic')).to_have_count(1)
         tab(2)
+        expect(panel.locator(".omo-prompt-layout")).to_contain_text("中英文预览均显示模板变量")
         edit=panel.get_by_label("系统提示词",exact=True)
         panel.locator('.omo-original summary').click()
         content=panel.locator('.omo-original pre')
         original=edit.input_value()
+        assert "## Intent Gate" in original and original.endswith("{{omo.environment}}")
+        assert "deepseek-v4-pro" not in original
         expect(content).to_have_text(original)
         edit.fill("草稿不被覆盖")
         lang=panel.locator('.omo-language button')
         lang.first.focus()
         p.keyboard.press('ArrowRight')
-        expect(content).to_contain_text("编程智能体")
+        expect(content).to_contain_text("为什么叫西西弗斯")
+        expect(content).to_contain_text("{{system.workstation}}")
+        expect(content).to_contain_text("{{omo.environment}}")
+        assert "deepseek-v4-pro" not in content.inner_text()
         expect(edit).to_have_value("草稿不被覆盖")
         edit.fill(original)
         image("prompt")
@@ -161,13 +190,20 @@ with sync_playwright() as pw:
         expect(edit).to_have_value("草稿不被覆盖")
         edit.fill(original)
         lang.last.click()
-        roles=panel.locator(".omo-list button")
+        roles=panel.locator(".omo-list button").filter(has_not_text="Goal 目标增强")
         expect(roles).to_have_count(12)
         for b in roles.all():
             b.click()
             expect(content).to_contain_text(re.compile(r'[一-龥]'))
         expect(content).to_have_text("核对来源。")
+        expect(panel.locator(".omo-prompt-layout")).to_contain_text("还原此智能体的原始正文")
         tab(0)
+        p.set_viewport_size({'width':390,'height':720})
+        row("multimodal-looker").locator(".omo-help button").hover()
+        expect(row("multimodal-looker").get_by_role("tooltip")).to_be_visible()
+        assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth")
+        p.keyboard.press("Escape")
+        p.set_viewport_size({'width':1440,'height':960})
         remove('review-helper')
         tab(2)
         expect(roles).to_have_count(11)
@@ -175,7 +211,7 @@ with sync_playwright() as pw:
         tab(1)
         p.set_viewport_size({'width':500,'height':640})
         button(row('visual-engineering'),'设置').click()
-        dialog.locator('.omo-help button').focus()
+        button(dialog,"默认提示词（中文）").focus()
         expect(tip).to_be_visible()
         p.keyboard.press('PageDown')
         assert tip.evaluate("t=>t.scrollTop>0 && t.getBoundingClientRect().left>=0 && t.getBoundingClientRect().right<=window.innerWidth")
@@ -191,7 +227,7 @@ with sync_playwright() as pw:
         tab(1)
         expect(panel.locator('.omo-row')).to_have_count(8)
         expect(row("deep").get_by_label("推理等级")).to_have_value("low")
-        (home/"editor.json").write_text(json.dumps(dict(roles=11,categories=8,primaryNames=names,deleted=['review-topic','review-helper'],defaultRestored=True,effort="low",draftPreserved=True,language="zh-CN",keyboard=True,narrow=True),indent=2)+"\n",encoding="utf8")
+        (home/"editor.json").write_text(json.dumps(dict(roles=11,categories=8,primaryNames=names,auxiliaryNames=auxiliary,deleted=['review-topic','review-helper'],defaultRestored=True,effort="low",draftPreserved=True,language="zh-CN",keyboard=True,narrow=True),indent=2)+"\n",encoding="utf8")
         print("Verified modal lifecycle, both removals, prompt defaults, bilingual preview, effort and reload.")
     except Exception:
         image("failure")

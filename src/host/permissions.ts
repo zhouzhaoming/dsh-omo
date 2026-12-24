@@ -1,7 +1,7 @@
 import type { PermissionAction, Permissions } from "../config.ts";
 import { isDeepStrictEqual } from "node:util";
 import { isAbsolute } from "node:path";
-import type { PlanFS } from "./plans.ts";
+import type { WorkspaceFS } from "./files.ts";
 
 interface ScopeCall {
   name: string;
@@ -55,7 +55,7 @@ function paths({ name, arguments: args }: ScopeCall): string[] | undefined {
 // guessed local equivalence for a remote host or unrecognized patch syntax.
 export async function outsideWorkspace(
   exec: ScopeCall,
-  fs: Pick<PlanFS, "resolve" | "contains"> | undefined,
+  fs: Pick<WorkspaceFS, "resolve" | "contains"> | undefined,
   cwd?: string,
 ) {
   const names = paths(exec);

@@ -2,18 +2,27 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { roleIds, categoryIds, ROLE_IDS, CATEGORY_IDS } from "../src/config.ts";
+import {
+  roleIds,
+  categoryIds,
+  ROLE_IDS,
+  ROLE_DESCRIPTIONS,
+  CATEGORY_IDS,
+} from "../src/config.ts";
 import {
   categoryInfo,
+  roleInfo,
   custom,
   removeItem,
   references,
   itemChange,
   defaultsFor,
+  editableRole,
   promptPair,
 } from "../src/client/settings.ts";
 import source from "../src/upstream/defaults.json" with { type: "json" };
 import zh from "../src/client/originals.zh-CN.json" with { type: "json" };
+import { rolePrompt } from "../dist/upstream.js";
 
 const empty = { roles: {}, categories: {} };
 const model = {
@@ -21,6 +30,42 @@ const model = {
   model: "gpt-6.2-sol-reverse",
   reasoningEffort: "medium",
 };
+
+test("role translations and detailed help follow the role even when its mode changes", () => {
+  for (const id of ROLE_IDS) {
+    const info = roleInfo(id);
+    assert.match(info.name, /^\p{Script=Han}+$/u, id);
+    assert.ok(info.description.length > 35, id);
+    assert.deepEqual(
+      roleInfo(id, { description: ROLE_DESCRIPTIONS[id] }, true),
+      info,
+    );
+    assert.equal(
+      roleInfo(id, { description: "自定义说明" }).description,
+      "自定义说明",
+    );
+  }
+  assert.deepEqual(
+    roleInfo("reviewer", { name: " 核对员 ", description: "核对原始数据" }),
+    { name: "核对员", description: "核对原始数据" },
+  );
+  assert.equal(
+    roleInfo("reviewer", { name: "reviewer" }).name,
+    "自定义辅助智能体",
+  );
+  assert.match(roleInfo("reviewer").description, /尚未填写说明/);
+});
+
+test("preview keeps the variable while the builder uses the live model and preset", () => {
+  const identity = (text) => JSON.parse(text.match(/^Model: (.+)$/m)[1]);
+  const preview = promptPair("roles", "oracle", { model }, model);
+  assert.ok(preview.source.includes("## Intent Gate"));
+  assert.ok(preview.source.includes("{{model.provider}}"));
+  assert.deepEqual(
+    identity(rolePrompt("oracle", model.provider + "/" + model.model)),
+    { provider: model.provider, id: model.model, preset: "gpt-6.2" },
+  );
+});
 
 function translated({ source, zh }, name) {
   assert.ok(zh, name);
@@ -40,7 +85,7 @@ function translated({ source, zh }, name) {
       assert.match(rendered[i], /\p{Script=Han}/u, name + " " + i);
   }
 }
-test("all built-in roles pair the unchanged English original with the corresponding localized copy", () => {
+test("all built-in previews share the editable template variables in both languages", () => {
   const bytes = readFileSync(
     new URL("../src/upstream/defaults.json", import.meta.url),
     "utf8",
@@ -53,7 +98,16 @@ test("all built-in roles pair the unchanged English original with the correspond
   assert.deepEqual(Object.keys(zh.roles).sort(), [...ROLE_IDS].sort());
   for (const id of roleIds(empty)) {
     const pair = promptPair("roles", id, { prompt: "my override" });
-    assert.equal(pair.source, source.roles[id]);
+    assert.equal(pair.source, editableRole(id));
+    const tokens = (text) => text.match(/\{\{\w+\.\w+\}\}/g) ?? [];
+    assert.deepEqual(tokens(pair.zh), tokens(pair.source), id);
+    for (const text of [pair.source, pair.zh])
+      assert.doesNotMatch(
+        text,
+        /\{\{omo\.modelCore\}\}|deepseek-v4-pro|gpt-5\.5|Windows_NT|Intel\(R\)|ref="[a-f0-9]{16}"/i,
+        id,
+      );
+    translated({ source: source.roles[id], zh: zh.roles[id] }, id);
     translated(pair, id);
   }
 });

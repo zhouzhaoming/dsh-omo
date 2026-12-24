@@ -50,7 +50,7 @@ try {
   if ($LASTEXITCODE) {throw 'Bundle installation failed.'}
   $cases = @('GLOB','GREP','EDIT','EDIT_ERROR','NOTEPAD_DENY','UNREAD_WRITE','READ_WRITE','GOAL_CREATE','GOAL_GET','PLANNER_ALLOW','PLANNER_DENY','DELEGATE','ATLAS','MODEL_CATEGORY','INVALID','TODO','FALLBACK','AUTO_OFF','SKILL_DEBUGGING','HEPHAESTUS_BLOCKED','DISABLED_KEYWORD','DISABLED_HOOK','EXPANSION_FILTER','MODEL_CHAIN')
   if ($ExtraOnly) { $cases = @() }
-  $cases += @('PERMISSIONS','PERMISSION_MENTION','REMINDERS','NO_REMINDERS','PLAN_FORMAT','MCP_JSON')
+  $cases += @('PERMISSIONS','PERMISSION_MENTION','REMINDERS','NO_REMINDERS','MCP_JSON')
   $cases += @('HEPHAESTUS_OVERRIDE','SISYPHUS_DISABLED','DENIED_PROVIDER','LIMITED','ROLE_CATEGORY','BUDGET','ROTATE','EMPTY','FALLBACK_OPTIONS','PROJECT','JOB_OUTPUT','JOB_CANCEL','IMAGE','MCP_GROUP','MCP_RESTRICTED','MCP_NATIVE','MCP_CHILD','MCP_ERR')
   $mcp = (Join-Path $PSScriptRoot 'mcp-fixture.mjs').Replace('\','/').Replace("'","''")
   $node = (Get-Command node.exe).Source.Replace('\','/').Replace("'","''")
@@ -162,8 +162,8 @@ try {
       if (Select-String -Path "$work\$tag.err" -SimpleMatch 'did not activate' -Quiet) { throw "DSH plugin failed to activate during $tag." }
     }
     if (-not $ExtraOnly) {
-    if (Test-Path 'omo-test-deny.ts') { throw 'Prometheus wrote outside the plan directory.' }
-    if (-not (Test-Path '.omo\plans\test.md')) { throw 'Prometheus could not create the plan.' }
+    if (Test-Path 'omo-test-deny.ts') { throw 'Prometheus wrote to the workspace.' }
+    if (Test-Path '.omo\plans\test.md') { throw 'Prometheus wrote a legacy file plan.' }
     if ((Get-Content -LiteralPath 'fixture-edit.txt' -Raw).Trim() -ne 'OMO_AFTER') {throw 'DSH edit did not replace the test line.'}
     if ((Get-Content -LiteralPath '.omo\notepads\test\learnings.md' -Raw).Trim() -ne 'PRESERVE') {throw 'Notepad history was overwritten.'}
     if ((Get-Content -LiteralPath 'fixture-guard.txt' -Raw).Trim() -ne 'PRESERVE') {throw 'An unread file was overwritten.'}

@@ -9,7 +9,6 @@ export function sessionTool(
   name: string,
   service: SessionReader,
   owner: Header,
-  reviewOf?: (id: string) => unknown,
 ) {
   const byId = name === "session_info" || name === "session_read";
   return defineTool({
@@ -21,8 +20,7 @@ export function sessionTool(
         {
           session_list:
             "List recent main sessions. Optional from_date and to_date in ISO format.",
-          session_info:
-            "Get session status, turn counts, activity dates and any stored review for your own Momus child.",
+          session_info: "Get session status, turn counts and activity dates.",
           session_read:
             "Read user-facing messages. Optionally include todos and tool names.",
           session_search:
@@ -78,13 +76,7 @@ export function sessionTool(
         args as Args,
         exec.signal,
       );
-      const review =
-        name === "session_info" && args.session_id
-          ? reviewOf?.(args.session_id)
-          : undefined;
-      const body = JSON.stringify(
-        review ? { ...value, momusReview: review } : value,
-      );
+      const body = JSON.stringify(value);
       return body.length > 48000
         ? JSON.stringify({ truncated: true, excerpt: body.slice(0, 48000) })
         : body;

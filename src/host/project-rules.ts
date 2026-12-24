@@ -12,7 +12,7 @@ import {
   getApplyPatchTargetPaths,
   appendInjectedRulesToOutput,
 } from "@dsh-omo/upstream";
-import type { PlanFS } from "./plans.ts";
+import type { WorkspaceFS } from "./files.ts";
 type RuleFile = {
   source: string;
   realPath: string;
@@ -90,7 +90,7 @@ export class ProjectRules {
     }
   }
   private async candidates(
-    fs: PlanFS,
+    fs: WorkspaceFS,
     cwd: string,
     folder: string,
     signal: AbortSignal,
@@ -195,7 +195,7 @@ export class ProjectRules {
     return scan;
   }
   async inject(
-    fs: PlanFS,
+    fs: WorkspaceFS,
     cwd: string,
     session: Session,
     files: string[],

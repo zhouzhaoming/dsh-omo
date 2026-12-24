@@ -707,7 +707,7 @@ test("all upstream skills match native tool content including retained full outp
 });
 test("all command entries dispatch through DSH, including native goal and Atlas selection", () => {
   const commands = cases.flatMap((c) => c.commands);
-  for (const name of Object.keys(builtinCommands()))
+  for (const name of ["goal", "stop-continuation", ...Object.keys(builtinCommands())])
     assert.ok(
       commands.some(
         (c) =>

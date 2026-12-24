@@ -33,16 +33,20 @@ for await (const line of createInterface({ input: process.stdin })) {
       })),
     };
   } else if (method === "tools/call" && names.includes(params.name)) {
-    const failed = ["error", "json-error"].includes(params.arguments.query);
+    const failed = ["error", "json-error", "rate"].includes(
+      params.arguments.query,
+    );
     const text =
-      params.arguments.query === "json-error"
-        ? "Invalid JSON in tool arguments"
-        : "OMO_MCP_" +
-          (failed ? "ERROR" : "OK") +
-          " " +
-          server +
-          " " +
-          params.name;
+      params.arguments.query === "rate"
+        ? "HTTP 429 Too Many Requests"
+        : params.arguments.query === "json-error"
+          ? "Invalid JSON in tool arguments"
+          : "OMO_MCP_" +
+            (failed ? "ERROR" : "OK") +
+            " " +
+            server +
+            " " +
+            params.name;
     result = { content: [{ type: "text", text }], isError: failed };
   } else if (method === "ping") {
     result = {};

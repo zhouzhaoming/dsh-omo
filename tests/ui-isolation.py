@@ -2,14 +2,14 @@
 import json, os, re, time
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import read_text, txt, send
+from native_ui import launch_browser, read_text, txt, send
 
 home = Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
 assert home.resolve().parent == Path(os.environ['TEMP']).resolve()
 url = re.search(r'http://127\.0\.0\.1:18742/\?token=[A-Za-z0-9_-]+',read_text(home/'log.out')+read_text(home/'log.err'))[0]
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="msedge",headless=True)
+    browser = launch_browser(pw)
     p = browser.new_page(viewport={'width':1480,'height':1030},locale='zh-CN')
     p.set_default_timeout(15000)
     p.goto(url)
@@ -33,7 +33,8 @@ with sync_playwright() as pw:
         page.wait_for_timeout(700)
         rows=[r for r in map(json.loads,read_text(home/"fixture.jsonl").splitlines()) if r.get("tag")==key]
         assert rows,key
-        return [{"omo":"omo_mcp" in r["tools"],"lsp":"mcp__lsp__status" in r["tools"],"model":r["model"]} for r in rows]
+        return [{"omo":"omo_mcp" in r["tools"],"lsp":"mcp__lsp__status" in r["tools"],"model":r["model"],
+                 "remote":[n for n in r["tools"] if n.startswith(("mcp__websearch__", "mcp__context7__", "mcp__grep_app__"))]} for r in rows]
     evidence={"first":request(p,"A")}
     b=browser.new_page(viewport={"width":1480,"height":1030},locale="zh-CN")
     b.goto(url)
@@ -51,6 +52,7 @@ with sync_playwright() as pw:
     for k in ["first","second"]:
         assert not evidence[k][0]["lsp"] and evidence[k][-1]["lsp"]
     assert not evidence["off"][0]["omo"] and not evidence["off"][0]["lsp"]
+    assert not evidence["off"][0]["remote"]
     assert evidence["firstStillOn"][0]["lsp"]
     assert evidence["reopen"][0]["omo"] and not evidence["reopen"][0]["lsp"]
     (home/"isolation.json").write_text(json.dumps(evidence,indent=2))

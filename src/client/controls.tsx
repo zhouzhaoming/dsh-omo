@@ -1,13 +1,29 @@
 import * as React from "react";
+import { highlightVariables } from "./variable-hover";
 
 export const controlStyles = `
-.omo-category-row{grid-template-columns:minmax(175px,1fr) minmax(225px,2.25fr) auto}
+.omo-code-area{position:relative;min-width:0}
+.omo-code-area textarea{display:block}
+.omo-code-area>div{position:absolute;inset:1px;box-sizing:border-box;overflow:hidden;pointer-events:none;user-select:none;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;font:inherit;font-weight:400;line-height:1.6;padding:7px 10px}
+.omo-token{border-radius:4px;color:var(--dsw-alias-text-brand,#235ecc);background:rgba(66,127,252,.16);cursor:help}
+.omo-code-area .omo-token{color:transparent;background:rgba(66,127,252,.19)}
+.omo-page .omo-value-tip pre{background:rgba(66,127,252,.12);color:var(--dsw-alias-text-brand,#235ecc);font-weight:550;border-left:3px solid currentColor}
+.omo-value-tip{position:fixed;inset:auto;margin:0;padding:12px 15px;width:min(415px,calc(100vw - 20px));max-height:min(360px,45vh);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;user-select:text;background:var(--dsw-alias-surface-primary,#fff);color:var(--dsw-alias-text-primary,#20242b);border:1px solid var(--dsw-alias-border-secondary,#dde1e7);border-radius:10px;box-shadow:0 5px 26px #12234222;font-size:13px;line-height:1.6}
+.omo-value-tip strong{color:var(--dsw-alias-text-brand,#3570d7)}
+.omo-value-tip small{display:block;margin:8px 0 3px;opacity:.75}
+.omo-value-tip pre{font:inherit;background:var(--dsw-alias-surface-secondary,#eff1f3);padding:7px 9px;border-radius:6px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.omo-editable{grid-template-columns:minmax(155px,calc((100% - 12px) / 3)) minmax(0,1fr) auto}
 .omo-row .omo-title,.omo-caption{display:flex;align-items:center;gap:6px}
+.omo-prompt-heading{justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.omo-prompt-heading h3{margin:0;overflow-wrap:anywhere}
+.omo-caption .omo-insert{width:105px;padding:5px 8px}
+.omo-field>.omo-caption>.omo-caption{margin-left:auto}
+.omo-variable{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:center;gap:8px}
+.omo-variable textarea{resize:vertical}
+@media(max-width:520px){.omo-variable{grid-template-columns:minmax(0,1fr) auto}.omo-variable textarea{grid-row:2;grid-column:1/-1}}
 .omo-row .omo-title strong,.omo-row .omo-muted,.omo-dialog h3,.omo-dialog p{overflow-wrap:anywhere}
-.omo-category-row .omo-muted,.omo-primary-row .omo-muted{margin-top:3px}
-@media(min-width:741px){.omo-primary-row .omo-model{grid-column:2/-1}}
-.omo-row .omo-extra,.omo-controls{display:flex;align-items:center;gap:8px}
-.omo-row .omo-extra{justify-content:space-between}
+.omo-row .omo-muted{margin-top:3px}
+.omo-controls{display:flex;align-items:center;gap:8px}
 .omo-button.omo-primary{background:var(--dsw-alias-text-brand,#366fe0);border-color:transparent;color:white;padding-inline:18px}
 .omo-button.omo-primary:hover,.omo-button.omo-danger:hover{filter:brightness(.94)}
 .omo-button.omo-delete{color:var(--dsw-alias-text-danger,#ba3b39);border-color:transparent}
@@ -48,8 +64,8 @@ dialog.omo-confirm{width:min(430px,calc(100vw - 32px))}
 .omo-language button[aria-selected=true]{font-weight:550;color:var(--dsw-alias-text-brand,#3570d7);background:var(--dsw-alias-surface-primary,#fff);box-shadow:0 1px 4px #17213214}
 .omo-original pre{font:inherit;line-height:1.7;border-top:1px solid var(--dsw-alias-border-secondary,#dde1e7);margin:0;padding:14px;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;max-height:42vh;overflow:auto;overscroll-behavior:contain;tab-size:2}
 .omo-page:has(dialog[open]){overflow:hidden}
-@media(max-width:740px){.omo-row.omo-category-row{grid-template-columns:minmax(0,1fr) auto}.omo-category-row .omo-model{grid-column:1/-1;grid-row:2}.omo-category-row .omo-extra{grid-column:2;grid-row:1}.omo-row:not(.omo-category-row){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.omo-dialog header,.omo-dialog footer,.omo-dialog-body{padding:14px 16px}}
-@media(max-width:480px){.omo-dialog-body .omo-fields{grid-template-columns:minmax(0,1fr)}.omo-dialog footer{gap:4px}.omo-category-row .omo-controls{gap:2px}.omo-page .omo-button{padding:6px 8px}.omo-row:not(.omo-category-row){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:740px){.omo-row{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.omo-editable{grid-template-columns:minmax(0,1fr) auto}.omo-editable .omo-model{grid-column:1/-1;grid-row:2}.omo-controls{grid-column:2;grid-row:1}.omo-dialog header,.omo-dialog footer,.omo-dialog-body{padding:14px 16px}}
+@media(max-width:480px){.omo-dialog-body .omo-fields{grid-template-columns:minmax(0,1fr)}.omo-dialog footer{gap:4px}.omo-controls{gap:2px}.omo-page .omo-button{padding:6px 8px}.omo-row:not(.omo-editable){grid-template-columns:minmax(0,1fr)}}
 `;
 
 export function Dialog({
@@ -255,7 +271,7 @@ export function Help({
         onMouseDown={(e) => e.preventDefault()}
       >
         {wide && <strong>{name}</strong>}
-        {children}
+        {highlightVariables(children)}
       </span>
     </span>
   );
@@ -326,11 +342,13 @@ export function Original({
         aria-labelledby={id + Number(chinese)}
         lang={chinese ? "zh-CN" : "en"}
       >
-        {!source
-          ? "尚未设置原始提示词。"
-          : chinese
-            ? zh || "尚未提供中文译文，可在自定义智能体设置中填写。"
-            : source}
+        {highlightVariables(
+          !source
+            ? "尚未设置原始提示词。"
+            : chinese
+              ? zh || "尚未提供中文译文，可在自定义智能体设置中填写。"
+              : source,
+        )}
       </pre>
     </details>
   );

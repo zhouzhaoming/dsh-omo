@@ -2,6 +2,8 @@
 
 以项目锁定的 OmO 5.1.164（`47bb0e9d`）为基准。本次验收基于 DSH 0.3.0-rc.4 及 0.7.0 安装包，未修改日常配置。MCP 栏勾选表示实际服务调用成功。技能栏勾选表示 DSH 的 skill 工具已成功返回对应技能，最后一列列出技能用途。技能加载与真实模型完成整项业务任务分开记录。
 
+> 当前版本的注册方式、已有服务复用、关闭范围与检索错误处理见[配置指南](../docs/configuration.md)。以下 0.7.0 和 0.7.8 的结果为历史记录，部分原始附件仅保存在本地。
+
 ## MCP
 
 上游[全局 MCP 注册表](https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/mcp/index.ts)提供前四项。[Playwright 技能](https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/skills-loader-core/src/features/builtin-skills/skills/playwright-mcp-skill.ts)另带一个按需使用的服务。
@@ -37,13 +39,24 @@
 
 ## 接入与退出
 
-- [x] 插件随包提供技能模板和 MCP 服务预设。优先复用同名 DSH 服务，缺少的服务通过 DSH 原生客户端按会话接入。服务所需的本机依赖、凭据和授权由 DSH 管理。依赖缺失时明确显示原因。
+- [x] 桌面版启动时向 DSH 注册随包技能和三项远程 MCP，LSP 和 Playwright 保持会话隔离。优先复用已有的同名服务及 Exa 常用别名。服务所需的本机依赖、凭据和授权由 DSH 管理。
+- [x] 通过 `npm run test:search` 使用本地测试服务验证 Librarian 的首次请求、显式搜索提供商、401 后换用 Exa、429 后暂停调用及 OMO 关闭状态。
 - [x] 主代理和获授权的子代理均可按需加载技能。只把本次选中的技能正文传给执行者。禁用项和只读角色不得通过技能绕过权限。
 - [x] 对已存在的同名技能或服务验证优先级，不覆盖用户配置，不重复注册。保留单项禁用能力。
 - [x] 同时打开两个会话，在其中一个关闭 OMO。验证该会话停止 OMO 注入，另一会话的 LSP 仍可正常使用。另用单元测试核验释放时不操作已有服务。
 
 
 ## 实测证据
+
+### 0.7.8 桌面版
+
+- [x] `npm run test:search` 在隔离配置中验证 DSH 全局目录和当前角色目录、已有 Exa 复用、指定搜索提供商、模拟 401 和 429、关闭 OMO 和禁用服务。通过 `/omo status` 核对 11 个默认技能和一个兼容别名。
+- [x] `npm run test:livepresets` 中的 Librarian 首次请求直接使用 Exa 检索 TypeScript 文档。Context7 查询 React 文档，grep.app 返回公开仓库和文件路径。Exa 与 grep.app 初次受限流，稍后复测通过。
+- [x] 另用 AnySearch 0.2.0 在隔离的 DSH 配置中匿名查询 TypeScript 文档，原生 `web_search` 返回 10 个链接。以上联网测试使用本地模拟模型驱动真实工具调用。
+- [x] 两个 DSH 会话同时运行时，关闭其中一个的 OMO 会移除该会话中由插件提供的远程工具，另一个会话保留远程工具和自己的 LSP。再次打开 OMO 可以恢复远程工具。
+- [x] TypeScript 类型检查、162 项单元测试及 79 项历史记录校验通过。安装包与本机插件目录的 20 个文件逐一比对一致。
+
+### 历史版本
 
 - [安装包和文件摘要](release/dsh-omo-0.7.0-validation.json)记录 10 组 DSH 测试。140 项单元测试通过。历史全量移植的 492 项与 0.6.1 性能数据仅供参考。
 - [远程调用](release/livepresets-0.7.0.json)实测 Exa、Context7、grep.app。仅发送公开技术查询。本地 [LSP、Edge 和 14 份技能模板](release/presets-0.7.0.json)通过 13 个会话验证。Playwright MCP 使用本机已安装的 0.0.88，插件提供预设，安装包不包含浏览器及其 MCP 可执行程序。
@@ -53,4 +66,4 @@
 
 ## 使用与复测
 
-见 [README](../README.md) 的接入条件。使用 npm run test:presets、npm run test:livepresets 和 npm run test:skillmcp 分开运行。可用 node tests/verify-delivery.mjs 在本地核对安装包和验收文件。
+详见[开发与验证](../docs/development.md)。使用 `npm run test:search`、`npm run test:presets` 和 `npm run test:skillmcp` 分别验证搜索、预设与技能工具。`npm run test:livepresets` 会访问外部服务。

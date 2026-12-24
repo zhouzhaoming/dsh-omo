@@ -91,17 +91,37 @@ test("custom role and category use exact native model selections", () => {
   assert.doesNotThrow(() => Config({ roles: { reviewer: { model } } }));
 });
 
-test("original keyword and command definitions are retained", () => {
+test("OmO keywords and skills remain available without the legacy file executor", () => {
   assert.ok(
     detectKeywordsWithType("ulw fix the bug").some(
       (x) => x.type === "ultrawork",
     ),
   );
   assert.equal(detectKeywordsWithType("`ulw`").length, 0);
-  assert.equal(Object.keys(builtinCommands()).length, 7);
+  assert.deepEqual(Object.keys(builtinCommands()).sort(), [
+    "handoff",
+    "hyperplan",
+    "refactor",
+    "remove-ai-slops",
+  ]);
   const skills = builtinSkills();
   assert.equal(skills.length, 15);
   assert.ok(skills.every((skill) => skill.template.length > 100));
+});
+
+test("only prompt commands ship templates, and DSH teams use inline specs", () => {
+  const regular = builtinCommands();
+  const team = builtinCommands(true);
+  for (const catalog of [regular, team]) {
+    for (const { template } of Object.values(catalog)) {
+      assert.match(template, /\$ARGUMENTS/);
+      assert.doesNotMatch(template, /~\/\.omo\/|ulw-execute|boulder\.json/i);
+    }
+  }
+  for (const name of ["refactor", "remove-ai-slops"]) {
+    assert.doesNotMatch(regular[name].template, /team_create\(inline_spec/);
+    assert.match(team[name].template, /team_create\(inline_spec/);
+  }
 });
 
 test("upstream preferences only resolve native catalog identities", () => {

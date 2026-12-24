@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync } from "node:fs";
-import { realpath, stat } from "node:fs/promises";
-import { dirname } from "node:path";
+import { constants, createReadStream, existsSync } from "node:fs";
+import { access, realpath, stat } from "node:fs/promises";
+import { basename, dirname, isAbsolute } from "node:path";
 import { Readable, type Writable } from "node:stream";
 import type { Settings } from "../config.ts";
 import {
@@ -12,10 +12,54 @@ import {
   sendAndCloseStdin,
 } from "@dsh-omo/upstream";
 
-// Only the official 0.8.0 Windows x64 release. No runtime download, shell,
-// workspace command or legacy OmO directory lookup.
-const approved =
-  "ca6c8cd95784b4bd24db542019cc7e56067175d952f786e8c78851097009579d";
+// SHA-256 of the uncompressed v0.8.0 binaries, not the release archives.
+const releases = new Map<string, readonly [number, string]>([
+  [
+    "win32-x64",
+    [
+      53182976,
+      "ca6c8cd95784b4bd24db542019cc7e56067175d952f786e8c78851097009579d",
+    ],
+  ],
+  [
+    "darwin-x64",
+    [
+      53362404,
+      "19110ef8339e820d8d4ffce34183f15172b6d7ab28d9a75a082d255571fcaa4e",
+    ],
+  ],
+  [
+    "darwin-arm64",
+    [
+      53626448,
+      "e0af0bbfc88880fa3466c36a9cd308fb523db06ffacbabdd5cbecb003abaca5e",
+    ],
+  ],
+  [
+    "linux-x64",
+    [
+      53824128,
+      "9c56f9aba193bb16f7cde6a91872661b52388f71a8d8a47623260c3ed4a6c805",
+    ],
+  ],
+  [
+    "linux-arm64",
+    [
+      53664944,
+      "79c4e022563d1ea6d7dd928ec4a5c8c2246300d21c85c27c110f5d2f9770634e",
+    ],
+  ],
+]);
+export function checkerRelease(platform: NodeJS.Platform, arch: string) {
+  const release = releases.get(platform + "-" + arch);
+  if (!release) return;
+  const [size, sha256] = release;
+  return {
+    name: platform === "win32" ? "comment-checker.exe" : "comment-checker",
+    size,
+    sha256,
+  };
+}
 interface Runtime {
   resolveExecutable(
     name: string,
@@ -37,22 +81,27 @@ interface Runtime {
   };
 }
 async function verified(runtime: Runtime, signal: AbortSignal) {
-  if (process.platform !== "win32" || process.arch !== "x64") return;
+  const approved = checkerRelease(process.platform, process.arch);
+  if (!approved) return;
   const resolved = await runtime.resolveExecutable(
-    "comment-checker.exe",
+    approved.name,
     undefined,
     signal,
   );
-  const local = /^[A-Za-z]:\\.*\\comment-checker\.exe$/i;
-  if (!local.test(resolved)) return;
+  const local = (path: string) =>
+    process.platform === "win32"
+      ? /^[A-Za-z]:\\.*\\comment-checker\.exe$/i.test(path)
+      : isAbsolute(path) && basename(path) === approved.name;
+  if (!local(resolved)) return;
   const file = await realpath(resolved);
-  if (!local.test(file)) return;
+  if (!local(file)) return;
   const info = await stat(file);
-  if (!info.isFile() || info.size !== 53182976) return;
+  if (!info.isFile() || info.size !== approved.size) return;
+  if (process.platform !== "win32") await access(file, constants.X_OK);
   const digest = createHash("sha256");
   for await (const block of createReadStream(file, { signal }))
     digest.update(block);
-  return digest.digest("hex") === approved ? file : undefined;
+  return digest.digest("hex") === approved.sha256 ? file : undefined;
 }
 export function editsFor(
   tool: string,

@@ -60,24 +60,7 @@ export { applyHashlineEditsWithReport } from "@oh-my-opencode/hashline-core/edit
 export { normalizeHashlineEdits } from "@oh-my-opencode/hashline-core/normalize-edits";
 export { HASHLINE_EDIT_DESCRIPTION } from "@omo-source/tools/hashline-edit/tool-description";
 export { LineStream } from "@omo-source/features/monitor/line-stream";
-export {
-  extractSinglePlanPath,
-  extractMomusVerdictBlock,
-  parseMomusVerdict,
-} from "@omo-source/hooks/momus-review-persistence/review-resolution";
 export { createEnvContext } from "@omo-source/agents/env-context";
-export {
-  classifyFinalWaveVerdict,
-  shouldPauseForFinalWaveApproval,
-} from "@omo-source/hooks/atlas/final-wave-approval-gate";
-export { readFinalWavePlanState as finalWaveState } from "@omo-source/hooks/atlas/final-wave-plan-state";
-export {
-  buildOrchestratorReminder,
-  buildFinalWaveApprovalReminder,
-  buildMissingVerdictEscalation,
-  buildRejectedVerdictEscalation,
-  buildStandaloneVerificationReminder,
-} from "@omo-source/hooks/atlas/verification-reminders";
 export { trimToolsToCap } from "@omo-source/plugin/tool-registry-trimming";
 export {
   resolveGateway,
@@ -142,41 +125,25 @@ export {
   detectRepetitiveToolUse,
 } from "@omo-source/features/background-agent/loop-detector";
 export { injectGitMasterConfig } from "@oh-my-opencode/skills-loader-core/features/opencode-skill-loader/git-master-template-injection";
-export {
-  parsePlanChecklist,
-  planTaskRows,
-} from "@oh-my-opencode/boulder-state/plan-checklist";
-export {
-  isWorkStale,
-  DEFAULT_STALE_WORK_THRESHOLD_MS,
-} from "@oh-my-opencode/boulder-state/storage/stale-work";
-export { formatDurationHuman } from "@oh-my-opencode/utils/format-duration";
-export { BOULDER_COMPLETE_PROMPT } from "@omo-source/hooks/atlas/system-reminder-templates";
-export { parseUserRequest as parsePlanRequest } from "@omo-source/hooks/ulw-execute/parse-user-request";
 import { createHephaestusAgent } from "@omo-source/agents/hephaestus/agent";
 import { isHephaestusSupportedModel } from "@omo-source/agents/hephaestus/model-support";
 import { buildHephaestusPrompt } from "@omo-source/agents/hephaestus/gpt";
 import { withRefusalRule } from "@omo-source/agents/refusal-rule";
 import { categorizeTools } from "@omo-source/agents/dynamic-agent-prompt-builder";
 import { buildNativeAgentPrompt } from "@omo-source/agents/native-model-prompt";
+export { getNativePromptSource } from "@omo-source/agents/native-model-prompt";
 export { buildSystemContentWithTokenLimit } from "@omo-source/tools/delegate-task/token-limiter";
 export {
   REMINDER_MESSAGE,
   TARGET_TOOLS,
 } from "@omo-source/hooks/agent-usage-reminder/constants";
 export { buildReminderMessage } from "@omo-source/hooks/category-skill-reminder/formatter";
-export {
-  normalizePlanEffort,
-  analyzeStructuredSections,
-  buildWarning as buildPlanWarning,
-} from "@omo-source/hooks/plan-format-validator/hook";
 export { buildRetryGuidance } from "@oh-my-opencode/delegate-core/retry-guidance";
 export { detectDelegateTaskError } from "@oh-my-opencode/delegate-core/retry-patterns";
-import {
-  createAtlasAgent,
-  atlasPromptMetadata,
-} from "@omo-source/agents/atlas/agent";
+import { atlasPromptMetadata } from "@omo-source/agents/atlas/agent";
 import { getPrometheusPrompt } from "@omo-source/agents/prometheus/system-prompt";
+import { atlasStrategy, momusStrategy, planStrategy } from "../mode-prompts";
+import { modelCore } from "../prompt-template";
 import {
   createOracleAgent,
   ORACLE_PROMPT_METADATA,
@@ -197,10 +164,7 @@ import {
   createMetisAgent,
   metisPromptMetadata,
 } from "@omo-source/agents/metis";
-import {
-  createMomusAgent,
-  momusPromptMetadata,
-} from "@omo-source/agents/momus";
+import { momusPromptMetadata } from "@omo-source/agents/momus";
 import { buildSisyphusJuniorPrompt } from "@omo-source/agents/sisyphus-junior/agent";
 import {
   CATEGORY_DESCRIPTIONS,
@@ -208,10 +172,6 @@ import {
   CATEGORY_PROMPT_APPEND_RESOLVERS,
 } from "@omo-source/tools/delegate-task/builtin-categories";
 import { detectKeywordsWithType } from "@omo-source/hooks/keyword-detector/detector";
-export { resolveAllowedFile } from "@omo-source/hooks/prometheus-md-only/path-policy";
-export { PLANNING_CONSULT_WARNING } from "@omo-source/hooks/prometheus-md-only/constants";
-export { NOTEPAD_DIRECTIVE } from "@omo-source/hooks/sisyphus-junior-notepad/constants";
-export { SYSTEM_DIRECTIVE_PREFIX } from "@omo-source/shared/system-directive";
 export {
   EDIT_ERROR_PATTERNS,
   EDIT_ERROR_REMINDER,
@@ -237,7 +197,16 @@ export {
   DEFAULT_SKIP_AGENTS,
 } from "@omo-source/hooks/todo-continuation-enforcer/constants";
 import { createBuiltinSkills } from "@oh-my-opencode/skills-loader-core/features/builtin-skills/skills";
-import { loadBuiltinCommands } from "@omo-source/features/builtin-commands/commands";
+import { HANDOFF_TEMPLATE } from "@omo-source/features/builtin-commands/templates/handoff";
+import { HYPERPLAN_TEMPLATE } from "@omo-source/features/builtin-commands/templates/hyperplan";
+import {
+  REFACTOR_TEMPLATE,
+  REFACTOR_TEAM_MODE_ADDENDUM,
+} from "@omo-source/features/builtin-commands/templates/refactor";
+import {
+  REMOVE_AI_SLOPS_TEMPLATE,
+  REMOVE_AI_SLOPS_TEAM_MODE_ADDENDUM,
+} from "@omo-source/features/builtin-commands/templates/remove-ai-slops";
 import {
   AGENT_MODEL_REQUIREMENTS,
   CATEGORY_MODEL_REQUIREMENTS,
@@ -251,8 +220,20 @@ export const agentMetadata = {
   librarian: LIBRARIAN_PROMPT_METADATA,
   "multimodal-looker": MULTIMODAL_LOOKER_PROMPT_METADATA,
   metis: metisPromptMetadata,
-  momus: momusPromptMetadata,
-  atlas: atlasPromptMetadata,
+  momus: {
+    ...momusPromptMetadata,
+    keyTrigger:
+      "Concrete DSH plan draft ready for review → provide its full text to Momus inline before user approval.",
+  },
+  atlas: {
+    ...atlasPromptMetadata,
+    keyTrigger:
+      "User requests coordinated execution of the approved DSH plan in this session",
+    useWhen: [
+      "The user approved the current DSH plan",
+      ...atlasPromptMetadata.useWhen.slice(1),
+    ],
+  },
 };
 
 export function categoryPrompt(id, model) {
@@ -318,17 +299,13 @@ export function rolePrompt(
         ).prompt ?? ""
       );
     case "prometheus":
-      return getPrometheusPrompt(model);
+      return [modelCore(getPrometheusPrompt(model)), planStrategy.source]
+        .filter(Boolean)
+        .join("\n\n");
     case "atlas":
-      return (
-        createAtlasAgent({
-          model,
-          availableAgents: agents,
-          availableSkills: skills,
-          userCategories: Object.fromEntries(
-            categories.map((c) => [c.name, { description: c.description }]),
-          ),
-        }).prompt ?? ""
+      return buildNativeAgentPrompt(
+        model,
+        withRefusalRule(atlasStrategy.source),
       );
     case "oracle":
       return createOracleAgent(model).prompt ?? "";
@@ -341,7 +318,7 @@ export function rolePrompt(
     case "metis":
       return createMetisAgent(model).prompt ?? "";
     case "momus":
-      return createMomusAgent(model).prompt ?? "";
+      return buildNativeAgentPrompt(model, momusStrategy.source);
     case "sisyphus-junior":
       return [buildSisyphusJuniorPrompt(model, taskSystem), categoryText]
         .filter(Boolean)
@@ -368,7 +345,16 @@ export function builtinSkills() {
         browserProvider === "playwright-cli" && skill.name === "playwright"
           ? "playwright-cli"
           : skill.name;
-      if (!items.has(name)) items.set(name, { ...skill, name });
+      if (!items.has(name)) {
+        const template = skill.template
+          .replace("`/ulw-plan`, `/ulw-execute`, ", "")
+          .replace(/ One exception: inside a `ulw-execute` run,.*$/m, "")
+          .replace(
+            "direct the user to use `/start-work` instead.",
+            "use DSH Plan and submit through exit_plan_mode.",
+          );
+        items.set(name, { ...skill, name, template });
+      }
     }
   }
   const git = items.get("git");
@@ -377,8 +363,57 @@ export function builtinSkills() {
   return [...items.values()];
 }
 
-export const builtinCommands = () =>
-  loadBuiltinCommands(undefined, { teamModeEnabled: true });
+// DSH handles /goal and the host handles /stop-continuation directly. Import
+// only the commands that actually send prompt text to the active model.
+function teamInstructions(text: string) {
+  return text
+    .replace(
+      /^3\. If `~\/\.omo\/teams\/.*$/m,
+      "3. Pass the team specification below directly to DSH. Do not write a configuration file.",
+    )
+    .replace(/^\*\*Team spec\*\* \(.*$/m, "**Team spec**")
+    .replace(
+      /team_create\(teamName="(?:refactor|slop)-squad"\)/g,
+      "team_create(inline_spec=<team specification above>)",
+    )
+    .replace(/^The `~\/\.omo\/teams\/.*$/m, "");
+}
+
+export function builtinCommands(teamMode = false) {
+  const user = "\n\n<user-request>\n$ARGUMENTS\n</user-request>";
+  const session =
+    "\n\n<session-context>\nSession ID: $SESSION_ID\nTimestamp: $TIMESTAMP\n</session-context>";
+  const prompt = (body: string, extra = "") =>
+    "<command-instruction>\n" +
+    body +
+    (teamMode && extra ? "\n" + teamInstructions(extra) : "") +
+    "\n</command-instruction>";
+  return {
+    refactor: {
+      description: "分析重构范围，按计划修改并验证",
+      template: prompt(REFACTOR_TEMPLATE, REFACTOR_TEAM_MODE_ADDENDUM),
+    },
+    "remove-ai-slops": {
+      description: "清理当前分支中的冗余代码并复核改动",
+      template:
+        prompt(REMOVE_AI_SLOPS_TEMPLATE, REMOVE_AI_SLOPS_TEAM_MODE_ADDENDUM) +
+        user,
+    },
+    handoff: {
+      description: "整理当前进展和接续任务所需的上下文",
+      template: prompt(HANDOFF_TEMPLATE) + session + user,
+    },
+    hyperplan: {
+      description: "使用团队模式交叉评审并综合规划方案",
+      template: prompt(
+        HYPERPLAN_TEMPLATE.replace(
+          /If team-mode is unavailable .+$/,
+          "If team tools are unavailable, ask the user to enable teamMode.enabled in DSH's OMO settings.",
+        ),
+      ),
+    },
+  };
+}
 
 export function preferredModel(role, category, available, systemDefault) {
   const requirement = category

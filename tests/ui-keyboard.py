@@ -4,7 +4,7 @@ import os
 import re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import read_text, txt
+from native_ui import launch_browser, read_text, txt
 
 parser = ArgumentParser()
 parser.add_argument('--removed', action='store_true')
@@ -14,7 +14,7 @@ assert re.fullmatch(r'dsh-omo-qa-keys-[a-f0-9-]{8,}', u.name)
 assert u.resolve().parent == Path(os.environ['TEMP']).resolve()
 url=re.search(r'http://127\.0\.0\.1:18742/\?token=[A-Za-z0-9_-]+',read_text(u/'log.out')+read_text(u/'log.err'))[0]
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel="msedge",headless=True)
+    browser=launch_browser(pw)
     p=browser.new_page(viewport={'width':1480,'height':1030},locale='zh-CN')
     p.set_default_timeout(8000)
     p.goto(url)
@@ -84,6 +84,7 @@ with sync_playwright() as pw:
     p.keyboard.press("Enter")
     p.keyboard.type("DSH_QA_KEYS_50")
     save_button()
+    expect(p.locator('.omo-prompt-layout')).to_contain_text("已自定义模板")
     tabs.nth(1).press('Enter')
     expect(tabs.nth(1)).to_have_attribute("aria-selected","true")
     expect(p.locator('.omo-row')).to_have_count(8)
@@ -95,6 +96,7 @@ with sync_playwright() as pw:
     p.keyboard.press('Tab')
     p.keyboard.press('Space')
     expect(edit).to_have_value(base,timeout=15000)
+    expect(p.locator('.omo-prompt-layout')).to_contain_text("默认模板")
     assert edit.input_value()==base
     print('Keyboard save and reset OK',len(base))
     browser.close()

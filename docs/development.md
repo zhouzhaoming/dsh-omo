@@ -1,0 +1,56 @@
+# 构建、测试与发布
+
+[返回首页](../README.md) · [运行机制](architecture.md) · [配置指南](configuration.md)
+
+## 从源码构建
+
+使用 Node.js 26、npm、Git 和系统 `tar`。在检出仓库的根目录依次运行下列命令。Windows、macOS、Linux 的 GitHub Actions 均使用这组步骤。
+
+```powershell
+npm ci --legacy-peer-deps --ignore-scripts
+npm run build
+npm run check
+npm test
+npm run test:records
+npm pack --ignore-scripts --silent
+npm run test:package
+```
+
+- `build` 根据 [上游入口](../src/upstream/entry.ts) 及 LSP 入口生成 `dist/upstream.js` 和 `dist/omo-lsp.mjs`，复制 8 份技能正文，更新提示词预览，再分别打包宿主端和客户端。构建使用仓库中固定的上游代码，无需另行安装 OpenCode。
+- `check` 执行 TypeScript 严格检查，包括未使用的局部变量和形参。单元测试读取部分构建产物，先构建再运行。
+- `test:records` 对脱敏的历史执行记录做回归校验。它不会发起在线请求。旧版基准测试依赖本地完整归档，详见[测试资料](../review/README.md)。
+- `test:package` 检查版本、Bundle 注册、插件说明、技能正文、上游文件清单、文档链接和截图。它核对 `npm pack` 输出中每个文件的路径和内容，打印 SHA-256。检查其他路径时使用 `npm run test:package -- ./path/to/package.tgz`。
+- [兼容性工作流](../.github/workflows/compatibility.yml) 在三个系统上验证构建和打包。该工作流不启动真实 DSH 桌面端。
+
+## 在 DSH 上运行
+
+当前声明支持 DSH `0.3.0-rc.4` 和 `0.3.0-rc.5`。开发类型以 rc.4 为基线。扩大范围前需要重新验证宿主工具、审批记录、重连和实际安装，尤其是审批工具的持久化结果格式。
+
+界面用例需要 DSH CLI、PowerShell 7、Python 3 和 Python Playwright。Windows 使用 Edge，macOS 和 Linux 使用 Playwright Chromium。脚本新建临时 `DSH_HOME`，使用本机回环模拟模型。按顺序运行，避免争用端口 18733 和 18742。
+
+```powershell
+$version = (Get-Content ./package.json -Raw | ConvertFrom-Json).version
+$bundle = "./dsh-omo-$version.tgz"
+npm run test:primary -- -Bundle $bundle
+npm run test:editor -- -Bundle $bundle
+npm run test:templates -- -Bundle $bundle
+npm run test:reconnect -- -Bundle $bundle
+npm run test:plan-goal -- -Bundle $bundle
+```
+
+| 用例 | 核对内容 |
+| --- | --- |
+| `test:primary`、`test:editor` | 切换主角色和关闭 OMO，维护角色与分类、推理等级、译文和默认提示词 |
+| `test:templates`、`test:reconnect` | 变量保存及运行时替换、连接丢失、切换失败、有限重试和手动恢复 |
+| `test:plan-goal` | 原生 Plan 审批和重审、模型恢复、Atlas 子会话、Goal 续行及进程重启 |
+| `test:search`、`test:presets`、`test:skills` | 搜索入口、MCP 服务复用、预置技能和权限 |
+| `test:ulw`、`test:wave` | 最小子会话数、并行批次、多角色分工和续接 |
+
+后两组为 Windows 原生扩展用例，同样可以传入 `-Bundle`。`test:presets` 需要可用的 TypeScript 语言服务器、Edge 和 Playwright MCP。可通过环境变量 `DSH_OMO_PLAYWRIGHT_CLI` 指向现有的 `@playwright/mcp/cli.js`。`test:livepresets` 需要外部网络和对应依赖，不能用模拟结果代替真实服务的可用性。测试日志可能含临时授权链接，勿把原始配置和会话目录提交到 Git。
+
+## 升级上游和发布
+
+1. 核对 [NOTICE](../NOTICE.md) 中的上游提交和许可证。默认构建对比两个 bundle 的实际输入和 [UPSTREAM_FILES.json](../src/upstream/vendor/UPSTREAM_FILES.json)。升级时可将 `OMO_UPSTREAM_SOURCE` 临时指向准备好的上游源码，运行构建后清除该变量。检查清单差异，移除退出构建且没有直接复制用途的文件，再用仓库内源码构建复验。
+2. 同步 `package.json`、锁文件、README 安装地址和中英文插件说明。更新[逐项验收记录](../FEATURE_CHECKLIST.md)，把运行过的用例与历史记录分开。检查 `git diff --check` 和暂存文件，确保只发布公开资料。
+3. 从通过验证的提交生成 GitHub Release，附加 `.tgz` 和 SHA-256 文件。下载公开附件，核对哈希，并在隔离 profile 中安装。插件依赖由 DSH 提供，分发包无需安装构建工具。
+4. [dsh-market](https://github.com/dsh-market/dsh-market) 从 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md) 读取目录。当前条目按版本固定安装包地址。发新版时同步更新目录中 `data/plugins/zhouzhaoming__dsh-omo.yml` 的 `tarball`。截图在本仓库的 [screenshots.json](../screenshots.json) 维护。

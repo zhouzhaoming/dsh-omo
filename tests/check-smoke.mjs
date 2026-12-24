@@ -27,8 +27,8 @@ const events = (l, type) => l.filter((e) => e.type === type).map((e) => e.data);
 const rows = sessions.filter((l) => !l[0].parentSession);
 const children = sessions.filter((l) => l[0].parentSession);
 const extraOnly = process.argv.includes("--extra");
-assert.equal(rows.length, extraOnly ? 24 : 48);
-assert.equal(children.length, extraOnly ? 7 : 12);
+assert.equal(rows.length, extraOnly ? 23 : 47);
+assert.equal(children.length, extraOnly ? 7 : 11);
 const mcp = [
   "mcp__websearch__web_search_exa",
   "mcp__context7__resolve-library-id",
@@ -41,7 +41,6 @@ const expected = {
   PERMISSIONS: "!write,!pwsh,!web_fetch,!subagent,!glob,!grep,read",
   REMINDERS: "glob,glob,glob,glob",
   NO_REMINDERS: "glob,glob,glob,glob",
-  PLAN_FORMAT: "write",
   MCP_JSON: "read,!mcp__context7__query-docs",
   GLOB: "glob",
   GREP: "grep",
@@ -52,10 +51,10 @@ const expected = {
   READ_WRITE: "read,write",
   GOAL_CREATE: "create_goal,update_goal",
   GOAL_GET: "get_goal,update_goal",
-  PLANNER_ALLOW: "write",
+  PLANNER_ALLOW: "!write",
   PLANNER_DENY: "!write",
   DELEGATE: "subagent",
-  ATLAS: "subagent",
+  ATLAS: "!subagent",
   MODEL_CATEGORY: "subagent",
   INVALID: "!subagent",
   TODO: "todo_write",
@@ -133,15 +132,6 @@ for (const l of rows) {
       tag === "REMINDERS" ? 1 : 0,
     );
   }
-  if (tag === "PLAN_FORMAT") {
-    assert.match(notices, /Effort band Medium/);
-    assert.match(notices, /DSH normalized the duration/);
-    assert.match(
-      fs.readFileSync(join(workspace, ".omo/plans/format.md"), "utf8"),
-      /\*\*Effort:\*\* Medium\r?\n/,
-    );
-    assert.match(notices, /malformed labels/);
-  }
   if (tag === "MCP_JSON")
     assert.match(body, /JSON PARSE ERROR - IMMEDIATE ACTION REQUIRED/);
   if (tag === "INVALID")
@@ -170,7 +160,9 @@ for (const l of rows) {
   if (tag === "EDIT_ERROR")
     assert.match(body, /EDIT ERROR - IMMEDIATE ACTION REQUIRED/);
   if (tag === "UNREAD_WRITE") assert.match(body, /before reading/);
-  if (tag === "NOTEPAD_DENY") assert.match(body, /append-only/);
+  if (tag === "NOTEPAD_DENY") assert.match(body, /before reading/);
+  if (tag === "ATLAS")
+    assert.match(body, /Atlas 需要本会话中已批准的 DSH 计划/);
   if (tag === "SKILL_DEBUGGING") assert.match(body, /OMO_NATIVE_SKILL/);
   if (tag === "FALLBACK") {
     assert.deepEqual(ends, ["error", "completed"]);
@@ -293,7 +285,7 @@ for (const l of rows) {
       assert.doesNotMatch(prompt, /OMO_END_OF_CONTEXT/);
       if (tag === "ROLE_CATEGORY") assert.ok(!sent(child).includes("write"));
     }
-  } else if (["DELEGATE", "ATLAS", "MODEL_CATEGORY"].includes(tag)) {
+  } else if (["DELEGATE", "MODEL_CATEGORY"].includes(tag)) {
     assert.equal(owned.length, 1);
     assert.ok(body.includes(owned[0][0].id));
     assert.match(body, /to continue: subagent/);
@@ -302,12 +294,6 @@ for (const l of rows) {
       events(owned[0], "request/header")[0].header.config.reasoningEffort,
       tag === "DELEGATE" ? "high" : "low",
     );
-    if (tag === "ATLAS")
-      assert.ok(
-        events(owned[0], "user/message").some((m) =>
-          JSON.stringify(m.content).includes("NOTEPAD PATH: .omo/notepads/"),
-        ),
-      );
   } else if (tag === "GOAL_GET") {
     assert.equal(owned.length, 2);
     assert.deepEqual(
@@ -330,7 +316,6 @@ for (const l of rows) {
     reminders: {
       usage: notices.match(/\[Agent Usage Reminder\]/g)?.length ?? 0,
       category: notices.match(/\[Category\+Skill Reminder\]/g)?.length ?? 0,
-      plan: notices.match(/<plan-format-warning>/g)?.length ?? 0,
       normalized: notices.includes("DSH normalized the duration"),
       json: body.includes("JSON PARSE ERROR"),
       retry: body.includes("IMMEDIATE RETRY REQUIRED"),

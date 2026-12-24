@@ -2,9 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   availablePresets,
+  managedPresets,
   presetConfig,
   presetScope,
+  waitForPresets,
 } from "../src/host/mcp-presets.ts";
+import {
+  isDisabledMcp,
+  readOnlyMcp,
+  searchAuthFailure,
+  searchRateLimit,
+  searchTool,
+} from "../src/host/native-tools.ts";
 import {
   skillBindings,
   routeSkillOperation,
@@ -16,6 +25,153 @@ import { omoSkills } from "../src/host/skill-config.ts";
 import { Config } from "../src/host/schema.ts";
 const catalog = builtinSkills();
 const signal = new AbortController().signal;
+function nativeCatalog(extra = {}) {
+  const settings = {},
+    saved = new Map(),
+    removed = [],
+    warnings = [];
+  const manager = {
+    list: () =>
+      [...saved.keys()].map((name) => ({
+        name,
+        configured: true,
+        status: { state: "disabled" },
+      })),
+    register(name, entry) {
+      assert.ok(!saved.has(name));
+      saved.set(name, entry);
+      return () => {
+        removed.push(name);
+        saved.delete(name);
+      };
+    },
+  };
+  const service = managedPresets({
+    manager,
+    settings: () => settings,
+    names: () => [],
+    credential: async () => false,
+    warn: (m) => warnings.push(m),
+    changed: () => {},
+    ...extra,
+  });
+  return { service, settings, saved, removed, warnings };
+}
+test("the desktop registry shares three remote entries and retires only its registrations", async () => {
+  const { service, settings, saved, removed } = nativeCatalog();
+  await Promise.all([service.sync(), service.sync(), service.sync()]);
+  assert.deepEqual([...saved.keys()].sort(), [
+    "context7",
+    "grep_app",
+    "websearch",
+  ]);
+  assert.equal(
+    saved.get("websearch").url,
+    "https://mcp.exa.ai/mcp?tools=web_search_exa",
+  );
+  assert.deepEqual(removed, []);
+  settings.disabledMcps = ["context7"];
+  await service.sync();
+  assert.deepEqual(removed, ["context7"]);
+  service.dispose();
+  service.dispose();
+  assert.equal(saved.size, 0);
+  assert.equal(removed.length, 3);
+});
+test("existing disabled Exa, direct clients and user-added aliases take precedence", async () => {
+  const { service, saved, removed } = nativeCatalog({
+    names: () => ["grep-app"],
+  });
+  saved.set("exa", { user: true });
+  await service.sync();
+  assert.deepEqual([...saved.keys()], ["exa", "context7"]);
+  saved.delete("exa");
+  await service.sync();
+  assert.ok(service.owns("websearch"));
+  saved.set("exa-ai", { user: true });
+  await service.sync();
+  assert.ok(!service.owns("websearch"));
+  service.dispose();
+  assert.deepEqual(removed, ["websearch", "context7"]);
+  assert.deepEqual([...saved.keys()], ["exa-ai"]);
+});
+test("retiring a plugin while credentials resolve cannot register late entries", async () => {
+  const { service, saved } = nativeCatalog();
+  const pending = service.sync();
+  service.dispose();
+  await pending;
+  assert.equal(saved.size, 0);
+});
+test("Tavily configuration changes withdraw old Exa without silently using anonymous access", async () => {
+  let configured = false;
+  const { service, settings, saved, warnings } = nativeCatalog({
+    credential: async () => configured,
+  });
+  await service.sync();
+  settings.websearch = { provider: "tavily" };
+  await service.sync();
+  assert.ok(!saved.has("websearch"));
+  assert.equal(warnings.length, 1);
+  configured = true;
+  await service.sync();
+  assert.match(
+    saved.get("websearch").headers.Authorization,
+    /credential:TAVILY_API_KEY/,
+  );
+  service.dispose();
+});
+test("search routing accepts specific read methods and ignores model failures, web_fetch and unrelated 401s", () => {
+  const alias = "mcp__exa__web_search_exa";
+  assert.ok(readOnlyMcp(alias));
+  assert.ok(!readOnlyMcp("mcp__exa__delete"));
+  assert.ok(isDisabledMcp(alias, ["websearch"]));
+  assert.equal(
+    searchTool([
+      "mcp__websearch__load_tools",
+      "mcp__other__web_search_exa",
+      alias,
+    ]),
+    alias,
+  );
+  assert.equal(searchTool([alias], "tavily"), undefined);
+  assert.ok(
+    searchAuthFailure(
+      "web_search",
+      "DeepSeek API error (HTTP 401): Authentication Fails",
+    ),
+  );
+  assert.ok(!searchAuthFailure("web_fetch", "HTTP 401"));
+  assert.ok(!searchAuthFailure("subagent", "DeepSeek API error (HTTP 401)"));
+  assert.ok(!searchAuthFailure("web_search", "HTTP 503"));
+  assert.ok(searchRateLimit(alias, "Exa's free MCP rate limit"));
+  assert.ok(
+    searchRateLimit(
+      "mcp__grep_app__searchGitHub",
+      'Unexpected token T, "Too Many R"...',
+    ),
+  );
+  assert.ok(!searchRateLimit("mcp__lsp__diagnostics", "HTTP 429"));
+});
+test("only initial handshakes of requested servers hold a search agent", async () => {
+  const list = () =>
+    ["exa", "unrelated"].map((name) => ({
+      name,
+      configured: true,
+      status: { state: "connecting", attempt: 0 },
+    }));
+  let calls = 0;
+  const manager = {
+    list,
+    async *watch() {
+      calls++;
+      yield list().slice(1);
+      throw Error("did not stop watching");
+    },
+  };
+  await waitForPresets(manager, ["context7"], signal);
+  await waitForPresets(manager, ["exa"], signal);
+  assert.equal(calls, 1);
+});
 test("eleven upstream default skills, a git alias, one browser, optional team-mode", () => {
   const names = (s) =>
     omoSkills(s, catalog)
