@@ -1,6 +1,8 @@
-# Upstream attribution and modifications
+# License, upstream attribution and modifications
 
-dsh-omo is an independent adaptation of the plugin portion of [code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd), previously named oh-my-opencode. The source snapshot is commit `47bb0e9d769837029f81b6f54f094d7c3ff85bdd`, release 5.1.164. The upstream [Sustainable Use License 1.0](LICENSE.upstream.md) and original notices apply to the upstream material. Third-party dependencies retain their respective licenses.
+**dsh-omo is a modified port of oh-my-openagent.** The project, including its DSH-specific changes, is licensed under the [Sustainable Use License 1.0](LICENSE) (SPDX `SUL-1.0`).
+
+This project adapts the plugin portion of [code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd), previously named oh-my-opencode. The source snapshot is commit `47bb0e9d769837029f81b6f54f094d7c3ff85bdd`, release 5.1.164. The upstream [Sustainable Use License 1.0](LICENSE.upstream.md) and original notices apply to the upstream material. Third-party dependencies retain their respective licenses.
 
 The source distribution retains the selected upstream TypeScript and Markdown files in `src/upstream/vendor`. The build resolves upstream workspace imports, replaces text import attributes with a Markdown loader, bundles prompt factories and command definitions, and generates preview text for DSH. The runtime scope, settings, role and category mappings, tool guards, subagent controls and interface target DeepSeek Harness 0.3.0-rc.4 and later. The DSH integration is maintained separately from both upstream projects.
 

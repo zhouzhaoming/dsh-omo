@@ -19,7 +19,7 @@ npm run test:package
 - `build` 根据 [上游入口](../src/upstream/entry.ts) 及 LSP 入口生成 `dist/upstream.js` 和 `dist/omo-lsp.mjs`，复制 8 份技能正文，更新提示词预览，再分别打包宿主端和客户端。构建使用仓库中固定的上游代码，无需另行安装 OpenCode。
 - `check` 执行 TypeScript 严格检查，包括未使用的局部变量和形参。单元测试读取部分构建产物，先构建再运行。
 - `test:records` 对脱敏的历史执行记录做回归校验。它不会发起在线请求。旧版基准测试依赖本地完整归档，详见[测试资料](../review/README.md)。
-- `test:package` 检查版本、Bundle 注册、插件说明、技能正文、上游文件清单、文档链接和截图。它核对 `npm pack` 输出中每个文件的路径和内容，打印 SHA-256。检查其他路径时使用 `npm run test:package -- ./path/to/package.tgz`。
+- `test:package` 检查版本、Bundle 注册、SUL-1.0 许可声明、中英文插件说明、技能正文、上游文件清单、文档链接和截图。它核对 `npm pack` 输出中每个文件的路径和内容，打印 SHA-256。检查其他路径时使用 `npm run test:package -- ./path/to/package.tgz`。
 - [兼容性工作流](../.github/workflows/compatibility.yml) 在三个系统上验证构建和打包。该工作流不启动真实 DSH 桌面端。
 
 ## 在 DSH 上运行
@@ -50,7 +50,7 @@ npm run test:plan-goal -- -Bundle $bundle
 
 ## 升级上游和发布
 
-1. 核对 [NOTICE](../NOTICE.md) 中的上游提交和许可证。默认构建对比两个 bundle 的实际输入和 [UPSTREAM_FILES.json](../src/upstream/vendor/UPSTREAM_FILES.json)。升级时可将 `OMO_UPSTREAM_SOURCE` 临时指向准备好的上游源码，运行构建后清除该变量。检查清单差异，移除退出构建且没有直接复制用途的文件，再用仓库内源码构建复验。
+1. 核对 [NOTICE](../NOTICE.md) 中的上游提交和第三方声明。发布包需同时包含项目的 [Sustainable Use License 1.0](../LICENSE)、[上游许可原文](../LICENSE.upstream.md) 和修改说明。默认构建对比两个 bundle 的实际输入和 [UPSTREAM_FILES.json](../src/upstream/vendor/UPSTREAM_FILES.json)。升级时可将 `OMO_UPSTREAM_SOURCE` 临时指向准备好的上游源码，运行构建后清除该变量。检查清单差异，移除退出构建且没有直接复制用途的文件，再用仓库内源码构建复验。
 2. 同步 `package.json`、锁文件、README 安装地址和中英文插件说明。更新[逐项验收记录](../FEATURE_CHECKLIST.md)，把运行过的用例与历史记录分开。检查 `git diff --check` 和暂存文件，确保只发布公开资料。
 3. 从通过验证的提交生成 GitHub Release，附加 `.tgz` 和 SHA-256 文件。下载公开附件，核对哈希，并在隔离 profile 中安装。插件依赖由 DSH 提供，分发包无需安装构建工具。
 4. [dsh-market](https://github.com/dsh-market/dsh-market) 从 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md) 读取目录。当前条目按版本固定安装包地址。发新版时同步更新目录中 `data/plugins/zhouzhaoming__dsh-omo.yml` 的 `tarball`。截图在本仓库的 [screenshots.json](../screenshots.json) 维护。

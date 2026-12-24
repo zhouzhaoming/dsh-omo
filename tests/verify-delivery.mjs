@@ -14,6 +14,16 @@ const json = (name) => JSON.parse(read(name));
 const manifest = json("package.json");
 const lock = json("package-lock.json");
 const { name, version, engines } = manifest;
+assert.equal(manifest.license, "SUL-1.0");
+assert.equal(lock.packages[""].license, manifest.license);
+assert.match(manifest.description, /Sustainable Use License 1\.0/);
+const upstream = read("LICENSE.upstream.md");
+const start = upstream.indexOf("## Sustainable Use License");
+assert.ok(start >= 0);
+assert.equal(read("LICENSE"), upstream.slice(start).replace(/^#+ /gm, ""));
+for (const file of ["README.md", "NOTICE.md"]) {
+  assert.ok(read(file).includes("[Sustainable Use License 1.0](LICENSE)"), file);
+}
 assert.equal(lock.version, version);
 assert.equal(lock.packages[""].version, version);
 assert.deepEqual(lock.packages[""].engines, engines);
@@ -35,6 +45,7 @@ for (const locale of ["en", "zh"]) {
   const { meta } = json("locale/" + locale + ".json");
   assert.equal(meta.title, "OMO");
   assert.match(meta.description, /oh-my-openagent/);
+  assert.match(meta.description, /Sustainable Use License 1\.0/);
 }
 
 const vendor = "src/upstream/vendor/";
@@ -75,6 +86,7 @@ const expected = [
   "cordis.patch.yml",
   "icon.svg",
   "README.md",
+  "LICENSE",
   "LICENSE.upstream.md",
   "NOTICE.md",
   "locale/en.json",
@@ -105,16 +117,16 @@ for (const file of ["assets/icon-180.png", ...screenshots]) {
   assert.equal(bytes(file).subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
 }
 const repo = "https://github.com/zhouzhaoming/dsh-omo";
+const readme = read("README.md");
+const release = readme.match(/\/releases\/tag\/v(\d+\.\d+\.\d+)\)/)?.[1];
+assert.ok(release, "README must link to the published release");
 assert.ok(
-  read("README.md").includes(
-    repo +
-      "/releases/download/v" +
-      version +
-      "/" +
-      name +
-      "-" +
-      version +
-      ".tgz",
+  release === version || readme.includes("**本地构建 " + version + "**"),
+  "The package version must be documented as published or a local build",
+);
+assert.ok(
+  readme.includes(
+    `${repo}/releases/download/v${release}/${name}-${release}.tgz`,
   ),
 );
 for (const doc of [

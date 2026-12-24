@@ -11,6 +11,7 @@ if (staged) {
   for (const name of [
     "package.json",
     "locale",
+    "LICENSE",
     "LICENSE.upstream.md",
     "NOTICE.md",
     "cordis.patch.yml",

@@ -1,5 +1,7 @@
 # dsh-omo
 
+**项目许可**　[Sustainable Use License 1.0](LICENSE)（`SUL-1.0`）
+
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
 **当前版本 [0.7.18](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.18)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.18/dsh-omo-0.7.18.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
@@ -71,4 +73,10 @@ dsh --profile $profileName --no-open
 
 ## 来源与许可
 
-这是基于 OmO 5.1.164 独立修改的 DSH 移植版。项目免费提供，上游材料按 [Sustainable Use License 1.0](LICENSE.upstream.md) 限于免费、非商业目的分发。上游保留内容、适配改动和第三方声明见 [NOTICE.md](NOTICE.md)。
+dsh-omo 是基于 oh-my-openagent 5.1.164 独立修改的 DSH 移植版。项目采用 [Sustainable Use License 1.0](LICENSE)（`SUL-1.0`）。
+
+- **使用与修改**　可用于个人、非商业用途或自身内部业务。
+- **向他人提供或分发**　须免费且出于非商业目的，并随附完整许可条款。
+- **保留声明**　须保留原有许可、版权及其他声明。分发修改版时，须显著说明已作修改。
+
+以上为许可摘要，完整条款见 [LICENSE](LICENSE)。上游许可原文保留在 [LICENSE.upstream.md](LICENSE.upstream.md)。第三方组件沿用各自的许可证，移植改动和第三方声明见 [NOTICE.md](NOTICE.md)。

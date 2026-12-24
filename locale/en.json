@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "OMO",
-    "description": "Adapted from oh-my-openagent (OmO). Choose models, reasoning levels and prompts by role or category. Run native DSH subagents in parallel with ULW and follow approved plans with Plan and Goal."
+    "description": "Adapted from oh-my-openagent (OmO). Choose models, reasoning levels and prompts by role or category. Use ULW for parallel DSH subagents, Plan for approvals and Goal to track progress. Licensed under the Sustainable Use License 1.0 (SUL-1.0)."
   }
 }
