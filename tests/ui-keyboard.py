@@ -33,6 +33,12 @@ with sync_playwright() as pw:
         browser.close()
         raise SystemExit(0)
     main=p.locator(".omo-composer")
+    events=[]
+    def observe(request):
+        endpoint=request.url.split('/api/')[-1].split('?')[0]
+        if endpoint in ('omoRole/select','commands/execute'):
+            events.append(endpoint)
+    p.on('request',observe)
     assert main.locator('option').all_text_contents()==['关闭 OMO','Sisyphus','Prometheus','Atlas','Hephaestus']
     expect(main).to_be_enabled()
     assert main.locator('option[data-label]').evaluate_all('els => els.map(e=>e.dataset.label)') == ['Ultraworker','Plan Builder','Plan Executor','Deep Agent']
@@ -40,18 +46,43 @@ with sync_playwright() as pw:
     p.screenshot(path=str(u/'picker.png'))
     p.keyboard.press('Escape')
     main.focus()
-    main.press('Home')
-    expect(main).to_have_value("off")
-    expect(main).to_be_enabled()
-    main.press('ArrowDown')
+    # Replay an unintended sweep through the options without user gestures.
+    for role in ('off','sisyphus','prometheus','atlas','hephaestus','off'):
+        main.select_option(role)
+    main.dispatch_event('keydown',{'key':'ArrowDown'})
+    main.press('a')
+    p.evaluate("window.dispatchEvent(new Event('online'))")
+    p.wait_for_timeout(500)
     expect(main).to_have_value("sisyphus")
-    expect(main).to_be_enabled()
-    print('Selected',main.input_value(), p.locator('.omo-error').all_inner_texts())
-    assert main.input_value()=='sisyphus'
-    main.press('Home')
-    expect(main).to_have_value("off")
-    expect(main).to_be_enabled()
-    p.wait_for_timeout(1200)
+    assert events==[],events
+    # Highlighting, scrolling through roles and dismissing must never commit.
+    main.press('ArrowDown')
+    p.keyboard.press('End')
+    p.keyboard.press('Home')
+    p.keyboard.down('ArrowDown')
+    p.keyboard.down('ArrowDown') # OS auto-repeat of a held key
+    p.keyboard.up('ArrowDown')
+    expect(main.locator('option:focus')).to_have_text("Prometheus")
+    p.keyboard.press('Escape')
+    for dismiss in ('Tab', 'outside'):
+        main.click()
+        p.keyboard.press('ArrowUp')
+        if dismiss=='Tab':
+            p.keyboard.press('Tab')
+        else:
+            p.mouse.click(500, 160)
+        expect(main).to_have_value("sisyphus")
+    assert events==[],events
+    for key, role in [('Home','off'), ('ArrowDown','sisyphus'), ('Home','off')]:
+        main.press('Enter')
+        p.keyboard.press(key)
+        expect(main.locator('option:focus')).to_have_attribute('value',role)
+        assert main.input_value()!=role
+        p.keyboard.press('Enter')
+        expect(main).to_have_value(role)
+        expect(main).to_be_enabled()
+    assert events==['omoRole/select']*3,events
+    print('Navigation, dismissal, synthetic changes: no writes. Enter: one request per selection.')
     txt(p,'OMO').click()
     p.locator('.omo-page').wait_for()
     p.wait_for_timeout(820)

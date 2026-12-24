@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import * as upstream from "../dist/upstream.js";
-import { resolveDelegation, AUX_ROLES } from "../src/config.ts";
+import { resolveDelegation, AUX_ROLES, writerShortcut } from "../src/config.ts";
 import { ulwDirective } from "../src/host/ulw.ts";
 
 const hooks = registerHooks({
@@ -25,6 +25,49 @@ hooks.deregister();
 
 const defaults = { roles: {}, categories: {} };
 const catalog = delegationCatalog(defaults, "sisyphus");
+
+test("Writer stays an input shortcut to the configured Writing category", () => {
+  const model = { provider: "local", model: "author", reasoningEffort: "high" };
+  const settings = { roles: {}, categories: { writing: { model } } };
+  assert.equal(writerShortcut(settings), true);
+  assert.deepEqual(resolveDelegation(settings, undefined, "writing"), {
+    role: "sisyphus-junior",
+    category: "writing",
+    model,
+  });
+  assert.ok(!catalog.available.some((a) => a.name === "writer"));
+  for (const writer of [{}, { disabled: true }, { mode: "primary" }])
+    assert.equal(writerShortcut({ ...settings, roles: { writer } }), false);
+  for (const s of [
+    { ...settings, roles: { "sisyphus-junior": { disabled: true } } },
+    { ...settings, roles: { "sisyphus-junior": { mode: "primary" } } },
+    { ...settings, categories: { writing: { disabled: true } } },
+  ]) {
+    assert.equal(writerShortcut(s), false);
+    assert.doesNotMatch(
+      delegationPolicy(delegationCatalog(s, "sisyphus")),
+      /category="writing"/,
+    );
+    assert.doesNotMatch(
+      ulwDirective(s, "research", { limit: 3, running: 0 }),
+      /category="writing"/,
+    );
+  }
+});
+
+test("research delegation separates evidence from writing and keeps short tasks direct", () => {
+  const policy = delegationPolicy(catalog);
+  assert.match(policy, /after research.*category="writing".*short answers/);
+  assert.match(policy, /source references.*session_id/);
+  assert.doesNotMatch(delegationPolicy(catalog, false), /category="writing"/);
+  const ulw = ulwDirective(defaults, "research", { limit: 3, running: 0 });
+  assert.match(ulw, /evidence in the first batch.*category="writing"/);
+  const writing = upstream.categoryPrompt("writing");
+  assert.match(writing, /write or edit it directly/);
+  assert.match(writing, /Return only the actual path/);
+  assert.match(writing, /inline-only writing/);
+  assert.doesNotMatch(upstream.categoryPrompt("quick"), /Document_Delivery/);
+});
 
 test("all built-in auxiliary descriptions, triggers and category gates reach the DSH model", () => {
   const tool = delegationToolText(catalog, 6);

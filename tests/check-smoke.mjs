@@ -29,13 +29,14 @@ const children = sessions.filter((l) => l[0].parentSession);
 const extraOnly = process.argv.includes("--extra");
 const remindersOnly = process.argv.includes("--reminders");
 const goalsOnly = process.argv.includes("--goals");
+const writingOnly = process.argv.includes("--writing");
 assert.equal(
   rows.length,
-  goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 23 : 47,
+  writingOnly ? 4 : goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 23 : 47,
 );
 assert.equal(
   children.length,
-  goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 7 : 11,
+  writingOnly ? 4 : goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 7 : 11,
 );
 const mcp = [
   "mcp__websearch__web_search_exa",
@@ -46,6 +47,7 @@ const mcp = [
 ];
 const mcpSequence = ["read", ...mcp].join(",");
 const expected = {
+  WRITER_REPORT: "subagent,subagent",
   PERMISSIONS: "!write,!pwsh,!web_fetch,!subagent,!glob,!grep,read",
   SIDEBAR: "skill,skill,read,read,read,read",
   REMINDERS: "glob,glob,glob,glob",
@@ -346,6 +348,45 @@ for (const l of rows) {
       assert.match(prompt, /\[TRUNCATED\]/);
       assert.doesNotMatch(prompt, /OMO_END_OF_CONTEXT/);
       if (tag === "ROLE_CATEGORY") assert.ok(!sent(child).includes("write"));
+    }
+  } else if (tag.startsWith("WRITER_")) {
+    assert.doesNotMatch(notices, /ULW · This user turn only/);
+    assert.doesNotMatch(JSON.stringify(l), /QA_DOCUMENT_BODY/);
+    if (tag === "WRITER_DISABLED") {
+      assert.equal(owned.length, 0);
+      assert.match(notices, /请先启用 Writing 分类/);
+      assert.doesNotMatch(sys, /Reassess the deliverable/);
+    } else if (tag === "WRITER_CUSTOM") {
+      assert.equal(owned.length, 1);
+      assert.match(
+        JSON.stringify(events(owned[0], "system/message")),
+        /OMO_CUSTOM_AUTHOR/,
+      );
+      assert.equal(reportRoute(owned[0])[0].model, "omo-think");
+    } else {
+      const alias = tag === "WRITER_ALIAS";
+      assert.match(sys, /Reassess the deliverable/);
+      assert.equal(owned.length, alias ? 1 : 2);
+      const writer = owned.find((c) => actionNames(c).includes("write"));
+      assert.ok(writer);
+      assert.deepEqual(actionNames(writer), ["write"]);
+      assert.equal(reportRoute(writer)[0].model, "gpt-5.5-omo-test");
+      assert.equal(reportRoute(writer)[0].reasoningEffort, "medium");
+      const prompt = JSON.stringify(events(writer, "system/message"));
+      assert.match(prompt, /<Document_Delivery>/);
+      if (alias) assert.match(prompt, /QA_WRITING gpt-5.5-omo-test writing/);
+      else {
+        const [first, second] = calls.map((c) => JSON.parse(c.arguments));
+        assert.equal(first.subagent_type, "librarian");
+        assert.equal(second.category, "writing");
+        assert.match(second.prompt, /QA_VERIFIED_FACT/);
+      }
+      const file = alias ? "guide.md" : "report.md";
+      assert.ok((alias ? notices : body).includes(file + " saved."));
+      assert.match(
+        fs.readFileSync(join(workspace, file), "utf8"),
+        /QA_DOCUMENT_BODY[\s\S]+QA_VERIFIED_FACT/,
+      );
     }
   } else if (["DELEGATE", "MODEL_CATEGORY"].includes(tag)) {
     assert.equal(owned.length, 1);

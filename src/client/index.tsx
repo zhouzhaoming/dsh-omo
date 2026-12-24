@@ -1,4 +1,5 @@
 import * as React from "react";
+import { roleRemote } from "../role-remote.ts";
 import { connectionError, syncReader, type SyncState } from "./role-sync";
 import { goalEditor, goalStrategy } from "../mode-prompts";
 import {
@@ -9,6 +10,7 @@ import {
   roleIds,
   primaryRole,
   auxiliaryRole,
+  writerShortcut,
   roleMode,
   categoryIds,
   type Settings,
@@ -959,7 +961,9 @@ function Panel({ ctx }: { ctx: Context }) {
               <div>
                 <strong>自动创建 Goal</strong>
                 <div className="omo-muted">
-                  开启后，OMO 可根据关键词或任务需要创建目标。关闭后，仅可手动使用 /goal 创建，已有目标不受影响。关闭 OMO 时沿用 DSH 原生行为。
+                  开启后，OMO
+                  可根据关键词或任务需要创建目标。关闭后，仅可手动使用 /goal
+                  创建，已有目标不受影响。关闭 OMO 时沿用 DSH 原生行为。
                 </div>
               </div>
               <input
@@ -1058,7 +1062,7 @@ function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
   const [switchError, setSwitchError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const actions = React.useRef<{
-    select(id: string): Promise<void>;
+    select(id: string, expected: string): Promise<void>;
     retry(): void;
   } | null>(null);
   React.useEffect(() => {
@@ -1124,8 +1128,8 @@ function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
         setSwitchError("");
         refresh();
       },
-      async select(id) {
-        if (interruptSwitch) return;
+      async select(id, expected) {
+        if (disposed || interruptSwitch || id === expected) return;
         const interrupted = new Promise<never>((_, reject) => {
           interruptSwitch = () => reject(new Error("connection reset"));
         });
@@ -1135,14 +1139,13 @@ function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
         setBusy(true);
         setSwitchError("");
         try {
-          const view = result<any>(
+          const outcome = result<any>(
             await Promise.race([
-              ctx.remote.commands.execute(sessionId, `/omo ${id}`, []),
+              ctx.get("remote.omoRole").select(sessionId, expected, id),
               interrupted,
             ]),
           );
           if (disposed) return;
-          const outcome = view?.result;
           if (!outcome || outcome.kind === "error" || !outcome.text)
             throw Error(outcome?.text ?? "OMO 命令不可用");
           confirm(outcome.text);
@@ -1218,31 +1221,49 @@ function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
         disabled={busy || !role}
         value={role ?? ""}
         onKeyDown={(e) => {
-          // base-select opens its picker on arrow keys. Keep the composer’s
-          // direct navigation when closed, leaving the open menu to Chromium.
+          // Navigation belongs to the native picker. A closed legacy select
+          // would otherwise commit on every arrow or typeahead keystroke.
+          if (e.key === "Enter" || e.key === " " || e.key === "F4") {
+            if (e.repeat) e.preventDefault();
+            return;
+          }
           if (
-            e.altKey ||
-            e.ctrlKey ||
-            e.metaKey ||
-            e.shiftKey ||
-            (CSS.supports("selector(:open)") &&
-              e.currentTarget.matches(":open"))
+            CSS.supports("selector(:open)") &&
+            e.currentTarget.matches(":open")
           )
             return;
-          const keys = ["off", ...choices];
-          const index = keys.indexOf(role ?? "");
-          const next = {
-            Home: keys[0],
-            End: keys.at(-1),
-            ArrowUp: keys[index - 1],
-            ArrowDown: keys[index + 1],
-          };
-          if (!Object.hasOwn(next, e.key)) return;
-          e.preventDefault();
-          const id = next[e.key as keyof typeof next];
-          if (id && id !== role) void actions.current?.select(id);
+          if (e.ctrlKey || e.metaKey) return;
+          if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+            if (!CSS.supports("appearance: base-select")) {
+              e.preventDefault();
+              if (e.isTrusted && !e.repeat) e.currentTarget.showPicker?.();
+            }
+          } else if (
+            e.key.length === 1 ||
+            [
+              "ArrowLeft",
+              "ArrowRight",
+              "Home",
+              "End",
+              "PageUp",
+              "PageDown",
+            ].includes(e.key)
+          ) {
+            e.preventDefault();
+          }
         }}
-        onChange={(e) => void actions.current?.select(e.target.value)}
+        onChange={(e) => {
+          // Ignore scripted selection changes and closed-select typeahead.
+          // Chromium fires change while the base-select popup is still open.
+          if (
+            !role ||
+            !e.isTrusted ||
+            (CSS.supports("appearance: base-select") &&
+              !e.currentTarget.matches(":open"))
+          )
+            return;
+          void actions.current?.select(e.currentTarget.value, role);
+        }}
       >
         {!role && (
           <option disabled value="">
@@ -1312,7 +1333,8 @@ export const inject = [
   "remote.commands",
   "inputTriggers",
 ];
-export function apply(ctx: Context) {
+export async function apply(ctx: Context) {
+  await ctx.remote.$mount(roleRemote);
   ctx.slots.inject("sidebar.panellist", () =>
     ctx.slots.register(
       {
@@ -1341,7 +1363,7 @@ export function apply(ctx: Context) {
       RoleSlot,
     ),
   );
-  const hotRoles = new Set<string>(AUX_ROLES);
+  const hotRoles = new Set<string>([...AUX_ROLES, "writer"]);
   async function auxiliary() {
     const view = result<{ namespaces: Descriptor[] }>(
       await ctx.remote.settings.describe(),
@@ -1358,6 +1380,16 @@ export function apply(ctx: Context) {
         description:
           settings.roles[id]?.description ?? ROLE_DESCRIPTIONS[id] ?? "",
       }));
+    if (writerShortcut(settings)) {
+      const writing = settings.categories.writing;
+      list.push({
+        id: "writer",
+        name: writing?.name || "Writing · 写作",
+        description:
+          writing?.description ||
+          "使用 Writing 分类的模型和提示词撰写报告、README 和技术文档。",
+      });
+    }
     hotRoles.clear();
     for (const row of list) hotRoles.add(row.id);
     return list;

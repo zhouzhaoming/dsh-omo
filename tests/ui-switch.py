@@ -2,7 +2,7 @@
 import json, os, re, subprocess, sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import launch_browser, read_text, txt, send
+from native_ui import pick_role, launch_browser, read_text, txt, send
 
 home = Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
@@ -30,6 +30,10 @@ def wait_for_root_turn(number):
                 if (turns.length < target) continue;
                 if (turns[target - 1].data.reason.kind !== 'completed')
                     throw new Error('Unsuccessful root turn ' + target);
+                const commands = rows.filter(e => e.type === 'command/run' &&
+                    ['omo','plan'].includes(e.data.name));
+                if (commands.length)
+                    throw new Error('Picker submitted chat commands: ' + commands.map(e => e.data.name));
                 clearInterval(timer);
                 return;
             }
@@ -53,7 +57,7 @@ with sync_playwright() as pw:
         sequence = [(key,'OMO_TEST_PRIMARY_'+key.upper()) for key in ('sisyphus','prometheus','atlas','hephaestus','off')]
     for number, (choice, message) in enumerate(sequence, start=1):
         if picker.input_value()!=choice:
-            picker.select_option(choice)
+            pick_role(p, choice)
             expect(picker).to_be_enabled()
             expect(picker).to_have_value(choice, timeout=7500)
         assert not p.locator('.omo-error').count()

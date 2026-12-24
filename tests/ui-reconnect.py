@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from native_ui import launch_browser, read_text, txt
+from native_ui import pick_role, launch_browser, read_text, txt
 
 home = Path(os.environ["DSH_HOME"])
 assert re.fullmatch(r"dsh-omo-qa-keys-[0-9a-f]{8}", home.name)
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     notice = page.locator(".omo-sync")
     expect(picker).to_be_enabled()
     if picker.input_value() != "sisyphus":
-        picker.select_option("sisyphus")
+        pick_role(page, "sisyphus")
         expect(picker).to_have_value("sisyphus")
     expect(picker).to_be_enabled()
     page.wait_for_timeout(500)
@@ -83,29 +83,29 @@ with sync_playwright() as pw:
         assert response.ok
         route.abort("failed")
 
-    page.route("**/api/commands/execute", drop_reply)
-    picker.select_option("off")
+    page.route("**/api/omoRole/select", drop_reply)
+    pick_role(page, "off")
     expect(picker).to_have_value("off")
     expect(picker).to_be_enabled()
     expect(picker).to_have_attribute("aria-busy", "false")
     expect(notice).to_have_count(0)
     assert len(writes) == 1, len(writes)
-    page.unroute("**/api/commands/execute", drop_reply)
+    page.unroute("**/api/omoRole/select", drop_reply)
 
     def reject_switch(route):
         writes.append(1)
         route.abort("failed")
 
-    page.route("**/api/commands/execute", reject_switch)
-    picker.select_option("sisyphus")
+    page.route("**/api/omoRole/select", reject_switch)
+    pick_role(page, "sisyphus")
     expect(notice).to_have_text("切换失败")
     expect(picker).to_have_value("off")
     no_raw_error()
     notice.click()
     expect(notice).to_have_count(0)
     assert len(writes) == 2, len(writes)
-    page.unroute("**/api/commands/execute", reject_switch)
-    picker.select_option("sisyphus")
+    page.unroute("**/api/omoRole/select", reject_switch)
+    pick_role(page, "sisyphus")
     expect(picker).to_have_value("sisyphus")
     expect(picker).to_be_enabled()
     page.wait_for_timeout(500)

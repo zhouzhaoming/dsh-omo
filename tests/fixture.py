@@ -169,6 +169,14 @@ class Endpoint(BaseHTTPRequestHandler):
                 tool=('glob',{'pattern':'*.txt'})
         def child(role, case):
             return ('subagent',dict(subagent_type=role,description='Test '+role,prompt='OMO_TEST_'+case,run_in_background=False))
+        if tag=='OMO_TEST_WRITER_REPORT' and 'subagent' in tools:
+            if not calls:
+                tool=child('librarian','WRITER_EVIDENCE')
+            elif calls==['subagent'] and 'QA_VERIFIED_FACT' in str(messages):
+                tool=('subagent',dict(category='writing',description='Draft report',prompt='OMO_TEST_WRITER_DRAFT Use QA_VERIFIED_FACT to write report.md',run_in_background=False))
+        if tag in ('OMO_TEST_WRITER_ALIAS','OMO_TEST_WRITER_DRAFT','OMO_TEST_DSH_WRITER_MENU') and '<Document_Delivery>' in system and not calls and 'write' in tools:
+            path = 'report.md' if tag=='OMO_TEST_WRITER_DRAFT' else 'guide.md'
+            tool=('write',dict(file_path=path,content='# QA_DOCUMENT_BODY\n\nQA_VERIFIED_FACT\n'+'Example paragraph.\n'*250))
         if tag and tag.startswith(('OMO_TEST_REVIEW_','OMO_TEST_FOLLOW_')) and not tag.endswith("_FORGE"):
             case=tag.split("_")[-1]
             draft="# Native draft\n\nVerify the fixture and report any omissions."
@@ -938,6 +946,11 @@ class Endpoint(BaseHTTPRequestHandler):
         self.end_headers()
         base = {'id': 'chatcmpl-omo-fixture', 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': body.get('model', 'omo-fixture')}
         frames = [({'role': 'assistant', 'content': 'OMO_SMOKE'}, None), ({}, 'stop')]
+        if tag=='OMO_TEST_WRITER_EVIDENCE':
+            frames=[({'role':'assistant','content':'QA_VERIFIED_FACT'},None),({},'stop')]
+        if tag in ('OMO_TEST_WRITER_ALIAS','OMO_TEST_WRITER_DRAFT','OMO_TEST_DSH_WRITER_MENU') and calls==['write']:
+            path = 'report.md' if tag=='OMO_TEST_WRITER_DRAFT' else 'guide.md'
+            frames=[({'role':'assistant','content':path+' saved. Checked the title and reference.'},None),({},'stop')]
         if tag=="OMO_TEST_DSH_REVIEW_COLD" and not tools:
             frames=[({'role':'assistant','content':'Atlas resume QA'},None),({},'stop')]
         if tag=="OMO_TEST_METADATA_NOTE":

@@ -2,7 +2,7 @@
 import json, os, re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import launch_browser, read_text, txt
+from native_ui import pick_role, launch_browser, read_text, txt
 
 home = Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     expect(main.locator('option')).to_have_text(expected)
     colors={}
     for role,color in [('sisyphus','rgb(18, 52, 86)'),('oracle','rgb(51, 102, 153)'),('inspector','rgb(119, 68, 17)'),('off',None)]:
-        main.select_option(role)
+        pick_role(page, role)
         expect(main).to_be_enabled()
         expect(main).to_have_value(role)
         if color:

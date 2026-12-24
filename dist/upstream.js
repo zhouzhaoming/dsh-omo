@@ -18401,7 +18401,15 @@ var agentMetadata = {
   }
 };
 function categoryPrompt(id) {
-  return CATEGORY_PROMPT_APPENDS[id] ?? "";
+  const original = CATEGORY_PROMPT_APPENDS[id] ?? "";
+  if (id !== "writing") return original;
+  return original + `
+
+<Document_Delivery>
+Use the requested language, audience, format and scope. Reuse supplied findings and authorized files. Keep source links, dates, units and qualifications with their claims. Flag gaps or contradictions. Never invent evidence or repeat completed searches.
+For a requested file, write or edit it directly at the agreed path using permitted DSH tools. Respect read-only tasks, approvals and existing edits. If blocked, report the blocker and any actual draft path. Never claim an unsaved file.
+Check the saved document, required sections and citations. Return only the actual path, a short summary, checks and unresolved issues. Do not paste the document back unless explicitly requested. For inline-only writing, deliver the requested text without creating a file.
+</Document_Delivery>`;
 }
 function rolePrompt(id, model, agents = [], tools = [], skills = [], categories = [], categoryText, allowNonGptModel = true, taskSystem = false) {
   const wrap = (body) => frameRole(model ?? "", withoutRefusalRule(body), REFUSAL_IS_FINAL_RULE);

@@ -346,6 +346,15 @@ export function activeCategory(settings: Settings, id: string): boolean {
     categoryIds(settings).includes(id) && !settings.categories[id]?.disabled
   );
 }
+// @writer is an input shortcut, never an additional model-facing role.
+// Even a disabled custom role owns its name.
+export function writerShortcut(s: Settings) {
+  return (
+    !Object.hasOwn(s.roles, "writer") &&
+    activeCategory(s, "writing") &&
+    auxiliaryRole(s, "sisyphus-junior")
+  );
+}
 export function resolveDelegation(
   settings: Settings,
   role?: string,

@@ -39,9 +39,21 @@ def new(p):
     p.wait_for_timeout(700)
     return p.locator('.omo-composer').first
 
+def pick_role(p,role):
+    # select_option synthesizes a change event. Exercise actual user input.
+    s=p.locator('.omo-composer').first
+    expect(s).to_be_enabled()
+    if s.input_value()==role:
+        return
+    s.click()
+    option=s.locator(f'option[value="{role}"]')
+    expect(option).to_be_visible()
+    box=option.bounding_box()
+    p.mouse.click(box['x']+12, box['y']+box['height']/2)
+
 def mode(p,role):
     s=p.locator('.omo-composer').first
-    s.select_option(role)
+    pick_role(p,role)
     expect(s).to_be_enabled()
     expect(s).to_have_value(role)
 

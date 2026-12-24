@@ -161,7 +161,12 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
     "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. Never give two writers overlapping files.",
     guidance,
     ...custom,
-    "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. For a file deliverable, synthesize and save once after validating the inputs.",
+    "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. Validate inputs before drafting.",
+    ...(categories.includes("writing")
+      ? [
+          'For a research report, collect independent evidence in the first batch. After reviewing it, delegate the document to one category="writing" child. Keep the file out of the initial parallel batch.',
+        ]
+      : []),
     offline(task)
       ? "Network access is forbidden for this request. Do not dispatch public research."
       : "Use external sources only within the user's scope.",

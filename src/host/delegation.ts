@@ -63,7 +63,10 @@ type Catalog = ReturnType<typeof delegationCatalog>;
 
 // Keep implementation guidance scoped to implementation.
 // This is model guidance, never a rewrite of the requested route.
-export function delegationPolicy({ available, categories }: Catalog) {
+export function delegationPolicy(
+  { available, categories }: Catalog,
+  allowWriting = true,
+) {
   const has = (name: string) =>
     available.some(
       (a) => a.name === name && a.description === agentDescriptions[name],
@@ -77,7 +80,10 @@ export function delegationPolicy({ available, categories }: Catalog) {
     has("oracle") &&
       "Consult oracle for difficult architecture, debugging or trade-offs when evidence is available. Simple fact collection does not require consultation.",
     categories.length > 0 &&
-      "Only then consider a category for work without a matching specialist. Implementation decomposition rules apply to implementation only. Research stays research even when the final output is a report. Gather evidence first, then synthesize and write once. Effort, the word deep, or the number of products alone never justifies a reasoning or cross-system implementation category.",
+      "Only then consider a category for work without a matching specialist. Implementation decomposition rules apply to implementation only. Research stays research during evidence collection. Effort, the word deep, or the number of products alone never justifies a reasoning or cross-system implementation category.",
+    allowWriting &&
+      categories.some((c) => c.name === "writing") &&
+      'Reassess the deliverable after research. For substantial reports, READMEs, manuals, articles or multi-source summaries, delegate drafting once via subagent with category="writing" and run_in_background=false. Keep short answers and small edits local. Honor user restrictions. Validate facts and settle conclusions first. Pass a brief, source references or authorized paths, key claims with citations, target and checks. Avoid full transcripts or duplicate research. Have one writer save the file and return only its path, summary, checks and gaps. Verify the artifact and spot-check claims. Request fixes via session_id. Do not rewrite or echo the draft unless requested.',
   ]
     .filter(Boolean)
     .join("\n");

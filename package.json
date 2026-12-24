@@ -1,6 +1,6 @@
 {
   "name": "dsh-omo",
-  "version": "0.7.26",
+  "version": "0.7.28",
   "private": true,
   "description": "An oh-my-openagent port for DeepSeek Harness. Assign models and prompts by role or category, delegate parallel tasks to native subagents and execute approved DSH plans. Licensed under the Sustainable Use License 1.0.",
   "license": "SUL-1.0",
@@ -58,6 +58,8 @@
     "test:package": "node tests/verify-delivery.mjs",
     "test:reminders": "pwsh -NoProfile -File tests/native-smoke.ps1 -RemindersOnly",
     "test:goals": "pwsh -NoProfile -File tests/native-smoke.ps1 -GoalsOnly",
+    "test:writing": "pwsh -NoProfile -File tests/native-smoke.ps1 -WritingOnly",
+    "test:writer-ui": "pwsh -NoProfile -File tests/native-ui-modes.ps1 -Writer",
     "test:goal-switch": "pwsh -NoProfile -File tests/native-ui-modes.ps1 -GoalSwitch",
     "test:native": "pwsh -NoProfile -File tests/native-smoke.ps1",
     "test:policies": "pwsh -NoProfile -File tests/native-policies.ps1",
@@ -107,6 +109,7 @@
     "@deepseek-ai/dsh-mcp-client": ">=0.3.0-rc.4",
     "@deepseek-ai/dsh-storage-domain": ">=0.3.0-rc.4",
     "@deepseek-ai/dsh-tools": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.3.0-rc.4",
     "@deepseek-ai/schemastery": "^3.20.1",
     "zod": "^4.0.0"
   },
@@ -114,6 +117,7 @@
     "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
     "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.4",
     "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.4",
     "@deepseek-ai/schemastery": "3.20.1",
     "@noble/hashes": "1.8.0",
     "@types/node": "^22.0.0",

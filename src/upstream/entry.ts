@@ -110,7 +110,10 @@ export {
 export { injectGitMasterConfig } from "@oh-my-opencode/skills-loader-core/features/opencode-skill-loader/git-master-template-injection";
 import { assertHephaestusSupportedModel } from "@omo-source/agents/hephaestus/model-support";
 import { buildHephaestusPrompt } from "@omo-source/agents/hephaestus/gpt";
-import { REFUSAL_IS_FINAL_RULE, withoutRefusalRule } from "@omo-source/agents/refusal-rule";
+import {
+  REFUSAL_IS_FINAL_RULE,
+  withoutRefusalRule,
+} from "@omo-source/agents/refusal-rule";
 import { categorizeTools } from "@omo-source/agents/dynamic-agent-prompt-builder";
 import { frameRole } from "./universal";
 export { getNativePromptSource, resumedExpansion } from "./universal";
@@ -231,7 +234,18 @@ export const agentMetadata = {
 };
 
 export function categoryPrompt(id) {
-  return CATEGORY_PROMPT_APPENDS[id] ?? "";
+  const original = CATEGORY_PROMPT_APPENDS[id] ?? "";
+  if (id !== "writing") return original;
+  return (
+    original +
+    `
+
+<Document_Delivery>
+Use the requested language, audience, format and scope. Reuse supplied findings and authorized files. Keep source links, dates, units and qualifications with their claims. Flag gaps or contradictions. Never invent evidence or repeat completed searches.
+For a requested file, write or edit it directly at the agreed path using permitted DSH tools. Respect read-only tasks, approvals and existing edits. If blocked, report the blocker and any actual draft path. Never claim an unsaved file.
+Check the saved document, required sections and citations. Return only the actual path, a short summary, checks and unresolved issues. Do not paste the document back unless explicitly requested. For inline-only writing, deliver the requested text without creating a file.
+</Document_Delivery>`
+  );
 }
 
 export function rolePrompt(

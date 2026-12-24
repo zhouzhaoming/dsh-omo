@@ -6,6 +6,8 @@
 
 **已发布版本 [0.7.26](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.26)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.26/dsh-omo-0.7.26.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
+**本地构建 0.7.28**　使用 `@writer 根据 notes.md 撰写报告，保存到 report.md` 直接调用 Writing 分类。主智能体完成调研后，会按任务需要将长文交给 Writing 撰写。沿用现有分类的模型、推理等级和提示词，无需单独配置 Writer。
+
 ## 本版更新
 
 - **按任务委派**　主智能体和 DSH 原生子代理工具共用角色与分类列表。先检查适合的专业角色，再考虑任务分类。委派提醒区分本地代码和外部资料，跳过已经加载的技能。
@@ -18,7 +20,7 @@
 
 1. 在 DSH 中配置至少一个可用的聊天模型。下载上方的 `.tgz` 文件，在原生插件管理中添加安装包，按提示重载 DSH。也可在本地添加包含 `package.json` 和 `dist` 的完整仓库目录。
 2. 从左侧「更多」打开并固定 **OMO**。在「智能体模型」中为主智能体、辅助智能体选取现有模型和推理等级。可以把耗时的推理交给主模型，把检索交给更快的模型。模型地址、凭据和权限由 DSH 管理。
-3. 在新会话输入框的模型选择器前选择主智能体。默认是 Sisyphus。发送 `/omo status` 核对当前角色、搜索入口、MCP 和技能。
+3. 在输入框的模型选择器前选择主智能体。默认是 Sisyphus。展开菜单后，上下键只移动高亮，按 Enter 或点击选项才切换。按 Esc 取消。选择器切换不会在对话中追加 `/omo` 命令。手动发送 `/omo status` 可核对当前角色、搜索入口、MCP 和技能。
 4. 发送 `@explore 找出本项目的测试入口和运行命令`。在对话的子智能体记录或「任务管理」中打开子会话，查看工具调用和结果。
 
 ![OMO 智能体模型设置，使用隔离测试环境截图](https://raw.githubusercontent.com/zhouzhaoming/dsh-omo/main/assets/roles.png)

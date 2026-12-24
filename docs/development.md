@@ -19,6 +19,7 @@ npm run test:package
 - `build` 根据 [上游入口](../src/upstream/entry.ts) 及 LSP 入口生成 `dist/upstream.js` 和 `dist/omo-lsp.mjs`，复制 8 份技能正文，更新提示词预览，再分别打包宿主端和客户端。构建使用仓库中固定的上游代码，无需另行安装 OpenCode。
 - `check` 执行 TypeScript 严格检查，包括未使用的局部变量和形参。单元测试读取部分构建产物，先构建再运行。
 - `test:records` 对脱敏的历史执行记录做回归校验。它不会发起在线请求。旧版基准测试依赖本地完整归档，详见[测试资料](../review/README.md)。
+- Windows 下用 `npm run test:writing -- -Bundle ./dsh-omo-0.7.28.tgz` 验证写作分工、直接写入、同名角色与禁用分类。用 `npm run test:writer-ui -- -Bundle ./dsh-omo-0.7.28.tgz` 验证 DSH 网页端的 `@writer` 菜单。两项测试均使用隔离配置和本地模拟模型，请依次运行。
 - Windows 下运行 `npm run test:reminders`，用隔离的 DSH 配置和本地模型模拟器验证侧边栏排查、连续搜索及禁用提醒三个场景。可追加 `-- -Bundle ./dsh-omo-0.7.26.tgz` 验证安装包。
 - Windows 下运行 `npm run test:goals`，可追加 `-- -Bundle ./dsh-omo-0.7.26.tgz`。测试在隔离的 DSH 中用模拟模型核对提示词、原生目标事件、并行委派和拒绝创建时的工具拦截。模型对具体任务复杂度的判断不在模拟测试范围内。
 - 运行 `npm run test:goal-switch -- -Bundle ./dsh-omo-0.7.26.tgz`，在隔离的 DSH Web 界面点击「自动创建 Goal」，验证默认勾选、保存关闭值、手动创建并完成目标、关闭 OMO 后恢复原生工具及重新开启。

@@ -2,7 +2,7 @@
 import json, os, re, time
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from native_ui import launch_browser, read_text, txt, send
+from native_ui import pick_role, launch_browser, read_text, txt, send
 
 home = Path(os.environ['DSH_HOME'])
 assert re.fullmatch(r'dsh-omo-qa-keys-[0-9a-f]{8}',home.name)
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     def request(page,tag,choice="sisyphus"):
         picker=page.locator('.omo-composer').first
         if picker.input_value()!=choice:
-            picker.select_option(choice)
+            pick_role(page, choice)
             expect(picker).to_be_enabled()
             expect(picker).to_have_value(choice)
         count=page.get_by_text('OMO_SMOKE',exact=True).count()

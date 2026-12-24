@@ -6,7 +6,8 @@ param(
   [switch]$ReuseFixture,
   [switch]$ExtraOnly,
   [switch]$RemindersOnly,
-  [switch]$GoalsOnly
+  [switch]$GoalsOnly,
+  [switch]$WritingOnly
 )
 $ErrorActionPreference = 'Stop'
 $oldHome = $env:DSH_HOME
@@ -56,6 +57,7 @@ try {
   $cases += @('HEPHAESTUS_OVERRIDE','SISYPHUS_DISABLED','DENIED_PROVIDER','LIMITED','ROLE_CATEGORY','BUDGET','ROTATE','EMPTY','FALLBACK_OPTIONS','PROJECT','JOB_OUTPUT','JOB_CANCEL','IMAGE','MCP_GROUP','MCP_RESTRICTED','MCP_NATIVE','MCP_CHILD','MCP_ERR')
   if ($RemindersOnly) { $cases = @('SIDEBAR','REMINDERS','NO_REMINDERS') }
   if ($GoalsOnly) { $cases = @('POLICY_SIMPLE','GOAL_CREATE','POLICY_ULW','POLICY_DECLINE','GOAL_GET','POLICY_DISABLED','AUTO_OFF') }
+  if ($WritingOnly) { $cases = @('WRITER_ALIAS','WRITER_REPORT','WRITER_DISABLED','WRITER_CUSTOM') }
   $mcp = (Join-Path $PSScriptRoot 'mcp-fixture.mjs').Replace('\','/').Replace("'","''")
   $node = (Get-Command node.exe).Source.Replace('\','/').Replace("'","''")
   Push-Location -LiteralPath $work
@@ -72,6 +74,8 @@ try {
       if ($tag -eq 'POLICY_ULW') { $message = 'ulw OMO_TEST_POLICY_ULW 分阶段重构模块并跟踪验证。' }
       if ($tag -eq 'POLICY_DECLINE') { $message = 'ulw OMO_TEST_POLICY_DECLINE 并行分析这个仓库，不要创建 Goal。' }
       if ($tag -eq 'PERMISSION_MENTION') { $message = '@oracle OMO_TEST_PERMISSION_MENTION' }
+      if ($tag -like 'WRITER_*') { $message = "@writer OMO_TEST_$tag 编写 ulw 使用说明" }
+      if ($tag -eq 'WRITER_REPORT') { $message = 'OMO_TEST_WRITER_REPORT 先调研，再写成报告保存到 report.md' }
       @(
         if ($tag -like 'MCP_*') {
           '- insert:'
@@ -111,6 +115,7 @@ try {
         if ($tag -eq 'DISABLED_HOOK') { '    disabledHooks: [keyword-detector]' }
         if ($tag -eq 'EXPANSION_FILTER') { '    enabledExpansions: [team]' }
         '    roles:'
+        if ($tag -eq 'WRITER_CUSTOM') { '      writer: {prompt: OMO_CUSTOM_AUTHOR, model: {provider: omo-fixture, model: omo-think, reasoningEffort: low}}' }
         if ($tag -eq 'HEPHAESTUS_BLOCKED') { '      hephaestus: {allowNonGptModel: false}' }
         if ($tag -eq 'HEPHAESTUS_OVERRIDE') {
           '      hephaestus:'
@@ -151,6 +156,12 @@ try {
           '        model: {provider: omo-fixture, model: omo-fixture}'
         }
         '    categories:'
+        if ($WritingOnly) {
+          '      writing:'
+          '        model: {provider: omo-fixture, model: gpt-5.5-omo-test, reasoningEffort: medium}'
+          if ($tag -eq 'WRITER_DISABLED') { '        disabled: true' }
+          if ($tag -eq 'WRITER_ALIAS') { "        prompt: '{{omo.default}} QA_WRITING {{model.id}} {{category.id}}'" }
+        }
         '      quick:'
         '        model: {provider: omo-fixture, model: omo-think, reasoningEffort: low}'
         if ($tag -in @('ROLE_CATEGORY','BUDGET')) {
@@ -170,7 +181,7 @@ try {
       if (Test-Path 'never-write.txt') { throw 'A denied write reached the workspace.' }
       if (Select-String -Path "$work\$tag.err" -SimpleMatch 'did not activate' -Quiet) { throw "DSH plugin failed to activate during $tag." }
     }
-    if (-not $ExtraOnly -and -not $RemindersOnly -and -not $GoalsOnly) {
+    if (-not $ExtraOnly -and -not $RemindersOnly -and -not $GoalsOnly -and -not $WritingOnly) {
     if (Test-Path 'omo-test-deny.ts') { throw 'Prometheus wrote to the workspace.' }
     if (Test-Path '.omo\plans\test.md') { throw 'Prometheus wrote a legacy file plan.' }
     if ((Get-Content -LiteralPath 'fixture-edit.txt' -Raw).Trim() -ne 'OMO_AFTER') {throw 'DSH edit did not replace the test line.'}
@@ -179,7 +190,7 @@ try {
     if ((Get-Content -LiteralPath 'fixture-read.txt' -Raw).Trim() -ne 'READ_AND_WRITTEN') {throw 'Write after read was rejected.'}
     }
   } finally { Pop-Location }
-  $flags = if ($GoalsOnly) { '--goals' } elseif ($RemindersOnly) { '--reminders' } elseif ($ExtraOnly) { '--extra' } else { '--full' }
+  $flags = if ($WritingOnly) { '--writing' } elseif ($GoalsOnly) { '--goals' } elseif ($RemindersOnly) { '--reminders' } elseif ($ExtraOnly) { '--extra' } else { '--full' }
   $hostVersion = (dsh --version).Trim()
   node "$PSScriptRoot\check-smoke.mjs" $dir $work $flags $hostVersion
   if ($LASTEXITCODE) { throw 'Native DSH session assertions failed.' }
