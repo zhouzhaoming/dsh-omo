@@ -4,11 +4,15 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.7.26](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.26)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.26/dsh-omo-0.7.26.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
-
-**本地构建 0.7.28**　使用 `@writer 根据 notes.md 撰写报告，保存到 report.md` 直接调用 Writing 分类。主智能体完成调研后，会按任务需要将长文交给 Writing 撰写。沿用现有分类的模型、推理等级和提示词，无需单独配置 Writer。
+**已发布版本 [0.7.28](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.28)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.28/dsh-omo-0.7.28.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
 ## 本版更新
+
+**快捷写作**　使用 `@writer 根据 notes.md 撰写报告，保存到 report.md` 直接调用 Writing 分类。主智能体完成调研后，会按任务需要将长文交给 Writing 撰写。沿用现有分类的模型、推理等级和提示词，无需单独配置 Writer。
+
+**切换主角色**　主角色选择器直接切换当前会话的角色，不再发送聊天指令。
+
+## 主要功能
 
 - **按任务委派**　主智能体和 DSH 原生子代理工具共用角色与分类列表。先检查适合的专业角色，再考虑任务分类。委派提醒区分本地代码和外部资料，跳过已经加载的技能。
 - **按需创建 Goal**　「自动工作模式 → 自动创建 Goal」默认开启。简单问题可直接完成，ULW 先并行分工再判断是否需要持续跟进。关闭开关后可用 `/goal` 手动创建，已有目标可以继续。
@@ -31,7 +35,7 @@
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.26/dsh-omo-0.7.26.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.28/dsh-omo-0.7.28.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open
