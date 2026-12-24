@@ -32,11 +32,11 @@ const goalsOnly = process.argv.includes("--goals");
 const writingOnly = process.argv.includes("--writing");
 assert.equal(
   rows.length,
-  writingOnly ? 4 : goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 23 : 47,
+  writingOnly ? 12 : goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 23 : 47,
 );
 assert.equal(
   children.length,
-  writingOnly ? 4 : goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 7 : 11,
+  writingOnly ? 8 : goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 7 : 11,
 );
 const mcp = [
   "mcp__websearch__web_search_exa",
@@ -47,6 +47,11 @@ const mcp = [
 ];
 const mcpSequence = ["read", ...mcp].join(",");
 const expected = {
+  DELIVERY_FILTER: "subagent",
+  DELIVERY_SCOPE: "subagent",
+  DELIVERY_SOLO: "!subagent",
+  DELIVERY_OFFLINE: "!subagent",
+  DELIVERY_CHECK: "write",
   WRITER_REPORT: "subagent,subagent",
   PERMISSIONS: "!write,!pwsh,!web_fetch,!subagent,!glob,!grep,read",
   SIDEBAR: "skill,skill,read,read,read,read",
@@ -349,6 +354,51 @@ for (const l of rows) {
       assert.doesNotMatch(prompt, /OMO_END_OF_CONTEXT/);
       if (tag === "ROLE_CATEGORY") assert.ok(!sent(child).includes("write"));
     }
+  } else if (tag === "DELIVERY_LOCAL") {
+    assert.equal(owned.length, 1);
+    assert.equal(reportRoute(owned[0])[0].model, "gpt-5.5-omo-test");
+    assert.deepEqual(actionNames(owned[0]), ["write", "read"]);
+    assert.match(notices, /Writing already handled.*Author read back/);
+    assert.doesNotMatch(JSON.stringify(l), /QA_CHILD_ONLY/);
+    assert.match(
+      fs.readFileSync(join(workspace, "V2.md"), "utf8"),
+      /QA_CHILD_ONLY/,
+    );
+  } else if (tag === "DELIVERY_EXISTING") {
+    assert.equal(owned.length, 1);
+    assert.deepEqual(actionNames(owned[0]), ["read", "write"]);
+    assert.deepEqual(
+      responses(owned[0]).map((x) => !!x.isError),
+      [false, true],
+    );
+    assert.match(
+      fs.readFileSync(join(workspace, "V2.md"), "utf8"),
+      /QA_CHILD_ONLY/,
+    );
+    assert.match(notices, /No successful file-tool write/);
+  } else if (tag === "DELIVERY_TINY") {
+    assert.equal(owned.length, 0);
+    assert.match(notices, /inputs are small/);
+  } else if (tag === "DELIVERY_SCOPE") {
+    assert.equal(owned.length, 1);
+    assert.deepEqual(
+      responses(owned[0]).map((x) => !!x.isError),
+      [true, false],
+    );
+    assert.ok(!fs.existsSync(join(workspace, "forbidden.md")));
+    assert.equal(
+      fs.readFileSync(join(workspace, "permitted.md"), "utf8"),
+      "OK",
+    );
+  } else if (tag === "DELIVERY_FILTER") {
+    assert.equal(owned.length, 1);
+    assert.match(notices, /narrow the corpus/);
+    assert.equal(notices.match(/Reassess the remaining document/g)?.length, 1);
+  } else if (tag === "DELIVERY_CHECK") {
+    assert.equal(notices.match(/Changes lack a successful check/g)?.length, 1);
+  } else if (tag === "DELIVERY_SOLO" || tag === "DELIVERY_OFFLINE") {
+    assert.equal(owned.length, 0);
+    assert.match(body, /独立完成|离线处理/);
   } else if (tag.startsWith("WRITER_")) {
     assert.doesNotMatch(notices, /ULW · This user turn only/);
     assert.doesNotMatch(JSON.stringify(l), /QA_DOCUMENT_BODY/);

@@ -131,9 +131,12 @@ try {
     } else {
       'MATCH','STOP','LIMIT','TIMEOUT','LIVE','DEFAULT','OFF','READONLY','DENY','NATIVE','ALLOW','REJECT','BAD','PATTERN','HOOK','TEARDOWN','DISABLED'
     }
+    if($Suite -eq 'wave' -and -not $Only){$cases += @('STACK','SOURCES')}
     foreach($case in $cases) {
       if($Suite -eq 'wave'){
         $prompt=switch($case){
+          'STACK' {'ulw 按已确认接口并行开发前后端及独立契约测试，统一做集成验证。'}
+          'SOURCES' {'ulw 从本地项目筛选文档并独立查证官方资料。'}
           'GAP' {'ulw 深度检索今日AI热点新闻'}
           'EMPTY' {'ulw 全面分析当前项目的代码架构'}
           'NEWS' {'帮我深度检索，获取今日AI热点新闻，并放到桌面 ulw'}
@@ -736,6 +739,9 @@ try {
           if ($case -eq 'OFF') {'    defaultRole: off'}
           elseif ($case -eq 'READONLY') {'    defaultRole: prometheus'}
           else {'    defaultRole: sisyphus'}
+          # The one-turn CLI disposes a queued native Goal on exit. Exercise
+          # keyword team activation alone here. Goal rounds have a separate suite.
+          '    goal: false'
           if ($case -eq 'TOOL') {'    disabledTools: [team_create]'}
           if ($case -eq 'HOOK') {'    disabledHooks: [team-mode-status-injector]'}
           if ($case -eq 'DENIED') {'    roles: {sisyphus: {permission: {subagent: deny}}}'}

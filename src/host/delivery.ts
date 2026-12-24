@@ -1,0 +1,447 @@
+// Short, turn-local decisions. Only the actual user message creates a request.
+// Native delivery (including background children) remains authoritative.
+import { offline } from "./ulw.ts";
+import type { WorkspaceFS } from "./files.ts";
+
+const document =
+  /(?:\b(?:markdown|md|readme|report|manual|guide)\b|\.md\b|报告|总结稿|技术文档|说明书|手册|白皮书|调研稿|汇总表)/i;
+const produce =
+  /生成|整理|输出|形成|编写|撰写|写[成份入出个到]|合并|总结[为成]|汇总|保存|放到|落盘|导出|\b(?:write|generate|draft|create|produce|compile|merge|save|consolidate)\b/i;
+const collate =
+  /汇总|合并|整[理合]|归纳|总结|去重|\b(?:summari[sz]e|merge|consolidate|combine|synthesi[sz]e)\b/i;
+const collection =
+  /目录|文件夹|多个|[两三四五六七八九十\d]+[份个篇]|各份|这些|全部|所有|批量|\.md\b.*\.md\b|\b(?:folder|directory|files|documents|drafts|reports)\b/i;
+const local =
+  /本地|当前[的]?(?:目录|项目|仓库)|代码库|源码|文件夹|项目[中里]|[a-z]:[\\/]|package\.json|\b(?:repo|repository|local|workspace|codebase)\b/i;
+const discovery =
+  /筛选|挑选|抽取|匹配|选出|找出|相关(?:的)?(?:资料|内容|文件|文档)|检索[出到]|海量|上百|大量|\b(?:filter|select|relevant|hundreds)\b/i;
+const external =
+  /联网|上网|网络检索|网上|在线(?:检索|查)|官方(?:资料|要求|文档|规范)|公开资料|https?:\/\/|\b(?:web|online|official)\b/i;
+const implementation =
+  /(?:修复|重构|实现|开发|修改|新增|增加|编写).{0,16}(?:代码|接口|模块|功能|前端|后端|测试|组件|插件|服务端|客户端|程序|页面|系统)|(?:修复|排查).{0,14}(?:bug|故障|错误)|前后端|前端.{0,20}后端|\b(?:implement|refactor|debug|fix|build a feature)\b/i;
+const skip =
+  /(?:不要|禁止|无需|别|不需要|不用|只需|仅需|只|仅)[^。？！\n]{0,10}(?:建议|写入|写文件|生成|创建|保存|分析|解释|回答|方案|提议|步骤|计划|预览)|只读|如何|怎么|是否|为什么|能不能|假设|改个?错别字|改动一处|仅改|只改|\b(?:read[- ]only|do not (?:write|create)|no files?|how (?:to|do)|explain only|plan only|what if)\b|[?？]\s*$/i;
+const noDelegate =
+  /(?:不(?:要|用|得|允许|需要|能)?|禁止|拒绝|勿|别|无需)\s*(?:再|自动|调用|使用|启动|创建|开启|派发|派|唤醒|委派|派给|分配|给|任何|其他|新|的|\s)*(?:子(?:智能体|代理|agent)|委派|分派|派工)|(?:仅|只)(?:由|用)?主(?:模型|代理|智能体)|\b(?:no sub[- ]?agents?|(?:do not|don't|never|without) (?:delegate|delegating|using subagents?))\b/i;
+const networkTool =
+  /^(?:web(?:_?(?:fetch|search))|mcp__(?:exa(?:[-_]?(?:ai|mcp))?|websearch|context7|grep[-_]app|tavily|playwright|browser)__.+)$/i;
+export function networkAccess(name: string, args: Record<string, unknown>) {
+  return (
+    networkTool.test(name) ||
+    (/^(?:pwsh|bash|shell|exec_command|interactive_bash)$/.test(name) &&
+      /\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|git\s+(?:fetch|clone|pull|push)|npm\s+(?:install|view)|requests\.(?:get|post)|urlopen)\b|https?:\/\//i.test(
+        String(args.command ?? ""),
+      )) ||
+    (["omo_mcp", "skill_mcp"].includes(name) &&
+      /^(?:websearch|exa|tavily|context7|grep[-_]app|playwright|browser)$/i.test(
+        String(args.server ?? args.mcp_name ?? args.server_name),
+      ))
+  );
+}
+
+// Only pre-dispatch short, unambiguous requests for a *new* Markdown file.
+// In particular the presence of a .md input says nothing about the output.
+function localMarkdown(task: string) {
+  if (
+    !/(?:目录|文件夹|[两三四五六七八九十\d]+[份个篇]|folder|directory|\.md\b.*\.md\b)/i.test(
+      task,
+    )
+  )
+    return false;
+  if (
+    !/(?:保存|放[到在入]|写入|生成|另存|输出[到为]|save|write|into|to\s+\S+\.md)/i.test(
+      task,
+    )
+  )
+    return false;
+  if (
+    !/(?:\.(?:md|markdown)(?![a-z0-9.])|markdown|(?:版|为|成|\s)md(?:文件|放|文档|\s|$))/i.test(
+      task,
+    )
+  )
+    return false;
+  if (
+    /["'“”「」‘’\x60?？]|^\s*[>#]|@\w+|\b(?:pdf|docx?|xlsx?|pptx?|html|csv|json|txt|word|excel)\b/im.test(
+      task,
+    )
+  )
+    return false;
+  if (
+    /如果|例如|比如|示例|示范|假如|能否|请问|建议|待确认|确认[前后]|等待|等我|先问|先.{0,10}(?:看|确认|解释|讨论|分析|审|预览)|审[核批]|暂[不缓]|未(?:经|获)|只看|提示词|解释|对话|会话|以外|覆盖|删除|代码|脚本|修改已有|替换已有/.test(
+      task,
+    )
+  )
+    return false;
+  if (
+    /(?:勿|别|不必|不需要|不得|无需|不要|禁止|不能|不允许|不想|不希望|不用|不可以|不准|不应|不)[^。，；\n]{0,7}(?:改|动|创建|合并|写|保存|生成|执行|变更|输出|落盘|处理|操作)/.test(
+      task,
+    )
+  )
+    return false;
+  return !/\b(?:if|unless|example|question|discuss|plan|only explain|quote|no changes|approve|before|prompt|code|delete|overwrite|avoid|never|do not (?!access|use the web))\b/i.test(
+    task,
+  );
+}
+
+export function deliveryIntent(text: string) {
+  const task = text.replace(/\x60\x60\x60[^]*?\x60\x60\x60/g, " ").trim();
+  const offlineOnly = offline(task);
+  const solo = noDelegate.test(task);
+  const explicit = /^\s*[@/]/.test(task);
+  const quiet =
+    explicit ||
+    solo ||
+    skip.test(task.replace(/(?:不要|禁止|不用|无需)联网[，,。；\s]*/g, ""));
+  const web = !offlineOnly && external.test(task);
+  const code = !quiet && implementation.test(task);
+  const report =
+    !quiet &&
+    document.test(task) &&
+    produce.test(task) &&
+    !/(?:简短|简要|一句话|一两句|几句话|brief|short)\s*(?:的|版|technical)?\s*(?:核对|检查|验证)?(?:报告|总结|说明|report|summary)/i.test(
+      task,
+    );
+  const selection = discovery.test(task);
+  const bundle =
+    report &&
+    !code &&
+    !web &&
+    !selection &&
+    collate.test(task) &&
+    collection.test(task);
+  const mixed = web && (local.test(task) || collection.test(task));
+  const complex =
+    code &&
+    /跨模块|重构|前后端|接口契约|并行|集成|前端.*后端|多个模块|\b(?:refactor|parallel|integration|full.stack)\b/i.test(
+      task,
+    );
+  const followUp =
+    !quiet &&
+    /(?:继续|刚才|上述|上次|之前|原来|基于|接着|上一版|那份|补充|追加|修订|重写|continue|revise|amend)/i.test(
+      task,
+    );
+  // Reserve automatic execution for an explicit local collection and a
+  // requested file. Questions, quoted instructions and edits stay model-led.
+  const direct =
+    bundle &&
+    !followUp &&
+    text.trim() === task &&
+    task.length <= 900 &&
+    localMarkdown(task);
+  return {
+    direct,
+    complex,
+    offlineOnly,
+    solo,
+    explicit,
+    code,
+    report,
+    selection,
+    bundle,
+    mixed,
+    web,
+    followUp,
+  };
+}
+
+export type Intent = ReturnType<typeof deliveryIntent>;
+export type Channels = {
+  writing: boolean;
+  explore: boolean;
+  librarian: boolean;
+};
+export type Worker = { id: string; role: string; category?: string };
+type Outcome = Worker & { valid: boolean };
+// An explicit short limit alone is insufficient: a 200-word answer may
+// require reading a whole manual. Inspect only metadata in the named cwd.
+export async function tinyCollection(
+  task: string,
+  fs: WorkspaceFS,
+  cwd: string,
+  signal: AbortSignal,
+) {
+  const limit = task.match(
+    /(?:限|不超过|至多|最多|within|at most)\s*(\d+)\s*(?:字|words?)/i,
+  );
+  if (
+    !limit ||
+    +limit[1] > 500 ||
+    !/(?:当前目录|本目录|current (?:directory|folder))/i.test(task) ||
+    !/markdown|\.md\b/i.test(task) ||
+    /[\\/]|递归|子目录|子文件夹|嵌套|recursive/i.test(task) ||
+    !cwd ||
+    !fs
+  )
+    return false;
+  try {
+    const dir = await fs.resolve(".", { cwd, signal });
+    const entries = (await fs.listDir(dir, signal)).filter((f) =>
+      /\.(?:markdown|md)$/i.test(f.name),
+    );
+    if (entries.length < 2 || entries.length > 6) return false;
+    let total = 0;
+    for (const entry of entries) {
+      if (entry.type !== "file" || !fs.contains(dir, entry.target))
+        return false;
+      const size = entry.size ?? (await fs.stat(entry.target, signal))?.size;
+      if (size === undefined || size < 0 || !Number.isFinite(size))
+        return false;
+      total += size;
+    }
+    return total > 0 && total <= 4096;
+  } catch {
+    signal.throwIfAborted();
+    return false;
+  }
+}
+
+export function markdownIssues(body: string) {
+  const issues: string[] = [];
+  if (!body.trim()) issues.push("empty file");
+  if (body.includes("\uFFFD")) issues.push("replacement characters");
+  let fence = "";
+  for (const line of body.split(/\r?\n/)) {
+    const match = /^ {0,3}(\x60{3,}|~{3,})(.*)$/.exec(line);
+    if (!match) continue;
+    if (!fence) fence = match[1];
+    else if (match[1].startsWith(fence) && !match[2].trim()) fence = "";
+  }
+  if (fence) issues.push("unclosed code fence");
+  return issues;
+}
+export const authorTask =
+  'Use subagent(category="writing", run_in_background=false) once for the complete deliverable. Give source locations, scope, target and checks, not transcripts. The author reads, merges, writes, verifies and returns a short receipt.';
+const sources =
+  "Return supported findings, source locations, applicable version and gaps. Reuse evidence; restrict public queries to necessary public terms.";
+const repairs =
+  "Verify the actual result. For gaps continue the same direct child via session_id, never restart the whole job.";
+export const codeTask =
+  "Agree on observable behavior and shared interfaces first. Parallelize disjoint changes only; declare write_scopes and shared resources. One owner per shared file, lockfile, generator or test environment. Reproduce failures, check the actual diff and run applicable tests on the final revision. Report failing, skipped and untested items separately.";
+
+export function initialAdvice(i: Intent, c: Channels, prior?: Worker) {
+  if (i.solo || i.explicit) return "";
+  if (i.followUp && prior)
+    return (
+      "For a change to the same deliverable prefer the previous owner, session_id=" +
+      prior.id +
+      ". Check current revisions and resume only the changed scope. Never overwrite user edits."
+    );
+  if (i.bundle && c.writing)
+    return (
+      "First action before reading source bodies: " +
+      authorTask +
+      " Let this single author handle the input set end-to-end. A file list is enough for you. Do not include the target among its own inputs. " +
+      repairs
+    );
+  const parts = [];
+  if (i.mixed && c.explore && c.librarian && (i.report || i.code))
+    parts.push(
+      "For local and public evidence, use Explore and Librarian concurrently for independent questions. Wait for actual local versions before version-specific lookups. " +
+        sources,
+    );
+  if (i.selection && i.report && c.explore)
+    parts.push(
+      "Have Explore narrow the corpus by names, headings and relevant sections. Partition by distinct scope, check omissions, return locations and limitations. Do not load the whole corpus into the parent.",
+    );
+  if (i.complex) parts.push(codeTask);
+  if (i.report && c.writing && !i.code)
+    parts.push(
+      "For this requested document collect only missing evidence, then " +
+        authorTask,
+    );
+  return parts.join("\n");
+}
+
+export function usableResult(reason: string, blocks?: unknown) {
+  if (reason !== "completed") return false;
+  if (typeof blocks === "string") return !!blocks.trim();
+  return (
+    Array.isArray(blocks) &&
+    blocks.some((x) => x?.type === "text" && x.text?.trim())
+  );
+}
+
+const changedTools = new Set([
+  "write",
+  "write_file",
+  "edit",
+  "edit_file",
+  "multiedit",
+  "apply_patch",
+  "str_replace_editor",
+]);
+const checks =
+  /(?:^|&&|[;\n])\s*(?:&\s*)?(?:(?:npm|pnpm|yarn|bun|npx|node|dotnet|go|cargo|mvn|gradle|python|deno)(?:\.exe)?\s+(?:[^|;\n]{0,80})?(?:test|spec|check|lint|build|typecheck|--noEmit)|(?:pytest|jest|vitest|tsc|ctest)(?:\.exe)?(?:\s|$))/i;
+export function testCommand(name: string, command: unknown) {
+  return (
+    /^(?:pwsh|bash|shell|exec_command)$/.test(name) &&
+    typeof command === "string" &&
+    checks.test(command)
+  );
+}
+
+// Never derive a child identity or instructions from tool result prose.
+export class Delivery {
+  readonly intent: Intent;
+  readonly running = new Set<string>();
+  readonly results: Outcome[] = [];
+  private offered = false;
+  private reviewOffered = false;
+  private evidence = false;
+  private inspected = new Set<string>();
+  private revision = 0;
+  private checked = -1;
+  private failed = false;
+  private observed = new Set<string>();
+  private output = new Set<string>();
+  private issues = new Map<string, string[]>();
+  private dispatched = false;
+  keepLocal() {
+    this.offered = true;
+    return "The Markdown inputs are small. Handle directly: glob once, read the requested sources in parallel, write once, verify with one read. Preserve existing files. No delegation, research, shell or further checks unless a specific discrepancy remains.";
+  }
+  get automaticWriter() {
+    return this.dispatched;
+  }
+  get suppressReminders() {
+    return this.intent.solo || (this.intent.report && this.offered);
+  }
+  claimDirect() {
+    if (
+      !this.intent.direct ||
+      this.offered ||
+      this.dispatched ||
+      this.revision ||
+      this.running.size ||
+      this.results.length
+    )
+      return false;
+    this.dispatched = true;
+    this.offered = true;
+    return true;
+  }
+  receipt() {
+    if (!this.output.size)
+      return "No successful file-tool write was observed. Verify the requested path and any partial work before reporting success.";
+    const issues = Array.from(this.issues.values()).flat();
+    return (
+      "Native file operations observed: " +
+      JSON.stringify([...this.output].slice(-4)) +
+      (this.inspected.size === this.output.size
+        ? ". Author read back the saved output."
+        : ". Verify the saved output if not otherwise checked.") +
+      " Source files read: " +
+      JSON.stringify(
+        [...this.observed].filter((f) => !this.output.has(f)).slice(0, 8),
+      ) +
+      (issues.length ? ". Check flagged content: " + issues.join(", ") : "") +
+      ". Use this receipt. If no gap remains, answer now without extra tools. Check only a specific unresolved claim. Never reread all sources or reproduce the document."
+    );
+  }
+  constructor(task: string) {
+    this.intent = deliveryIntent(task);
+  }
+  start(id: string) {
+    this.running.add(id);
+  }
+  end(worker: Worker, reason: string, blocks: unknown) {
+    if (!this.running.delete(worker.id)) return;
+    const valid = usableResult(reason, blocks);
+    this.results.push({ ...worker, valid });
+    if (valid && worker.category !== "writing") this.evidence = true;
+  }
+  private get writer() {
+    return this.results.findLast((r) => r.category === "writing");
+  }
+  observe(
+    name: string,
+    args: Record<string, unknown>,
+    ok: boolean,
+    checkRevision?: number,
+  ) {
+    if (ok && changedTools.has(name)) {
+      this.revision++;
+      for (const f of fileTargets(name, args)) {
+        this.inspected.delete(f);
+        this.output.add(f);
+        this.issues.delete(f);
+        if (
+          /\.m(?:d|arkdown)$/i.test(f) &&
+          name === "write" &&
+          typeof args.content === "string"
+        )
+          this.issues.set(f, markdownIssues(args.content));
+      }
+    }
+    if (ok && name === "read" && typeof args.file_path === "string") {
+      const file = args.file_path;
+      this.observed.add(file);
+      if (this.output.has(file)) this.inspected.add(file);
+      if (this.observed.size >= 2) this.evidence = true;
+    }
+    if (ok && networkAccess(name, args)) this.evidence = true;
+    if (checkRevision !== undefined) {
+      this.checked = checkRevision;
+      this.failed = !ok;
+    }
+  }
+  get version() {
+    return this.revision;
+  }
+  advice(canWrite: boolean, stopping = false) {
+    if (
+      this.intent.explicit ||
+      this.intent.solo ||
+      this.running.size ||
+      this.dispatched
+    )
+      return "";
+    const author = this.writer;
+    if (this.intent.report && author && !this.offered) {
+      this.offered = true;
+      return author.valid
+        ? this.receipt()
+        : "Writing stopped without a usable receipt. Check existing files before recovery. Do not retry refusals or cancelled work.";
+    }
+    if (
+      this.intent.report &&
+      !this.offered &&
+      canWrite &&
+      !this.revision &&
+      !this.intent.code
+    ) {
+      if (this.evidence || stopping) {
+        this.offered = true;
+        return (
+          "Reassess the remaining document now. If sufficient evidence exists and substantial writing remains, " +
+          authorTask +
+          " If material is already drafted, verify directly. Do not repeat research."
+        );
+      }
+    }
+    if (!stopping || this.reviewOffered || !this.revision) return "";
+    if (this.intent.code && (this.checked !== this.revision || this.failed)) {
+      this.reviewOffered = true;
+      return "Changes lack a successful check on the final revision. Verify the affected behavior with permitted tests, or clearly report the failure or limitation. Do not claim a pass from a prior revision.";
+    }
+    if (
+      this.intent.report &&
+      this.inspected.size < this.output.size &&
+      !author
+    ) {
+      this.reviewOffered = true;
+      return "Check the saved document and key sources once, without re-reading entire inputs or regenerating it. If checks are unavailable, report the gap.";
+    }
+    return "";
+  }
+}
+function fileTargets(name: string, args: Record<string, unknown>) {
+  if (name === "apply_patch")
+    return Array.from(
+      String(args.input).matchAll(
+        /^\*\*\* (?:Add File|Update File|Move to):[ \t]*(.+)$/gm,
+      ),
+      (m) => m[1].trim(),
+    );
+  return typeof args.file_path === "string" ? [args.file_path] : [];
+}

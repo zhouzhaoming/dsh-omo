@@ -169,6 +169,41 @@ class Endpoint(BaseHTTPRequestHandler):
                 tool=('glob',{'pattern':'*.txt'})
         def child(role, case):
             return ('subagent',dict(subagent_type=role,description='Test '+role,prompt='OMO_TEST_'+case,run_in_background=False))
+        if tag=='OMO_TEST_DELIVERY_LOCAL' and '<Document_Delivery>' in system:
+            if not calls: tool=('write',dict(file_path='V2.md',content='# Combined\nQA_CHILD_ONLY'))
+            if calls==['write']: tool=('read',dict(file_path='V2.md'))
+        if tag=='OMO_TEST_DELIVERY_EXISTING' and '<Document_Delivery>' in system:
+            if not calls: tool=('read',dict(file_path='V2.md'))
+            if calls==['read']: tool=('write',dict(file_path='V2.md',content='OVERWRITE'))
+        if tag=='OMO_TEST_LANE_STACK' and not calls:
+            modules={
+                'client':"export function render(fetch){try{const items=fetch();return items===null?'denied':items.join(',')||'empty'}catch{return 'retry'}}",
+                'service':"export function load(allowed,rows){return allowed?rows:null}",
+                'contract':"""import assert from 'node:assert/strict';
+import {render} from './client.mjs';
+import {load} from './service.mjs';
+assert.equal(render(()=>load(true,['a','b'])),'a,b');
+assert.equal(render(()=>load(true,[])),'empty');
+assert.equal(render(()=>load(false,['private'])),'denied');
+assert.equal(render(()=>{throw Error('offline')}),'retry');
+assert.equal(render(()=>load(true,['ok'])),'ok');"""
+            }
+            for module,source_code in modules.items():
+                if 'OMO_TEST_LANE_STACK '+module in text:
+                    tool=('write',dict(file_path=module+'.mjs',content=source_code))
+        if tag=='OMO_TEST_DELIVERY_FILTER' and not calls:
+            tool=child('librarian','WRITER_EVIDENCE')
+        if tag=='OMO_TEST_DELIVERY_SCOPE' and not calls:
+            tool=('subagent',dict(category='quick',description='Only permitted.md',write_scopes=['permitted.md'],resources=['fixture-port'],prompt='OMO_TEST_SCOPE_CHILD',run_in_background=False))
+        if tag=='OMO_TEST_SCOPE_CHILD':
+            if not calls: tool=('write',dict(file_path='forbidden.md',content='BAD'))
+            if calls==['write']: tool=('write',dict(file_path='permitted.md',content='OK'))
+        if tag=='OMO_TEST_DELIVERY_SOLO' and not calls:
+            tool=child('explore','FORBIDDEN')
+        if tag=='OMO_TEST_DELIVERY_OFFLINE' and not calls:
+            tool=child('librarian','FORBIDDEN')
+        if tag=='OMO_TEST_DELIVERY_CHECK' and not calls:
+            tool=('write',dict(file_path='probe.js',content='console.log(42)'))
         if tag=='OMO_TEST_WRITER_REPORT' and 'subagent' in tools:
             if not calls:
                 tool=child('librarian','WRITER_EVIDENCE')
@@ -972,6 +1007,8 @@ class Endpoint(BaseHTTPRequestHandler):
         if tag and tag.startswith("OMO_TEST_WAVE_") and not specialist and "ULW · This user turn only" in text and not calls:
             case=tag.split("_")[-1]
             lanes={
+                "STACK":[("visual-engineering","client"),("deep","service"),("quick","contract")],
+                "SOURCES":[("explore","local material"),("librarian","public specs")],
                 "NEWS":[("librarian",k) for k in ("产品发布","开源论文","产业新闻","政策动态")],
                 "ARCH":[("explore","模块依赖"),("explore","测试缺口"),("oracle","架构决策"),("metis","验收条件")],
                 "SLOTS":[("explore","module"+str(i)) for i in range(5)],
@@ -984,9 +1021,11 @@ class Endpoint(BaseHTTPRequestHandler):
                 frames=[]
                 for i,(role,topic) in enumerate(lanes):
                     args={"description":topic,"prompt":"OMO_TEST_LANE_"+case+" "+topic,"run_in_background":False}
-                    args["category" if role=="writing" else "subagent_type"]=role
+                    args["category" if role=="writing" or case=="STACK" else "subagent_type"]=role
+                    if case=="STACK": args["write_scopes"]=[topic+".mjs"]
+                    if case=="SOURCES": args["write_scopes"]=[]
                     frames.append(({"role":"assistant","tool_calls":[{"index":i,"id":"call_wave_"+str(i),"type":"function","function":{"name":"subagent","arguments":json.dumps(args)}}]},None))
-                if case in ("NEWS","SLOTS","MIX"):
+                if case in ("NEWS","SLOTS","MIX","STACK","SOURCES"):
                     assignments=[json.loads(frame[0]["tool_calls"][0]["function"]["arguments"]) for frame in frames]
                     for sibling in assignments[1:]:
                         sibling.pop("run_in_background")

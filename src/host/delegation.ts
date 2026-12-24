@@ -72,18 +72,20 @@ export function delegationPolicy(
       (a) => a.name === name && a.description === agentDescriptions[name],
     );
   return [
-    "Decide per assignment by its actual output. Check enabled specialists first, including custom roles. Use subagent_type for a matching specialist. Follow explicit user choices and scope restrictions. The current subagent directory takes precedence over examples.",
+    "Choose the shortest reliable route before bulk reads. Keep small, already understood work local. Give one owner a complete outcome (read, implement, check, repair). Split only independent scopes with distinct evidence, overlap independent work, and wait for prerequisites. Check enabled specialists first, including custom roles. Use subagent_type for a matching specialist. Follow user choices and restrictions. This directory supersedes examples.",
     has("librarian") &&
       'External evidence (official documentation, public products, releases, remote source, usage examples): use subagent_type="librarian". For broad research split sources or topics across independent Librarians in parallel. Ask for links, dates and supported facts.',
     has("explore") &&
-      'Local repository discovery: use subagent_type="explore" for independent code paths. Skip local exploration for public-only research.',
+      'Use subagent_type="explore" for local code paths or selective document discovery. Start with filenames, headings and symbols. Return relevant sections, locations and gaps, not file dumps. Skip local exploration for public-only research.',
     has("oracle") &&
       "Consult oracle for difficult architecture, debugging or trade-offs when evidence is available. Simple fact collection does not require consultation.",
     categories.length > 0 &&
       "Only then consider a category for work without a matching specialist. Implementation decomposition rules apply to implementation only. Research stays research during evidence collection. Effort, the word deep, or the number of products alone never justifies a reasoning or cross-system implementation category.",
     allowWriting &&
       categories.some((c) => c.name === "writing") &&
-      'Reassess the deliverable after research. For substantial reports, READMEs, manuals, articles or multi-source summaries, delegate drafting once via subagent with category="writing" and run_in_background=false. Keep short answers and small edits local. Honor user restrictions. Validate facts and settle conclusions first. Pass a brief, source references or authorized paths, key claims with citations, target and checks. Avoid full transcripts or duplicate research. Have one writer save the file and return only its path, summary, checks and gaps. Verify the artifact and spot-check claims. Request fixes via session_id. Do not rewrite or echo the draft unless requested.',
+      'Reassess the deliverable after research. For substantial reports or multi-source summaries use subagent with category="writing" and run_in_background=false once. Keep short answers and small edits local. For a known collection, hand off before reading bodies. For research, resolve key disagreements first. Pass source references or authorized paths, concise findings, target and checks. One author saves, self-checks and returns path, summary and gaps. Spot-check claims, use session_id for fixes. Never redraft a saved result.',
+    allowWriting &&
+      "For parallel development agree on interfaces first. Declare disjoint write_scopes per writer. Serialize shared files, generators and integration tests. Verify changed behavior on the final revision. Reuse native checks and report failures, skipped checks and blockers.",
   ]
     .filter(Boolean)
     .join("\n");

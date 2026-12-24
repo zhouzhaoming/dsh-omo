@@ -57,7 +57,10 @@ try {
   $cases += @('HEPHAESTUS_OVERRIDE','SISYPHUS_DISABLED','DENIED_PROVIDER','LIMITED','ROLE_CATEGORY','BUDGET','ROTATE','EMPTY','FALLBACK_OPTIONS','PROJECT','JOB_OUTPUT','JOB_CANCEL','IMAGE','MCP_GROUP','MCP_RESTRICTED','MCP_NATIVE','MCP_CHILD','MCP_ERR')
   if ($RemindersOnly) { $cases = @('SIDEBAR','REMINDERS','NO_REMINDERS') }
   if ($GoalsOnly) { $cases = @('POLICY_SIMPLE','GOAL_CREATE','POLICY_ULW','POLICY_DECLINE','GOAL_GET','POLICY_DISABLED','AUTO_OFF') }
-  if ($WritingOnly) { $cases = @('WRITER_ALIAS','WRITER_REPORT','WRITER_DISABLED','WRITER_CUSTOM') }
+  if ($WritingOnly) {
+    foreach ($name in 'a','b','c') { Set-Content -LiteralPath (Join-Path $work ($name + '.md')) -Value ('# ' + $name) }
+    $cases = @('DELIVERY_TINY','WRITER_ALIAS','WRITER_REPORT','WRITER_DISABLED','WRITER_CUSTOM','DELIVERY_LOCAL','DELIVERY_EXISTING','DELIVERY_FILTER','DELIVERY_SCOPE','DELIVERY_SOLO','DELIVERY_OFFLINE','DELIVERY_CHECK')
+  }
   $mcp = (Join-Path $PSScriptRoot 'mcp-fixture.mjs').Replace('\','/').Replace("'","''")
   $node = (Get-Command node.exe).Source.Replace('\','/').Replace("'","''")
   Push-Location -LiteralPath $work
@@ -76,6 +79,14 @@ try {
       if ($tag -eq 'PERMISSION_MENTION') { $message = '@oracle OMO_TEST_PERMISSION_MENTION' }
       if ($tag -like 'WRITER_*') { $message = "@writer OMO_TEST_$tag 编写 ulw 使用说明" }
       if ($tag -eq 'WRITER_REPORT') { $message = 'OMO_TEST_WRITER_REPORT 先调研，再写成报告保存到 report.md' }
+      if ($tag -eq 'DELIVERY_LOCAL') { $message = 'OMO_TEST_DELIVERY_LOCAL 读取当前目录的三份文档，合并生成 V2.md。不要联网。' }
+      if ($tag -eq 'DELIVERY_EXISTING') { $message = 'OMO_TEST_DELIVERY_EXISTING 读取当前目录的三份文档，合并生成 V2.md。不要联网。' }
+      if ($tag -eq 'DELIVERY_TINY') { $message = 'OMO_TEST_DELIVERY_TINY 读取当前目录的三份 Markdown 文档，合并生成 V3.md。限 300 字。' }
+      if ($tag -eq 'DELIVERY_FILTER') { $message = 'OMO_TEST_DELIVERY_FILTER 从本地大量文档筛选相关章节并核对官方资料，汇总为报告。' }
+      if ($tag -eq 'DELIVERY_SCOPE') { $message = 'OMO_TEST_DELIVERY_SCOPE 只修改指定的文件。' }
+      if ($tag -eq 'DELIVERY_SOLO') { $message = 'OMO_TEST_DELIVERY_SOLO 不要调用任何子代理。' }
+      if ($tag -eq 'DELIVERY_OFFLINE') { $message = 'OMO_TEST_DELIVERY_OFFLINE 只使用本地资料，禁止联网。' }
+      if ($tag -eq 'DELIVERY_CHECK') { $message = 'OMO_TEST_DELIVERY_CHECK 修复代码并验证结果。' }
       @(
         if ($tag -like 'MCP_*') {
           '- insert:'

@@ -69,10 +69,67 @@ const publicDocs = job(
   "查找一手资料",
   "Find authoritative primary sources for the requested topic, with dated links and directly supported facts.",
 );
+const corpus =
+  /(?:本地|目录|文件夹|多份|多篇|批量).{0,32}(?:文档|资料|报告|\.md)|(?:文档|资料).{0,24}(?:筛选|合并|归纳)|\b(?:local documents|folder|corpus)\b/i;
+const repository =
+  /当前(?:项目|目录|工程)|本地|仓库|源码|源代码|代码库|依赖版本|\b(?:this project|local|repo|codebase)\b/i;
+const publicSurvey =
+  /(?:调研|研究|检索|比较|对比|选型|survey|compare|research)/i;
+const primary = job(
+  "librarian",
+  "核对官方规范和支持范围",
+  "Check primary specifications, compatibility and release information. Cite URLs and versions. Leave deployments to the other assignment.",
+);
+const practice = job(
+  "librarian",
+  "收集实务证据与限制",
+  "Check independent implementation examples, field reports and documented limitations. Do not repeat the specification survey.",
+);
+const documents = job(
+  "explore",
+  "定位相关文档与章节",
+  "Filter the authorized corpus by headings and filenames. Return relevant sections and exclusions, not full documents.",
+);
+const gaps = job(
+  "explore",
+  "核对遗漏与版本差异",
+  "Check dates, competing versions, missing topics and superseded records in the document set. Cite only discrepancies with locations.",
+);
 // Used only for a missing first wave. The normal plan is authored by the
 // current primary model in the existing DSH tool loop, with full context.
 export function backupJobs(s: Settings, task: string) {
-  const online = !offline(task) && (broadNews.test(task) || web.test(task));
+  const survey =
+    publicSurvey.test(task) &&
+    /主流|行业|开源|厂商|业界|公开|全网|产品|platforms|products/i.test(task);
+  const online =
+    !offline(task) &&
+    (broadNews.test(task) ||
+      web.test(task) ||
+      survey ||
+      /联网|网上|互联网|online sources/i.test(task));
+  // The user may be researching architectures without any local code.
+  // Distinguish that from examining a real project against published docs.
+  if (!broadNews.test(task)) {
+    const docs = corpus.test(task);
+    const project = repository.test(task);
+    const specialized: Job[] = [];
+    if (docs) specialized.push(documents);
+    if (online && project && (!docs || /源码|代码|依赖|实现/.test(task)))
+      specialized.push(local);
+    if (online && (specialized.length || survey)) {
+      specialized.push(primary);
+      if (survey && (!project || deep.test(task))) specialized.push(practice);
+    }
+    if (docs && !online) specialized.push(gaps);
+    if (specialized.length >= 2) {
+      const allowed = specialized.filter((item) => auxiliaryRole(s, item.role));
+      for (const extra of [requirements, risk]) {
+        if (allowed.length < 2 && auxiliaryRole(s, extra.role))
+          allowed.push(extra);
+      }
+      return allowed;
+    }
+  }
   const jobs: Job[] = [];
   if (online && broadNews.test(task)) {
     const topics = /人工智能|大模型|\bai\b|AI热/i.test(task)
@@ -137,13 +194,22 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
       ? [id + " = " + s.roles[id].description?.slice(0, 160)]
       : [],
   );
-  const guidance = offline(task)
-    ? "Use local evidence only."
-    : roles.includes("librarian") && broadNews.test(task) && !code.test(task)
-      ? "This is a current-events request. Partition public research by topic or source using multiple Librarians; no local code survey. Require source URLs, dates and the requested time window."
-      : roles.includes("explore") && code.test(task) && deep.test(task)
-        ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Allocate independent traces to separate Explore sessions."
-        : "";
+  const guidance = corpus.test(task)
+    ? "Narrow relevant sections locally; split by non-overlapping corpus, check missing and outdated evidence. Keep a single owner for the final file."
+    : !offline(task) &&
+        publicSurvey.test(task) &&
+        !repository.test(task) &&
+        /主流|行业|全网|公开|产品|platforms/i.test(task)
+      ? "Compare public sources by distinct questions, without a local code survey. Reserve decisions until evidence exists."
+      : offline(task)
+        ? "Use local evidence only."
+        : roles.includes("librarian") &&
+            broadNews.test(task) &&
+            !code.test(task)
+          ? "This is a current-events request. Partition public research by topic or source using multiple Librarians; no local code survey. Require source URLs, dates and the requested time window."
+          : roles.includes("explore") && code.test(task) && deep.test(task)
+            ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Allocate independent traces to separate Explore sessions."
+            : "";
   const categories = auxiliaryRole(s, "sisyphus-junior")
     ? categoryIds(s).filter((k) => activeCategory(s, k))
     : [];
@@ -158,7 +224,7 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
       ". Categories: " +
       categories.join(", ") +
       ".",
-    "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. Never give two writers overlapping files.",
+    "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. For implementation agree interfaces before parallel edits. Declare disjoint write_scopes. Serialize shared resources and final integration checks.",
     guidance,
     ...custom,
     "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. Validate inputs before drafting.",
@@ -288,9 +354,19 @@ export async function runUlw(
   );
   const errors: string[] = [];
   if (children.length < 2) {
-    const selected = backupJobs(s, task).filter(
+    const jobs = backupJobs(s, task);
+    const selected = jobs.filter(
       (j) => !children.some((c) => c.title === j.title || c.role === j.role),
     );
+    if (
+      !selected.length &&
+      children.length &&
+      jobs.length > 1 &&
+      jobs.every((j) => j.role === children[0].role)
+    ) {
+      const missing = jobs.findLast((j) => j.title !== children[0].title);
+      if (missing) selected.push(missing);
+    }
     if (children.length) {
       // One missing lane: prefer a complementary check rather than
       // duplicating the primary model's existing research scope.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, basename, resolve } from "node:path";
 import { zstdDecompressSync } from "node:zlib";
 const home = resolve(process.argv[2]);
@@ -96,12 +97,43 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
   assert.equal(new Set(details.map((x) => x.label)).size, kids.length);
   assert.ok(kids.every((r) => r.h.delegationDepth === 1));
   assert.ok(kids.length >= 2);
-  if (["NEWS", "SLOTS", "MIX"].includes(key)) {
+  if (["NEWS", "SLOTS", "MIX", "STACK", "SOURCES"].includes(key)) {
     assert.equal(get("tool/call").length, 1);
     const rendered = JSON.stringify(get("tool/result"));
     assert.ok(details.every((c) => rendered.includes(c.id)));
   }
-  if (["NEWS", "GAP"].includes(key)) {
+  if (key === "STACK") {
+    assert.ok(peak >= 2);
+    assert.deepEqual(details.map((d) => d.category).sort(), [
+      "deep",
+      "quick",
+      "visual-engineering",
+    ]);
+    const wd = join(home, "work");
+    for (const r of kids) {
+      const [call] = r.get("tool/call");
+      assert.equal(call.name, "write");
+      assert.deepEqual(roles[r.h.id].workScope.write_scopes, [
+        JSON.parse(call.arguments).file_path,
+      ]);
+      assert.equal(r.get("tool/result")[0].message.isError, false);
+    }
+    const checks = spawnSync(
+      process.execPath,
+      ["--permission", "--allow-fs-read=" + wd, "contract.mjs"],
+      { cwd: wd, env: {}, timeout: 5000, encoding: "utf8", windowsHide: true },
+    );
+    assert.equal(checks.status, 0, checks.stderr);
+  } else if (key === "SOURCES") {
+    assert.equal(peak, 2);
+    assert.deepEqual(details.map((d) => d.role).sort(), [
+      "explore",
+      "librarian",
+    ]);
+    assert.ok(
+      kids.every((r) => roles[r.h.id].workScope.write_scopes.length === 0),
+    );
+  } else if (["NEWS", "GAP"].includes(key)) {
     assert.equal(kids.length, 4);
     assert.ok(
       details.every((r) => r.role === "librarian" && r.model === "omo-think"),
@@ -155,6 +187,8 @@ assert.deepEqual(Object.keys(summary).sort(), [
   "ONE",
   "RETRY",
   "SLOTS",
+  "SOURCES",
+  "STACK",
 ]);
 fs.writeFileSync(
   join(home, "wave.json"),

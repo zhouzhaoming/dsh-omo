@@ -9,7 +9,7 @@ interface ScopeCall {
   signal: AbortSignal;
   host?: unknown;
 }
-function paths({ name, arguments: args }: ScopeCall): string[] | undefined {
+export function paths({ name, arguments: args }: ScopeCall): string[] | undefined {
   if (name === "document_render")
     return typeof args.input === "string" ? [args.input] : [];
   if (name === "read_image")
@@ -34,7 +34,7 @@ function paths({ name, arguments: args }: ScopeCall): string[] | undefined {
     return target;
   }
   if (
-    !/^(?:read|write|edit|multiedit|str_replace_editor|look_at|lsp_\w+|ast_grep_\w+)$/.test(
+    !/^(?:read|write|edit|write_file|edit_file|multiedit|str_replace_editor|look_at|lsp_\w+|ast_grep_\w+)$/.test(
       name,
     )
   )

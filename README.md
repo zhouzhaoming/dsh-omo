@@ -4,9 +4,23 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.7.28](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.28)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.28/dsh-omo-0.7.28.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**已发布版本 [0.8.0](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.0)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.0/dsh-omo-0.8.0.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
 ## 本版更新
+
+**按任务分工**　新版沿用 DSH 原生子会话，根据资料规模、任务依赖和写入范围决定如何分工。升级后继续使用现有的角色、分类模型和 DSH 并发设置。
+
+- Sisyphus 收到明确的本地多稿合并请求时，可在读取全文前交给 Writing。作者读取原稿、写入新 Markdown、回读并返回摘要。小稿可由主代理直接完成。手动指定仍用 `@writer`。
+- 大量资料先筛选。项目证据和公开资料可独立查证时，优先分给 Explore 和 Librarian。查特定版本时先确认本地版本。
+- 多模块开发可声明互不重叠的文件或目录和独占资源。派发、完成和验证分别判断。修改后缺少有效检查时提醒一次。
+
+在五次较大三稿合并测试中，耗时中位数从 45.16 秒降至 21.05 秒。小稿合并的总 Token 中位数有所增加，单个分页缺陷修复也略慢。详见[测试条件与完整对照](docs/delivery-results.md)及[分工与边界](docs/architecture.md)。
+
+## 试用示例
+
+- **合并文稿**　“合并当前目录的初稿、评审稿和修订稿，保留分歧，写入新的 V2.md。如果文件已存在，请先询问我。”
+- **核对依赖**　“查出项目锁文件中的实际版本，再对照官方发布记录，列出差异并附上来源。”
+- **限制分工**　“仅由主代理完成，禁止联网。根据本地测试结果总结失败原因。”
 
 **快捷写作**　使用 `@writer 根据 notes.md 撰写报告，保存到 report.md` 直接调用 Writing 分类。主智能体完成调研后，会按任务需要将长文交给 Writing 撰写。沿用现有分类的模型、推理等级和提示词，无需单独配置 Writer。
 
@@ -35,7 +49,7 @@
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.28/dsh-omo-0.7.28.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.0/dsh-omo-0.8.0.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open

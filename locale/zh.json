@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "OMO",
-    "description": "移植自 oh-my-openagent（OmO）。在 DSH 中按角色或分类选择模型、推理等级和提示词，用 ULW 并行委派原生子代理，通过 Plan 审批计划、用 Goal 跟进执行。采用 Sustainable Use License 1.0（SUL-1.0）。"
+    "description": "移植自 oh-my-openagent（OmO）。按角色或分类选择模型、推理等级和提示词，用 DSH 原生子代理分工检索、撰写文档和开发代码。支持 ULW 并行委派、计划审批和 Goal 跟进。采用 Sustainable Use License 1.0（SUL-1.0）。"
   }
 }

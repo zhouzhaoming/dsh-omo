@@ -19,12 +19,35 @@ npm run test:package
 - `build` 根据 [上游入口](../src/upstream/entry.ts) 及 LSP 入口生成 `dist/upstream.js` 和 `dist/omo-lsp.mjs`，复制 8 份技能正文，更新提示词预览，再分别打包宿主端和客户端。构建使用仓库中固定的上游代码，无需另行安装 OpenCode。
 - `check` 执行 TypeScript 严格检查，包括未使用的局部变量和形参。单元测试读取部分构建产物，先构建再运行。
 - `test:records` 对脱敏的历史执行记录做回归校验。它不会发起在线请求。旧版基准测试依赖本地完整归档，详见[测试资料](../review/README.md)。
-- Windows 下用 `npm run test:writing -- -Bundle ./dsh-omo-0.7.28.tgz` 验证写作分工、直接写入、同名角色与禁用分类。用 `npm run test:writer-ui -- -Bundle ./dsh-omo-0.7.28.tgz` 验证 DSH 网页端的 `@writer` 菜单。两项测试均使用隔离配置和本地模拟模型，请依次运行。
-- Windows 下运行 `npm run test:reminders`，用隔离的 DSH 配置和本地模型模拟器验证侧边栏排查、连续搜索及禁用提醒三个场景。可追加 `-- -Bundle ./dsh-omo-0.7.28.tgz` 验证安装包。
-- Windows 下运行 `npm run test:goals`，可追加 `-- -Bundle ./dsh-omo-0.7.28.tgz`。测试在隔离的 DSH 中用模拟模型核对提示词、原生目标事件、并行委派和拒绝创建时的工具拦截。模型对具体任务复杂度的判断不在模拟测试范围内。
-- 运行 `npm run test:goal-switch -- -Bundle ./dsh-omo-0.7.28.tgz`，在隔离的 DSH Web 界面点击「自动创建 Goal」，验证默认勾选、保存关闭值、手动创建并完成目标、关闭 OMO 后恢复原生工具及重新开启。
+- Windows 下用 `npm run test:writing -- -Bundle ./dsh-omo-0.8.0.tgz` 验证写作分工、直接写入、同名角色与禁用分类。用 `npm run test:writer-ui -- -Bundle ./dsh-omo-0.8.0.tgz` 验证 DSH 网页端的 `@writer` 菜单。两项测试均使用隔离配置和本地模拟模型，请依次运行。
+- Windows 下运行 `npm run test:reminders`，用隔离的 DSH 配置和本地模型模拟器验证侧边栏排查、连续搜索及禁用提醒三个场景。可追加 `-- -Bundle ./dsh-omo-0.8.0.tgz` 验证安装包。
+- Windows 下运行 `npm run test:goals`，可追加 `-- -Bundle ./dsh-omo-0.8.0.tgz`。测试在隔离的 DSH 中用模拟模型核对提示词、原生目标事件、并行委派和拒绝创建时的工具拦截。模型对具体任务复杂度的判断不在模拟测试范围内。
+- 运行 `npm run test:goal-switch -- -Bundle ./dsh-omo-0.8.0.tgz`，在隔离的 DSH Web 界面点击「自动创建 Goal」，验证默认勾选、保存关闭值、手动创建并完成目标、关闭 OMO 后恢复原生工具及重新开启。
 - `test:package` 检查版本、Bundle 注册、SUL-1.0 许可声明、中英文插件说明、技能正文、上游文件清单、文档链接和截图。它核对 `npm pack` 输出中每个文件的路径和内容，打印 SHA-256。检查其他路径时使用 `npm run test:package -- ./path/to/package.tgz`。
 - [兼容性工作流](../.github/workflows/compatibility.yml) 在三个系统上验证构建和打包。该工作流不启动真实 DSH 桌面端。
+
+## 复核 0.8.0 的委派行为
+
+在 Windows 下先完成构建和打包。模拟模型使用本机端口 18733，原生测试套件应依次运行。
+
+~~~powershell
+$bundle = (Resolve-Path -LiteralPath .\dsh-omo-0.8.0.tgz).Path
+node --test tests/orchestration.test.mjs
+npm run test:writing -- -Bundle $bundle
+npm run test:wave -- -Bundle $bundle
+npm run test:native -- -Bundle $bundle
+~~~
+
+真实模型对照会调用已配置的模型，产生模型用量。使用合成资料和独立 DSH 临时目录。要求有可用的桌面端模型和环境变量凭据引用。混合检索需要访问 npm registry。下列命令分别测试普通模式、指定主模型、ULW 和关闭 OMO。报告保存在命令输出目录的 summary.json，包含分模型用量、耗时、工具名和判题结果。只分享脱敏后的数据，避免上传整个临时配置目录。
+
+~~~powershell
+node tests/benchmark/delivery.mjs $bundle short,docs,large,filter,bug,mixed deepseek-v4-flash 5 normal
+node tests/benchmark/delivery.mjs $bundle docs,large gpt-6.2-sol-reverse 1 normal
+node tests/benchmark/delivery.mjs $bundle large deepseek-v4-flash 1 ulw
+node tests/benchmark/delivery.mjs $bundle large deepseek-v4-flash 1 off
+~~~
+
+比较不同构建时，同一任务使用相同工作区快照、模型、推理等级、权限与判题规则。先比较正确率，再分别核算主模型非缓存输入、子模型消耗、全链路总量和用户等待。详见[本地实测](delivery-results.md)。
 
 ## 在 DSH 上运行
 

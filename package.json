@@ -1,8 +1,8 @@
 {
   "name": "dsh-omo",
-  "version": "0.7.28",
+  "version": "0.8.0",
   "private": true,
-  "description": "An oh-my-openagent port for DeepSeek Harness. Assign models and prompts by role or category, delegate parallel tasks to native subagents and execute approved DSH plans. Licensed under the Sustainable Use License 1.0.",
+  "description": "An oh-my-openagent port for DeepSeek Harness. Choose models and prompts by role or category. Coordinate research, writing and code changes with native DSH subagents. Licensed under the Sustainable Use License 1.0.",
   "license": "SUL-1.0",
   "repository": {
     "type": "git",
