@@ -49,7 +49,9 @@ npm run test:plan-goal -- -Bundle $bundle
 | `test:search`、`test:presets`、`test:skills` | 搜索入口、MCP 服务复用、预置技能和权限 |
 | `test:ulw`、`test:wave` | 最小子会话数、并行批次、多角色分工和续接 |
 
-后两组为 Windows 原生扩展用例，同样可以传入 `-Bundle`。`test:presets` 需要可用的 TypeScript 语言服务器、Edge 和 Playwright MCP。可通过环境变量 `DSH_OMO_PLAYWRIGHT_CLI` 指向现有的 `@playwright/mcp/cli.js`。`test:livepresets` 需要外部网络和对应依赖，不能用模拟结果代替真实服务的可用性。测试日志可能含临时授权链接，勿把原始配置和会话目录提交到 Git。
+单轮命令行测试（`test:wave`、`test:ulw`、`test:modes`）显式设置 `goal: false`。如果模拟模型返回结果时仍有活动目标，DSH 可能在进程退出时启动下一轮，导致该轮中断。需要持续推进时可保留默认开关，让执行方通过 `update_goal` 完成目标。`test:registry`、`test:goals` 和 `test:goal-switch` 单独验证目标生命周期。
+
+表中后两组为 Windows 原生扩展用例，同样可以传入 `-Bundle`。`test:presets` 需要可用的 TypeScript 语言服务器、Edge 和 Playwright MCP。可通过环境变量 `DSH_OMO_PLAYWRIGHT_CLI` 指向现有的 `@playwright/mcp/cli.js`。`test:livepresets` 需要外部网络和对应依赖，不能用模拟结果代替真实服务的可用性。测试日志可能含临时授权链接，勿把原始配置和会话目录提交到 Git。
 
 ## 升级上游和发布
 

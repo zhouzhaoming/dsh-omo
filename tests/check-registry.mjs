@@ -57,10 +57,16 @@ for (const f of fs
     .sort();
   const plugin = tools
     .filter((n) =>
-      /^(?:background_|monitor_|session_|look_at$|subagent$)/.test(n),
+      /^(?:background_|monitor_|session_|look_at$|subagent$|omo_mcp$)/.test(n),
     )
     .sort();
   assert.ok(!out[key]);
+  if (key === "NATIVE") {
+    const results = get("tool/result").map((item) => item.message);
+    assert.equal(results[1].isError, true);
+    assert.match(results[1].content[0].text, /ULW 需要至少两个不同的子会话/);
+    assert.equal(results.at(-1).isError, false);
+  }
   out[key] = {
     session: header.id,
     goals,
@@ -86,7 +92,7 @@ for (const [k, r] of Object.entries(out)) {
   assert.equal(r.fork, k === "OFF", k);
   assert.deepEqual(
     r.calls,
-    k === "NATIVE" ? ["get_goal", "update_goal"] : [],
+    k === "NATIVE" ? ["get_goal", "update_goal", "get_goal", "update_goal"] : [],
     k,
   );
   if (k === "NATIVE") assert.equal(r.goalChanges.at(-1), "complete");
@@ -99,6 +105,8 @@ for (const key of ["NATIVE", "HOOK", "GOAL"])
     ["explore", "oracle"],
     key,
   );
+assert.deepEqual(out.NATIVE.plugin, ["look_at", "omo_mcp", "subagent"]);
+assert.deepEqual(out.OFF.plugin, ["subagent"]);
 assert.deepEqual(out.ONE.plugin, ["subagent"]);
 assert.deepEqual(out.FILTER.plugin, ["session_info"]);
 assert.deepEqual(out.LIMITED.plugin, [

@@ -144,6 +144,8 @@ try {
         @(
           '- id: dsh-omo'
           '  config:'
+          # This fixture ends after the first wave. Goal continuation has its own suite.
+          '    goal: false'
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
           '    roles:'
           '      inspector: {name: 专项核验, prompt: QA_INSPECTOR}'
@@ -243,6 +245,7 @@ try {
         @(
           '- id: dsh-omo'
           '  config:'
+          '    goal: false'
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
           '    roles:'
           if($case -eq 'ENFORCE'){'      sisyphus: {mode: subagent}'}else{'      sisyphus: {mode: all, color: "#123456"}'}
@@ -282,6 +285,7 @@ try {
         @(
           '- id: dsh-omo'
           '  config:'
+          '    goal: false'
           if($case -eq 'OFF'){'    defaultRole: off'}elseif($case -eq 'PLANNER'){'    defaultRole: prometheus'}else{'    defaultRole: sisyphus'}
           if($case -eq 'AUTO'){'    auto: true'}
           if($case -eq 'CUSTOM'){'    keywords: [急速]'}
@@ -507,7 +511,11 @@ try {
           if($case -in 'ONE','FILTER','OFF'){'    maxTools: 1'}
           if($case -eq 'THREE'){'    maxTools: 3'}
           if($case -eq 'LIMITED'){'    maxTools: 4';'    monitor: {enabled: true}'}
-          if($case -eq 'FILTER'){'    disabledTools: [subagent]'}
+          # Exercise the extended tool pool independently of the preset MCP loader.
+          if($case -in 'FULL','ONE','THREE','FILTER','LIMITED'){
+            '    extendedSessionTools: true'
+            if($case -eq 'FILTER'){'    disabledTools: [omo_mcp, subagent]'}else{'    disabledTools: [omo_mcp]'}
+          }
           if($case -in 'HOOK','GOAL','NATIVE','OFF'){'    goal: true';'    maxGoalRounds: 1'}
           if($case -in 'GOAL','OFF'){'    goalTools: false'}
           if($case -eq 'HOOK'){'    disabledHooks: [goal]'}

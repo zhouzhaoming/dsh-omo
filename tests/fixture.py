@@ -552,6 +552,11 @@ class Endpoint(BaseHTTPRequestHandler):
             tool=('write',dict(file_path='must-not-exist.txt',content='unapproved'))
         if tag in ('OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH') and not calls and 'get_goal' in tools and '<goal_complete>' not in text:
             tool=('get_goal',{})
+        if tag=='OMO_TEST_REGISTRY_NATIVE' and calls==['get_goal','update_goal'] and any(
+            'ULW 需要至少两个不同的子会话' in body_text(m) for m in messages if m.get('role')=='tool'
+        ):
+            # Re-read after ULW blocks the premature completion and runs its specialists.
+            tool=('get_goal',{})
         if tag in ('OMO_TEST_GOAL_GET','OMO_TEST_POLICY_ULW','OMO_TEST_POLICY_DECLINE'):
             if not calls:
                 tool=child('explore','POLICY_CODE')
@@ -560,12 +565,12 @@ class Endpoint(BaseHTTPRequestHandler):
                 # Deliberately try to create a goal even after an explicit opt-out.
                 tool=('get_goal',{}) if tag=='OMO_TEST_GOAL_GET' else ('create_goal',{'objective':'Check native Goal','max_goal_rounds':1})
         # Goal activation can append a system reminder after the last tool result.
-        goal_answer = tool_answer
-        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET'):
+        goal_answer = ''
+        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET','OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH'):
             if calls[-1:]==['create_goal']:
                 tool=('get_goal',{})
             goal_answer = next((body_text(m) for m in reversed(messages) if m.get('role')=='tool'), '') if calls[-1:]==['get_goal'] else ''
-        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET','OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH') and goal_answer and 'update_goal' in tools:
+        if goal_answer and 'update_goal' in tools:
             try:
                 goal=json.loads(goal_answer).get('goal')
                 if goal and goal['phase']=='active':
