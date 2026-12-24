@@ -449,6 +449,11 @@ class Endpoint(BaseHTTPRequestHandler):
             tool=('read',{'file_path':'src/host/fixture.ts'})
         if tag=='OMO_TEST_ROTATE' and len(calls)<2 and 'subagent' in tools:
             tool=child('oracle','ROLE_CHILD')
+        if tag == 'OMO_TEST_SIDEBAR':
+            steps = [('skill',{'name':name}) for name in ('debugging', 'review-work')]
+            steps.extend(('read',{'file_path':p}) for p in ('src/config.ts','src/host/fixture.ts','fixture-read.txt','fixture-guard.txt'))
+            if len(calls) < len(steps):
+                tool = steps[len(calls)]
         if tag in ('OMO_TEST_REMINDERS','OMO_TEST_NO_REMINDERS') and len(calls)<4:
             tool=('glob',{'path':'src','pattern':['*.ts','**/*.ts','host/*.ts','**/fixture.*'][len(calls)]})
         if tag=='OMO_TEST_PERMISSIONS':
@@ -501,7 +506,6 @@ class Endpoint(BaseHTTPRequestHandler):
                 'OMO_TEST_FORBIDDEN_CHILD':('background_cancel',dict(taskId='00000000-0000-4000-8000-000000000000')),
                 'OMO_TEST_LIST_AGENTS':('list_agents',{}),
                 'OMO_TEST_MISSING_ROLE':('subagent',dict(description='Invalid fixture',prompt='OMO_TEST_CHILD',run_in_background=False)),
-                'OMO_TEST_GOAL_GET':('get_goal',{}),
                 'OMO_TEST_GOAL_CREATE':('create_goal',{'objective':'Check native Goal','max_goal_rounds':1}),
                 'OMO_TEST_PLANNER_DENY':('write',{'file_path':'omo-test-deny.ts','content':'// not expected to be written'}),
                 'OMO_TEST_PLANNER_ALLOW':('write',{'file_path':'.omo/plans/test.md','content':'# QA plan\n\n- [ ] Test target\n'}),
@@ -548,9 +552,22 @@ class Endpoint(BaseHTTPRequestHandler):
             tool=('write',dict(file_path='must-not-exist.txt',content='unapproved'))
         if tag in ('OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH') and not calls and 'get_goal' in tools and '<goal_complete>' not in text:
             tool=('get_goal',{})
-        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET','OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH') and tool_answer and 'update_goal' in tools:
+        if tag in ('OMO_TEST_GOAL_GET','OMO_TEST_POLICY_ULW','OMO_TEST_POLICY_DECLINE'):
+            if not calls:
+                tool=child('explore','POLICY_CODE')
+                tool[1]['parallel']=[dict(subagent_type='metis',description='Inspect scope',prompt='OMO_TEST_POLICY_SCOPE')]
+            elif calls==['subagent'] and tag!='OMO_TEST_POLICY_ULW':
+                # Deliberately try to create a goal even after an explicit opt-out.
+                tool=('get_goal',{}) if tag=='OMO_TEST_GOAL_GET' else ('create_goal',{'objective':'Check native Goal','max_goal_rounds':1})
+        # Goal activation can append a system reminder after the last tool result.
+        goal_answer = tool_answer
+        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET'):
+            if calls[-1:]==['create_goal']:
+                tool=('get_goal',{})
+            goal_answer = next((body_text(m) for m in reversed(messages) if m.get('role')=='tool'), '') if calls[-1:]==['get_goal'] else ''
+        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET','OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH') and goal_answer and 'update_goal' in tools:
             try:
-                goal=json.loads(tool_answer).get('goal')
+                goal=json.loads(goal_answer).get('goal')
                 if goal and goal['phase']=='active':
                     tool=('update_goal',dict(goal_id=goal['id'],revision=goal['revision'],action='complete'))
             except (ValueError,TypeError,KeyError):

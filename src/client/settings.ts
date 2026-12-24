@@ -5,7 +5,6 @@ import {
   roleIds,
   categoryIds,
   validId,
-  type ModelSelection,
   type Settings,
   type Definition,
 } from "../config.ts";
@@ -24,8 +23,6 @@ export type Op =
 
 type Category = {
   prompt: string;
-  gpt6?: string;
-  gpt55?: string;
   description?: string;
 };
 const roleDetails: Record<string, [string, string]> = {
@@ -134,26 +131,15 @@ export function categoryInfo(id: string, item?: Definition) {
       custom && custom !== english[id]?.description ? custom : description,
   };
 }
-export function promptPair(
-  kind: Kind,
-  id: string,
-  item?: Definition,
-  model?: ModelSelection | null,
-) {
-  const key = (model?.model.split("/").at(-1) ?? "").toLowerCase();
-  const variant = key.includes("gpt-6")
-    ? "gpt6"
-    : /gpt-5[.-][56]/.test(key)
-      ? "gpt55"
-      : "prompt";
+export function promptPair(kind: Kind, id: string, item?: Definition) {
   const original =
     kind === "roles"
       ? (defaults.roles as Record<string, string>)[id]
-      : (english[id]?.[variant] ?? english[id]?.prompt);
+      : english[id]?.prompt;
   const translated =
     kind === "roles"
       ? (translations.roles as Record<string, string>)[id]
-      : (chinese[id]?.[variant] ?? chinese[id]?.prompt);
+      : chinese[id]?.prompt;
   const source = item?.originalPrompt ?? original ?? "";
   // A separately supplied original may differ from the built-in prompt. Never pair it with an unrelated translation.
   const zh =
@@ -178,12 +164,7 @@ export function defaultsFor(
   id: string,
   item = s[kind][id],
 ) {
-  return promptPair(
-    kind,
-    id,
-    item,
-    item?.model ?? s.roles["sisyphus-junior"]?.model,
-  );
+  return promptPair(kind, id, item);
 }
 export function editableRole(id: string, item?: Definition, reset = false) {
   const preview = (defaults.roles as Record<string, string>)[id];

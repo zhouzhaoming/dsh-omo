@@ -71,6 +71,16 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     ),
   );
   assert.equal(reports.length, 1);
+  const tool = get("request/header")[0].header.tools.find(
+    (t) => t.name === "subagent",
+  );
+  assert.match(tool.description, /Specialized codebase understanding agent/);
+  assert.match(tool.description, /Selection_Gate/);
+  assert.ok(
+    JSON.stringify(get("system/message")).includes(
+      "Check enabled specialists first",
+    ),
+  );
   const links = reports[0].content[0].text
     .split("\n")
     .slice(1)
@@ -107,6 +117,10 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     assert.equal(kids.length, 5);
     assert.equal(peak, 2);
   } else if (key === "MIX") {
+    assert.match(
+      details.find((r) => r.category === "writing").label,
+      /^Sisyphus-Junior · Writing · /,
+    );
     assert.deepEqual(details.map((r) => r.role).sort(), [
       "inspector",
       "metis",

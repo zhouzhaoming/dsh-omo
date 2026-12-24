@@ -203,7 +203,8 @@ declare module "@dsh-omo/upstream" {
     edits: HashEdit[],
   ): { content: string; noopEdits: number; deduplicatedEdits: number };
   export function createEnvContext(): string;
-  export function getNativePromptSource(model?: string): string;
+  export function getNativePromptSource(): "universal";
+  export function resumedExpansion(text: string | undefined, automatic: boolean): string;
   export function trimToolsToCap(
     tools: Record<string, unknown>,
     maxTools: number,
@@ -224,10 +225,6 @@ declare module "@dsh-omo/upstream" {
     >[string];
     instruction: string;
   } | null;
-  export function sisyphusGpt(
-    provider: string,
-    model: string,
-  ): { redirect: boolean; variant?: string };
   export function buildTaskPrompt(
     prompt: string,
     agent: string,
@@ -400,10 +397,6 @@ declare module "@dsh-omo/upstream" {
   export const JSON_ERROR_PATTERNS: readonly RegExp[];
   export const JSON_ERROR_REMINDER: string;
   export const TARGET_TOOLS: ReadonlySet<string>;
-  export const REMINDER_MESSAGE: string;
-  export function buildReminderMessage(
-    skills: { name: string; location: string }[],
-  ): string;
   export function detectDelegateTaskError(
     body: string,
   ): { errorType: string; originalOutput: string } | null;
@@ -418,8 +411,10 @@ declare module "@dsh-omo/upstream" {
   export const MAX_STAGNATION_COUNT: number;
   export const DEFAULT_SKIP_AGENTS: string[];
   export const categoryDescriptions: Record<string, string>;
+  export const categoryCallerGuidance: Record<string, string | undefined>;
+  export const agentDescriptions: Record<string, string>;
   export const agentMetadata: Record<string, Record<string, unknown>>;
-  export function categoryPrompt(id: string, model?: string): string;
+  export function categoryPrompt(id: string): string;
   export function buildSystemContentWithTokenLimit(
     input: {
       skillContent?: string;

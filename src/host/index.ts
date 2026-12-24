@@ -18,6 +18,7 @@ import {
   planContract,
 } from "../mode-prompts";
 import { activeGoal, PlanBinding, selectedPlan } from "./native-modes";
+import { declinesGoal, goalCreationPolicy } from "./goal-policy";
 import { ProjectRules, rulePaths } from "./project-rules";
 import { enhanceRead, HashlineReads, hashlineTool } from "./hashline";
 import {
@@ -99,7 +100,7 @@ import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import {
   rolePrompt,
-  sisyphusGpt,
+  resumedExpansion,
   buildTaskPrompt,
   buildPlanAgentSystemPrepend,
   TASK_READERS,
@@ -107,8 +108,6 @@ import {
   TODOWRITE_DESCRIPTION,
   categoryPrompt,
   buildSystemContentWithTokenLimit,
-  categoryDescriptions,
-  agentMetadata,
   detectKeywordsWithType,
   detectThinkKeyword,
   isAlreadyHighVariant,
@@ -147,11 +146,9 @@ import {
   type LiveSettings,
   type ModelSelection,
   LABELS,
-  ROLE_DESCRIPTIONS,
   roleIds,
   auxiliaryRoles,
   planAlias,
-  categoryIds,
   primaryRole,
   auxiliaryRole,
   canUseRole,
@@ -161,6 +158,12 @@ import {
 } from "../config";
 import { presence, type SessionPresence } from "./session-presence";
 import { runUlw, ulwPrefix, ulwDirective, UlwRound, offline } from "./ulw";
+import {
+  delegationCatalog,
+  delegationLabel,
+  delegationPolicy,
+  delegationToolText,
+} from "./delegation.ts";
 import { CommentChecks } from "./comment-checker";
 import { Config } from "./schema";
 export { Config };
@@ -268,6 +271,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
   const rounds = new WeakMap<Agent, UlwRound>();
   const ulwClaims = new WeakSet<object>();
   const goalTurns = new WeakSet<Agent>();
+  const goalRequests = new WeakMap<Agent, "declined" | "ulw">();
   const autoPrompts = new Map<string, string>();
   const order = new ModelOrder();
   const controls = new RequestControls();
@@ -300,7 +304,6 @@ export async function apply(ctx: Context, config: LiveSettings) {
       ctx.subagents.interrupt(childId, { kind: "ancestor", agent: parent });
   };
   const highEffort = new Set<string>();
-  const routingNotices = new Map<string, string>();
   const thinkOverrides = new Map<string, ModelSelection>();
   const tried = new Map<string, Set<string>>();
   const firstRequests = new WeakSet<object>();
@@ -867,27 +870,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
     current?: ModelSelection,
   ) => {
     const s = settings();
-    const available = roleIds(s)
-      .filter((id) => auxiliaryRole(s, id))
-      .map((id) => ({
-        name: id,
-        description: s.roles[id]?.description ?? ROLE_DESCRIPTIONS[id] ?? id,
-        metadata: agentMetadata[id] ?? {
-          category: "utility",
-          cost: "FREE",
-          triggers: [],
-          useWhen: [],
-          avoidWhen: [],
-        },
-      }));
-    const categories = categoryIds(s)
-      .filter((id) => activeCategory(s, id))
-      .map((id) => ({
-        name: id,
-        description:
-          s.categories[id]?.description ?? categoryDescriptions[id] ?? id,
-        model: s.categories[id]?.model?.model,
-      }));
+    const { available, categories } = delegationCatalog(s, r.role);
     const skills = enabledSkills()
       .filter((s) => s.name !== "git-master" && !skillExcluded(s.name))
       .map((skill) => ({
@@ -920,15 +903,19 @@ export async function apply(ctx: Context, config: LiveSettings) {
     const input = promptInput(agent, r, current);
     const { settings: s, tools, board, categories, skills } = input;
     const content = promptContent(input, promptApi);
+    const delegates =
+      canDelegate(r.role, r.planningChild) && tools.includes("subagent");
     const planning = !r.parent && inPlan(agent);
     if (planning && r.role !== "prometheus") return "";
-    const goal =
+    const goals =
       !r.parent &&
       !planning &&
       s.goalTools !== false &&
       !s.disabledHooks?.includes("goal")
-        ? ctx.get("goals")?.get(agent)
+        ? ctx.get("goals")
         : undefined;
+    const goal = goals?.get(agent);
+    const request = goalRequests.get(agent);
     const enhanceGoal =
       activeGoal(goal) || planBindings.get(agent)?.canResume(goal);
     const atlas = !r.parent && r.role === "atlas";
@@ -940,10 +927,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
       goal?.phase === "paused"
         ? ""
         : (autoPrompts.get(agent.id) ??
-          r.autoPrompt ??
-          (r.automatic
-            ? "ULTRAWORK MODE ENABLED. Continue until the user objective is complete, check pending work and verify results."
-            : ""));
+          resumedExpansion(r.autoPrompt, !!r.automatic));
     return [
       r.planAlias ? buildPlanAgentSystemPrepend(categories, skills) : "",
       content.base,
@@ -977,14 +961,28 @@ export async function apply(ctx: Context, config: LiveSettings) {
       !r.parent && auto && (r.automatic || autoPrompts.has(agent.id))
         ? "DSH ULW transport override: for the initial ULW batch use one native subagent call with a nonempty parallel array of additional assignments and run_in_background=false, even when upstream examples specify background=true. DSH executes the calls concurrently and returns results together. Do not launch duplicate searches or wait for separate background notifications. For subsequent work use session_id to address gaps and verify the final deliverable."
         : "",
-      canDelegate(r.role, r.planningChild) && tools.includes("subagent")
+      delegates
         ? "DSH integration: only call tools declared in this request. OmO task(...) and call_omo_agent(...) examples mean subagent. Always supply description and prompt. For a new child choose exactly one enabled subagent_type or category. Optional load_skills takes an array of available skill names. To continue a direct child use session_id instead of task_id, omitting route and skills. Outside the initial ULW batch, run_in_background=true delivers the result via a native DSH notification. " +
           (tools.includes("background_output")
             ? "Use the returned background_task_id for background_output."
             : "Skip background_output examples and rely on native completion notices.") +
           " Respect role permissions. Host configuration belongs to DSH Settings. Ignore OpenCode setup, legacy OmO files, provider registration and standalone CLI setup."
         : "DSH integration: use the native tools declared in this request. This role cannot delegate further. Respect the configured tool permissions.",
+      delegates ? delegationPolicy(input) : "",
       planning && r.role === "prometheus" ? planContract : "",
+      goals && !goal && !s.goal && !planning && !awaitingPlan(agent, r)
+        ? "OMO manual goals only. Work directly without creating a goal. If the user asks to create one, explain that they can use /goal followed by the objective in DSH. Never invoke the command on their behalf."
+        : "",
+      goals &&
+      s.goal &&
+      !goal &&
+      !goalTurns.has(agent) &&
+      !planBindings.has(agent) &&
+      !awaitingPlan(agent, r) &&
+      tools.includes("create_goal") &&
+      toolPermission(s.roles[r.role]?.permission, "create_goal") !== "deny"
+        ? goalCreationPolicy(request === "declined", request === "ulw")
+        : "",
       enhanceGoal
         ? [
             promptRenderer(input, promptApi).render(
@@ -1105,7 +1103,9 @@ export async function apply(ctx: Context, config: LiveSettings) {
       const disabled = new Set([
         ...(settings().goalTools === false
           ? ["create_goal", "update_goal", "get_goal"]
-          : []),
+          : settings().goal
+            ? []
+            : ["create_goal"]),
         ...(settings().disabledTools ?? []),
         ...(settings().roles[r.role]?.disabledTools ?? []),
         ...(group ? (settings().categories[group]?.disabledTools ?? []) : []),
@@ -1294,6 +1294,11 @@ export async function apply(ctx: Context, config: LiveSettings) {
       disposers.push(
         agent.ctx.tools.guard((execution: any) => {
           const name = execution.name;
+          // A settings change can arrive while a model request still has the old tool list.
+          if (name === "create_goal" && !config.goal.get())
+            return "OMO 已关闭自动创建 Goal。请直接执行任务，只有用户可手动通过 /goal 创建目标。";
+          if (name === "create_goal" && goalRequests.get(agent) === "declined")
+            return "用户明确要求本次不创建 Goal。请直接继续任务，不要重试创建目标。";
           if (
             !r.parent &&
             planBindings.has(agent) &&
@@ -1443,6 +1448,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
             const ignore = settings().disabledHooks ?? [];
             if (!outcome.isError) {
               if (
+                delegates &&
+                exec.name === "skill" &&
+                typeof exec.arguments?.name === "string"
+              )
+                reminders.loaded(agent.id, exec.arguments.name);
+              if (
                 exec.name === "skill" &&
                 activeSkills.get(agent.id)?.has(exec.arguments?.name)
               ) {
@@ -1476,17 +1487,24 @@ export async function apply(ctx: Context, config: LiveSettings) {
                   }),
                 );
               };
-              if (delegates)
+              const allowed = skillTurns.get(agent.id)?.allowedTools;
+              const permits = (tool: string) =>
+                !disabled.has(tool) &&
+                (!allowed || allowed.includes(tool)) &&
+                (!r.skillTools || r.skillTools.includes(tool)) &&
+                toolPermission(permission, tool) !== "deny";
+              if (delegates && permits("subagent")) {
                 add(
-                  reminders.observe(agent.id, r.role, exec.name, ignore, () => [
-                    ...enabledSkills()
-                      .filter((s) => !existingSkills.get(agent.id)?.has(s.name))
-                      .map((s) => ({ name: s.name, location: "plugin" })),
-                    ...[...(existingSkills.get(agent.id) ?? [])].map(
-                      (name) => ({ name, location: "user" }),
-                    ),
-                  ]),
+                  reminders.observe(agent.id, r.role, exec.name, ignore, {
+                    canUseRole: (id) => auxiliaryRole(settings(), id),
+                    canUseSkill: permits("skill")
+                      ? (name) =>
+                          !skillExcluded(name) && knownSkill(agent.id, name)
+                      : undefined,
+                  }),
+                  "OMO · 委派与技能提醒",
                 );
+              }
               const cwd = workspace(agent);
               if (
                 cwd &&
@@ -1994,46 +2012,6 @@ export async function apply(ctx: Context, config: LiveSettings) {
       signal,
     );
   }
-  async function primaryBinding(
-    agent: Agent,
-    id: string,
-    target?: ModelSelection,
-  ) {
-    routingNotices.delete(agent.id);
-    const s = settings();
-    if (
-      id !== "sisyphus" ||
-      !target ||
-      s.disabledHooks?.includes("no-sisyphus-gpt")
-    )
-      return { id, target };
-    const { redirect, variant } = sisyphusGpt(target.provider, target.model);
-    if (redirect) {
-      // Only use a validated Hephaestus binding in the existing DSH profile.
-      const alternative = primaryRole(s, "hephaestus")
-        ? await choose("hephaestus").catch(() => undefined)
-        : undefined;
-      if (alternative && isHephaestusSupportedModel(alternative.model)) {
-        routingNotices.set(
-          agent.id,
-          "当前 GPT 型号没有 Sisyphus 原生提示词，已按 OMO 规则切换至 Hephaestus。",
-        );
-        return { id: "hephaestus", target: alternative };
-      }
-      routingNotices.set(
-        agent.id,
-        "当前 GPT 型号没有 Sisyphus 原生提示词，Hephaestus 没有可用的 GPT 绑定。已保留 Sisyphus。",
-      );
-    } else if (variant && !target.reasoningEffort) {
-      const info = await ctx.llm.resolveModelInfo(
-        target.provider,
-        target.model,
-      );
-      if (info.reasoning?.efforts?.some((e: any) => (e.id ?? e) === variant))
-        return { id, target: { ...target, reasoningEffort: variant } };
-    }
-    return { id, target };
-  }
   async function catalogModel(
     role: string,
     category: string | undefined,
@@ -2128,17 +2106,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
               !hephaestusAllowed((binding ?? r.nativeModel)?.model))
           )
             throw Error("默认主角色或模型不可用");
-          const resolved = await primaryBinding(
-            agent,
-            r.role,
-            binding ?? r.nativeModel,
-          );
-          if (resolved.id !== r.role) {
-            r = { ...r, role: resolved.id };
-            await sessions.put(agent.id, r);
-          }
-          if (binding || resolved.target !== r.nativeModel)
-            select(agent, resolved.target);
+          if (binding) select(agent, binding);
         } catch (e) {
           r = { role: "off", nativeModel: r.nativeModel };
           await sessions.put(agent.id, r);
@@ -2157,12 +2125,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
         )
           throw Error("恢复的角色或绑定模型已不可用。");
         await validateModel(binding);
-        const resolved = await primaryBinding(agent, r.role, binding);
-        if (resolved.id !== r.role) {
-          r = { ...r, role: resolved.id };
-          await sessions.put(agent.id, r);
-        }
-        select(agent, resolved.target);
+        select(agent, binding);
       } catch (e) {
         await releaseTeam(agent, r);
         select(agent, r.nativeModel);
@@ -2252,9 +2215,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
     }
     const nativeModel =
       old && old.role !== "off" ? old.nativeModel : agent.model.current();
-    let target =
+    const target =
       id === "off" ? nativeModel : ((await choose(id)) ?? nativeModel);
-    ({ id, target } = await primaryBinding(agent, id, target));
     if (id === "hephaestus" && !hephaestusAllowed(target?.model))
       throw Error(
         target
@@ -2330,6 +2292,11 @@ export async function apply(ctx: Context, config: LiveSettings) {
   // The host captures model selection immediately after claiming a message,
   // before its skill middleware attaches (or declines) the instructions.
   // Consult only the live exclusion list of that same DSH tool.
+  function knownSkill(id: string, name: string) {
+    return !!(
+      existingSkills.get(id)?.has(name) || activeSkills.get(id)?.has(name)
+    );
+  }
   function skillExcluded(name: string) {
     for (const entry of ctx.get("loader")?.entries() ?? []) {
       if (
@@ -2628,7 +2595,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
             name:
               slot?.member.address ??
               `${route.role.slice(0, 22)}-${childId.slice(0, 6)}`,
-            label: `${label(route.role)} · ${description}`,
+            label: delegationLabel(
+              settings(),
+              route.role,
+              route.category,
+              description,
+            ),
             prompt: [
               {
                 type: "text",
@@ -2710,13 +2682,22 @@ export async function apply(ctx: Context, config: LiveSettings) {
     }
   }
   function delegateTool(parent: Agent) {
+    const catalog = delegationCatalog(settings(), roleFor(parent)?.role ?? "");
+    const roleHint =
+      "Explicit auxiliary role ID. Available: " +
+      (catalog.available.map((a) => a.name).join(", ") || "none") +
+      ". Omit category.";
+    const categoryHint =
+      "Enabled task category ID. Available: " +
+      (catalog.categories.map((c) => c.name).join(", ") || "none") +
+      ". Omit subagent_type.";
     return defineTool({
       name: "subagent",
       host: "independent",
-      description:
-        "Delegate to a fixed OmO auxiliary agent or task category. Choose exactly one of subagent_type, category or session_id. The task runs in DSH. With run_in_background=true, DSH notifies you on completion. Otherwise wait for the returned result. Active child limit: " +
-        ctx.subagents.maxActiveSubagents +
-        ".",
+      description: delegationToolText(
+        catalog,
+        ctx.subagents.maxActiveSubagents,
+      ),
       parameters: {
         parallel: {
           type: "array",
@@ -2728,8 +2709,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
             properties: {
               description: { type: "string", required: true },
               prompt: { type: "string", required: true },
-              subagent_type: { type: "string" },
-              category: { type: "string" },
+              subagent_type: { type: "string", description: roleHint },
+              category: { type: "string", description: categoryHint },
               load_skills: { type: "array", items: { type: "string" } },
             },
           },
@@ -2743,28 +2724,15 @@ export async function apply(ctx: Context, config: LiveSettings) {
           type: "array",
           items: { type: "string" },
           description:
-            "Names of enabled DSH or OmO skills to inject into the delegated task.",
+            "Optional enabled DSH or OmO skill names to inject. Defaults to []. Pass matching skills explicitly.",
         },
         subagent_type: {
           type: "string",
-          description:
-            "Explicit auxiliary role ID. Available: " +
-            auxiliaryRoles(settings())
-              .filter(
-                (id) =>
-                  id !== "plan" ||
-                  roleFor(parent)?.role !== "prometheus" ||
-                  !planAlias(settings()),
-              )
-              .join(", "),
+          description: roleHint,
         },
         category: {
           type: "string",
-          description:
-            "Enabled task category ID. Available: " +
-            categoryIds(settings())
-              .filter((id) => activeCategory(settings(), id))
-              .join(", "),
+          description: categoryHint,
         },
         description: {
           type: "string",
@@ -2778,7 +2746,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
         },
         run_in_background: {
           type: "boolean",
-          description: "Return immediately and deliver results to the parent",
+          description:
+            "Use true for independent background work. DSH delivers a completion notification. False or omitted waits for results. The first ULW batch uses false with parallel.",
         },
       },
       output: {
@@ -3084,7 +3053,6 @@ export async function apply(ctx: Context, config: LiveSettings) {
   ctx.on("agent/disposed", ({ agent }: any) => {
     rounds.delete(agent);
     lifecycle.detach(agent.id);
-    routingNotices.delete(agent.id);
     skillTurns.delete(agent.id);
     thinkOverrides.delete(agent.id);
     childGuard.clear(agent.id);
@@ -3226,35 +3194,10 @@ export async function apply(ctx: Context, config: LiveSettings) {
       definition.models?.length || definition.fallbackModels?.length;
     if (chain && !changed) return;
     try {
-      let model =
+      const model =
         (chain ? await choose(r.role) : definition.model) ??
         planBindings.get(agent)?.restore ??
         r.nativeModel;
-      if (changed && r.role === "sisyphus") {
-        const resolved = await primaryBinding(agent, r.role, model);
-        if (agent.status !== "idle" || roleFor(agent)?.role !== r.role) return;
-        if (resolved.id !== r.role) {
-          await sessions.put(agent.id, { ...r, role: resolved.id });
-          select(agent, resolved.target);
-          mount(agent);
-          return;
-        }
-        model = resolved.target;
-      }
-      if (
-        !changed &&
-        model &&
-        r.role === "sisyphus" &&
-        !model.reasoningEffort &&
-        !settings().disabledHooks?.includes("no-sisyphus-gpt") &&
-        sisyphusGpt(model.provider, model.model).variant ===
-          agent.model.current()?.reasoningEffort &&
-        sameModel(
-          { ...model, reasoningEffort: agent.model.current()?.reasoningEffort },
-          agent.model.current(),
-        )
-      )
-        return;
       if (!model || sameModel(model, agent.model.current())) return;
       if (r.role === "hephaestus" && !hephaestusAllowed(model.model))
         throw Error("Hephaestus 需要支持的 GPT 模型。");
@@ -3735,11 +3678,16 @@ export async function apply(ctx: Context, config: LiveSettings) {
       raw = goal.objective;
     } else {
       if (message.source?.kind !== "user") return;
+      goalRequests.delete(agent);
+      if (declinesGoal(raw)) goalRequests.set(agent, "declined");
       userActivity.set(agent, Date.now());
       clearSkillTurn(agent);
       restoreThinkEffort(agent);
       tried.delete(agent.id);
     }
+    reminders.begin(agent.id, raw, offline(raw), (name) =>
+      knownSkill(agent.id, name),
+    );
     if (inPlan(agent) || awaitingPlan(agent, r)) return;
     const original = temporaryModel.get(agent.id);
     if (original && Date.now() >= (retryAfter.get(agent.id) ?? 0)) {
@@ -3783,6 +3731,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
     const ulw = detected.some((item) => item.type.includes("ultrawork"));
     if (ulw) ulwClaims.add(message);
     if (goalRound) return;
+    if (ulw && !goalRequests.has(agent)) goalRequests.set(agent, "ulw");
     if (detected.length) {
       const teams = ctx.get("agentTeams");
       let ownedTeam = r.ownedTeam;
@@ -3814,6 +3763,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
       let ownedGoal = r.ownedGoal;
       if (
         settings().goal &&
+        goalRequests.get(agent) !== "declined" &&
         settings().goalTools !== false &&
         !settings().disabledHooks?.includes("goal") &&
         goals &&
@@ -3933,20 +3883,6 @@ export async function apply(ctx: Context, config: LiveSettings) {
         const prior = await closeWave(agent, turn, signal);
         if (prior) messages.push(prior);
       }
-      const routingNotice = routingNotices.get(agent.id);
-      if (routingNotice) {
-        routingNotices.delete(agent.id);
-        messages.push(
-          createUserMessage({
-            content: [{ type: "text", text: routingNotice }],
-            source: {
-              kind: "dsh-omo",
-              form: "notice",
-              summary: "OMO · " + routingNotice,
-            } as any,
-          }),
-        );
-      }
       const routed = new Set<string>();
       const userSkills = new Set<string>();
       if (!settings().disabledHooks?.includes("auto-slash-command")) {
@@ -3955,7 +3891,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
           for (const name of userSkillNames(textOf(m))) userSkills.add(name);
         }
       }
-      const injected = new Set(
+      const injected = new Set<string>(
         result.messages
           .filter((m: any) => m.source?.kind === "skill-invocation")
           .map((m: any) => m.source.name),
@@ -4119,6 +4055,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
           }),
         );
       }
+      for (const name of injected)
+        if (!routed.has(name)) reminders.loaded(agent.id, name);
       return {
         ...result,
         messages: messages.filter(
@@ -4374,7 +4312,9 @@ export async function apply(ctx: Context, config: LiveSettings) {
         if (!r || r.role === "off")
           return { kind: "error", text: "请先启用当前会话的 OMO 主智能体。" };
         try {
-          const selected = toolsFor(agent).includes("team_create") ? teamCommands[command] : definition;
+          const selected = toolsFor(agent).includes("team_create")
+            ? teamCommands[command]
+            : definition;
           const input = selected.template
             .replaceAll("$SESSION_ID", String(agent.id))
             .replaceAll("$TIMESTAMP", new Date().toISOString())

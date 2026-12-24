@@ -94,25 +94,8 @@ export { MonitorBatcher } from "@omo-source/features/monitor/batcher";
 export { createMonitorFilter } from "@omo-source/features/monitor/filter";
 export { formatMonitorBatch } from "@omo-source/features/monitor/envelope";
 export { createMonitorStatusInjectorHook } from "@omo-source/hooks/monitor-status-injector/hook";
-import { createSisyphusAgent } from "@omo-source/agents/sisyphus-agent-factory";
-import {
-  isGptModel,
-  isGptNativeSisyphusModel,
-  isGpt5_5Model,
-  isGpt6Model,
-} from "@omo-source/agents/types";
-export function sisyphusGpt(provider, model) {
-  if (!isGptNativeSisyphusModel(model) && !isGpt6Model(model))
-    return { redirect: isGptModel(model) };
-  const chain = AGENT_MODEL_REQUIREMENTS.sisyphus?.fallbackChain ?? [];
-  const variant = isGpt5_5Model(model)
-    ? "medium"
-    : isGpt6Model(model)
-      ? "high"
-      : (chain.find((e) => e.providers.includes(provider) && e.model === model)
-          ?.variant ?? chain.find((e) => e.model === model)?.variant);
-  return { redirect: false, variant };
-}
+import { buildDefaultSisyphusPrompt } from "@omo-source/agents/sisyphus/default";
+import { buildParallelDelegationSection } from "@omo-source/agents/dynamic-agent-prompt-builder";
 export { detectThinkKeyword } from "@omo-source/hooks/think-mode/detector";
 export { isAlreadyHighVariant } from "@omo-source/hooks/think-mode/switcher";
 export {
@@ -125,25 +108,18 @@ export {
   detectRepetitiveToolUse,
 } from "@omo-source/features/background-agent/loop-detector";
 export { injectGitMasterConfig } from "@oh-my-opencode/skills-loader-core/features/opencode-skill-loader/git-master-template-injection";
-import { createHephaestusAgent } from "@omo-source/agents/hephaestus/agent";
-import { isHephaestusSupportedModel } from "@omo-source/agents/hephaestus/model-support";
+import { assertHephaestusSupportedModel } from "@omo-source/agents/hephaestus/model-support";
 import { buildHephaestusPrompt } from "@omo-source/agents/hephaestus/gpt";
-import { withRefusalRule } from "@omo-source/agents/refusal-rule";
+import { REFUSAL_IS_FINAL_RULE, withoutRefusalRule } from "@omo-source/agents/refusal-rule";
 import { categorizeTools } from "@omo-source/agents/dynamic-agent-prompt-builder";
-import { buildNativeAgentPrompt } from "@omo-source/agents/native-model-prompt";
-export { getNativePromptSource } from "@omo-source/agents/native-model-prompt";
+import { frameRole } from "./universal";
+export { getNativePromptSource, resumedExpansion } from "./universal";
 export { buildSystemContentWithTokenLimit } from "@omo-source/tools/delegate-task/token-limiter";
-export {
-  REMINDER_MESSAGE,
-  TARGET_TOOLS,
-} from "@omo-source/hooks/agent-usage-reminder/constants";
-export { buildReminderMessage } from "@omo-source/hooks/category-skill-reminder/formatter";
+export { TARGET_TOOLS } from "@omo-source/hooks/agent-usage-reminder/constants";
 export { buildRetryGuidance } from "@oh-my-opencode/delegate-core/retry-guidance";
 export { detectDelegateTaskError } from "@oh-my-opencode/delegate-core/retry-patterns";
 import { atlasPromptMetadata } from "@omo-source/agents/atlas/agent";
-import { getPrometheusPrompt } from "@omo-source/agents/prometheus/system-prompt";
 import { atlasStrategy, momusStrategy, planStrategy } from "../mode-prompts";
-import { modelCore } from "../prompt-template";
 import {
   createOracleAgent,
   ORACLE_PROMPT_METADATA,
@@ -164,12 +140,18 @@ import {
   createMetisAgent,
   metisPromptMetadata,
 } from "@omo-source/agents/metis";
-import { momusPromptMetadata } from "@omo-source/agents/momus";
-import { buildSisyphusJuniorPrompt } from "@omo-source/agents/sisyphus-junior/agent";
+import {
+  createMomusAgent,
+  momusPromptMetadata,
+} from "@omo-source/agents/momus";
+import {
+  buildSisyphusJuniorPrompt,
+  createSisyphusJuniorAgentWithOverrides,
+} from "@omo-source/agents/sisyphus-junior/agent";
 import {
   CATEGORY_DESCRIPTIONS,
+  CATEGORY_CALLER_GUIDANCE,
   CATEGORY_PROMPT_APPENDS,
-  CATEGORY_PROMPT_APPEND_RESOLVERS,
 } from "@omo-source/tools/delegate-task/builtin-categories";
 import { detectKeywordsWithType } from "@omo-source/hooks/keyword-detector/detector";
 export {
@@ -214,6 +196,18 @@ import {
 import { resolveModelWithFallback } from "@oh-my-opencode/model-core/model-resolver";
 
 export const categoryDescriptions = CATEGORY_DESCRIPTIONS;
+export const categoryCallerGuidance = CATEGORY_CALLER_GUIDANCE;
+// The directory and role prompts use the same pinned default factories.
+export const agentDescriptions = {
+  oracle: createOracleAgent("").description,
+  explore: createExploreAgent("").description,
+  librarian: createLibrarianAgent("").description,
+  "multimodal-looker": createMultimodalLookerAgent("").description,
+  metis: createMetisAgent("").description,
+  momus: createMomusAgent("").description,
+  "sisyphus-junior":
+    createSisyphusJuniorAgentWithOverrides(undefined).description,
+};
 export const agentMetadata = {
   oracle: ORACLE_PROMPT_METADATA,
   explore: EXPLORE_PROMPT_METADATA,
@@ -236,12 +230,8 @@ export const agentMetadata = {
   },
 };
 
-export function categoryPrompt(id, model) {
-  return (
-    CATEGORY_PROMPT_APPEND_RESOLVERS[id]?.(model) ??
-    CATEGORY_PROMPT_APPENDS[id] ??
-    ""
-  );
+export function categoryPrompt(id) {
+  return CATEGORY_PROMPT_APPENDS[id] ?? "";
 }
 
 export function rolePrompt(
@@ -255,21 +245,32 @@ export function rolePrompt(
   allowNonGptModel = true,
   taskSystem = false,
 ) {
+  // Request the upstream default prose without selecting a vendor-specific role.
+  // The three unframed specialists keep their original prompt exactly.
+  const wrap = (body) =>
+    frameRole(model ?? "", withoutRefusalRule(body), REFUSAL_IS_FINAL_RULE);
   switch (id) {
-    case "sisyphus":
-      return (
-        createSisyphusAgent(
-          model,
-          agents,
-          tools,
-          skills,
-          categories,
-          taskSystem,
-        ).prompt ?? ""
+    case "sisyphus": {
+      const body = buildDefaultSisyphusPrompt(
+        "",
+        agents,
+        categorizeTools(tools),
+        skills,
+        categories,
+        taskSystem,
+      ).replace(
+        "### Plan Agent Dependency (Non-Claude)",
+        "### Plan Agent Dependency",
       );
+      // The model-specific block forces all implementation to unspecified-low/high.
+      // Keep the original dynamic directory, specialist priority and planning rules.
+      const special = buildParallelDelegationSection("", categories);
+      return wrap(special ? body.replace(special, "") : body);
+    }
     case "hephaestus":
-      if (allowNonGptModel && !isHephaestusSupportedModel(model)) {
-        const role = buildHephaestusPrompt(
+      if (!allowNonGptModel) assertHephaestusSupportedModel(model);
+      return wrap(
+        buildHephaestusPrompt(
           agents.filter((agent) =>
             ["explore", "librarian", "oracle"].includes(agent.name),
           ),
@@ -277,50 +278,26 @@ export function rolePrompt(
           skills,
           categories,
           taskSystem,
-        );
-        // Keep the role body and let the general wrapper select the model
-        // preset when the GPT-specific Hephaestus wrapper cannot run.
-        return buildNativeAgentPrompt(
-          model,
-          withRefusalRule(role),
-          tools,
-          undefined,
-          taskSystem,
-        );
-      }
-      return (
-        createHephaestusAgent(
-          model,
-          agents,
-          tools,
-          skills,
-          categories,
-          taskSystem,
-        ).prompt ?? ""
+        ),
       );
     case "prometheus":
-      return [modelCore(getPrometheusPrompt(model)), planStrategy.source]
-        .filter(Boolean)
-        .join("\n\n");
+      return wrap(planStrategy.source);
     case "atlas":
-      return buildNativeAgentPrompt(
-        model,
-        withRefusalRule(atlasStrategy.source),
-      );
+      return wrap(atlasStrategy.source);
     case "oracle":
-      return createOracleAgent(model).prompt ?? "";
+      return wrap(createOracleAgent("").prompt);
     case "explore":
-      return createExploreAgent(model).prompt ?? "";
+      return createExploreAgent("").prompt;
     case "librarian":
-      return createLibrarianAgent(model).prompt ?? "";
+      return createLibrarianAgent("").prompt;
     case "multimodal-looker":
-      return createMultimodalLookerAgent(model).prompt ?? "";
+      return createMultimodalLookerAgent("").prompt;
     case "metis":
-      return createMetisAgent(model).prompt ?? "";
+      return wrap(createMetisAgent("").prompt);
     case "momus":
-      return buildNativeAgentPrompt(model, momusStrategy.source);
+      return wrap(momusStrategy.source);
     case "sisyphus-junior":
-      return [buildSisyphusJuniorPrompt(model, taskSystem), categoryText]
+      return [wrap(buildSisyphusJuniorPrompt("", taskSystem)), categoryText]
         .filter(Boolean)
         .join("\n\n");
     default:

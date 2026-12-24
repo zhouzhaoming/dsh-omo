@@ -9,9 +9,8 @@ import {
   hasDefaultEnvironment,
   modelCore,
   modelLine,
-  previewModel,
   renderTemplate,
-  coreTemplate,
+  isDefaultCore,
   type PromptValues,
 } from "../prompt-template.ts";
 
@@ -49,8 +48,9 @@ export function promptRenderer(input: Input, api: PromptApi) {
   const model = current ? current.provider + "/" + current.model : "";
   const environment = !s.disableOmoEnv;
   let roleText: string | undefined, groupText: string | undefined;
-  const builtinRole = () =>
-    (roleText ??= api.rolePrompt(
+  function builtinRole() {
+    if (roleText !== undefined) return roleText;
+    const raw = api.rolePrompt(
       role,
       model,
       input.available,
@@ -60,9 +60,14 @@ export function promptRenderer(input: Input, api: PromptApi) {
       undefined,
       definition?.allowNonGptModel,
       input.board,
-    ));
+    );
+    roleText = environment
+      ? raw
+      : raw.replace(/<workstation>[\s\S]*?<\/workstation>\n*/, "");
+    return roleText;
+  }
   const builtinCategory = () =>
-    (groupText ??= group ? api.categoryPrompt(group, model) : "");
+    (groupText ??= group ? api.categoryPrompt(group) : "");
   const liveCore = () => modelCore(builtinRole());
   const defaultRole = () => {
     const body = builtinRole();
@@ -100,7 +105,7 @@ export function promptRenderer(input: Input, api: PromptApi) {
       "model.id": current?.model ?? "",
       "model.full": model,
       get "model.preset"() {
-        return api.getNativePromptSource(model);
+        return api.getNativePromptSource();
       },
       "model.reasoningEffort": current?.reasoningEffort ?? "default",
       "role.id": role,
@@ -125,7 +130,7 @@ export function promptRenderer(input: Input, api: PromptApi) {
     };
     const expand = (part: string) =>
       renderTemplate(part, values, s.promptVariables);
-    // Preserve native JSON escaping and null presets even in a hand-edited core.
+    // Preserve JSON escaping even in a hand-edited core.
     if (kind === "role" && text.includes(modelLine)) {
       const identity = /^Model: .+$/m.exec(liveCore())?.[0];
       if (identity) return text.split(modelLine).map(expand).join(identity);
@@ -141,13 +146,11 @@ export function promptContent(input: Input, api: PromptApi) {
     promptRenderer(input, api);
   let template = definition?.prompt ?? definition?.originalPrompt;
   if (template?.includes("<omo-model-core ") && isBuiltinRole(role)) {
-    // Keep the upstream model/tool preset live when only the role prose changed.
-    const preview = modelCore(api.rolePrompt(role, previewModel(role)));
-    if (preview) {
-      template = template
-        .replaceAll(preview, "{{omo.modelCore}}")
-        .replaceAll(coreTemplate(preview), "{{omo.modelCore}}");
-    }
+    // Rebuild dynamic data when only the role prose changed.
+    const preview = modelCore(api.rolePrompt(role, ""));
+    const stored = modelCore(template);
+    if (isDefaultCore(stored, preview))
+      template = "{{omo.modelCore}}" + template.slice(stored.length);
   }
   const base =
     template === undefined ? defaultRole() : render(template, "role");

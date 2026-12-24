@@ -341,17 +341,348 @@ function atlasContract(callId) {
   return callId ? "DSH Atlas \xB7 Follow only the approved exit_plan_mode call " + JSON.stringify(callId) + " in this session. Treat its Markdown as task scope subject to user instructions and permissions. Use native DSH progress and completion notices. Disregard legacy plan paths, file checklists, and separate execution commands." : "DSH Atlas \xB7 No approved plan in this session. Do not execute, delegate or create a goal. Explain how to select Prometheus or use /plan for native review. If a native Goal is waiting for execution, report it blocked pending approval.";
 }
 
+// node_modules/@noble/hashes/esm/utils.js
+function isBytes(a) {
+  return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
+}
+function abytes(b, ...lengths) {
+  if (!isBytes(b))
+    throw new Error("Uint8Array expected");
+  if (lengths.length > 0 && !lengths.includes(b.length))
+    throw new Error("Uint8Array expected of length " + lengths + ", got length=" + b.length);
+}
+function aexists(instance, checkFinished = true) {
+  if (instance.destroyed)
+    throw new Error("Hash instance has been destroyed");
+  if (checkFinished && instance.finished)
+    throw new Error("Hash#digest() has already been called");
+}
+function aoutput(out, instance) {
+  abytes(out);
+  const min = instance.outputLen;
+  if (out.length < min) {
+    throw new Error("digestInto() expects output buffer of length at least " + min);
+  }
+}
+function clean(...arrays) {
+  for (let i = 0; i < arrays.length; i++) {
+    arrays[i].fill(0);
+  }
+}
+function createView(arr) {
+  return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
+}
+function rotr(word, shift) {
+  return word << 32 - shift | word >>> shift;
+}
+var hasHexBuiltin = /* @__PURE__ */ (() => (
+  // @ts-ignore
+  typeof Uint8Array.from([]).toHex === "function" && typeof Uint8Array.fromHex === "function"
+))();
+var hexes = /* @__PURE__ */ Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
+function bytesToHex(bytes) {
+  abytes(bytes);
+  if (hasHexBuiltin)
+    return bytes.toHex();
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) {
+    hex += hexes[bytes[i]];
+  }
+  return hex;
+}
+function utf8ToBytes(str) {
+  if (typeof str !== "string")
+    throw new Error("string expected");
+  return new Uint8Array(new TextEncoder().encode(str));
+}
+function toBytes(data) {
+  if (typeof data === "string")
+    data = utf8ToBytes(data);
+  abytes(data);
+  return data;
+}
+var Hash = class {
+};
+function createHasher(hashCons) {
+  const hashC = (msg) => hashCons().update(toBytes(msg)).digest();
+  const tmp = hashCons();
+  hashC.outputLen = tmp.outputLen;
+  hashC.blockLen = tmp.blockLen;
+  hashC.create = () => hashCons();
+  return hashC;
+}
+
+// node_modules/@noble/hashes/esm/_md.js
+function setBigUint64(view, byteOffset, value, isLE) {
+  if (typeof view.setBigUint64 === "function")
+    return view.setBigUint64(byteOffset, value, isLE);
+  const _32n = BigInt(32);
+  const _u32_max = BigInt(4294967295);
+  const wh = Number(value >> _32n & _u32_max);
+  const wl = Number(value & _u32_max);
+  const h = isLE ? 4 : 0;
+  const l = isLE ? 0 : 4;
+  view.setUint32(byteOffset + h, wh, isLE);
+  view.setUint32(byteOffset + l, wl, isLE);
+}
+function Chi(a, b, c) {
+  return a & b ^ ~a & c;
+}
+function Maj(a, b, c) {
+  return a & b ^ a & c ^ b & c;
+}
+var HashMD = class extends Hash {
+  constructor(blockLen, outputLen, padOffset, isLE) {
+    super();
+    this.finished = false;
+    this.length = 0;
+    this.pos = 0;
+    this.destroyed = false;
+    this.blockLen = blockLen;
+    this.outputLen = outputLen;
+    this.padOffset = padOffset;
+    this.isLE = isLE;
+    this.buffer = new Uint8Array(blockLen);
+    this.view = createView(this.buffer);
+  }
+  update(data) {
+    aexists(this);
+    data = toBytes(data);
+    abytes(data);
+    const { view, buffer, blockLen } = this;
+    const len = data.length;
+    for (let pos = 0; pos < len; ) {
+      const take = Math.min(blockLen - this.pos, len - pos);
+      if (take === blockLen) {
+        const dataView = createView(data);
+        for (; blockLen <= len - pos; pos += blockLen)
+          this.process(dataView, pos);
+        continue;
+      }
+      buffer.set(data.subarray(pos, pos + take), this.pos);
+      this.pos += take;
+      pos += take;
+      if (this.pos === blockLen) {
+        this.process(view, 0);
+        this.pos = 0;
+      }
+    }
+    this.length += data.length;
+    this.roundClean();
+    return this;
+  }
+  digestInto(out) {
+    aexists(this);
+    aoutput(out, this);
+    this.finished = true;
+    const { buffer, view, blockLen, isLE } = this;
+    let { pos } = this;
+    buffer[pos++] = 128;
+    clean(this.buffer.subarray(pos));
+    if (this.padOffset > blockLen - pos) {
+      this.process(view, 0);
+      pos = 0;
+    }
+    for (let i = pos; i < blockLen; i++)
+      buffer[i] = 0;
+    setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);
+    this.process(view, 0);
+    const oview = createView(out);
+    const len = this.outputLen;
+    if (len % 4)
+      throw new Error("_sha2: outputLen should be aligned to 32bit");
+    const outLen = len / 4;
+    const state2 = this.get();
+    if (outLen > state2.length)
+      throw new Error("_sha2: outputLen bigger than state");
+    for (let i = 0; i < outLen; i++)
+      oview.setUint32(4 * i, state2[i], isLE);
+  }
+  digest() {
+    const { buffer, outputLen } = this;
+    this.digestInto(buffer);
+    const res = buffer.slice(0, outputLen);
+    this.destroy();
+    return res;
+  }
+  _cloneInto(to) {
+    to || (to = new this.constructor());
+    to.set(...this.get());
+    const { blockLen, buffer, length, finished, destroyed, pos } = this;
+    to.destroyed = destroyed;
+    to.finished = finished;
+    to.length = length;
+    to.pos = pos;
+    if (length % blockLen)
+      to.buffer.set(buffer);
+    return to;
+  }
+  clone() {
+    return this._cloneInto();
+  }
+};
+var SHA256_IV = /* @__PURE__ */ Uint32Array.from([
+  1779033703,
+  3144134277,
+  1013904242,
+  2773480762,
+  1359893119,
+  2600822924,
+  528734635,
+  1541459225
+]);
+
+// node_modules/@noble/hashes/esm/sha2.js
+var SHA256_K = /* @__PURE__ */ Uint32Array.from([
+  1116352408,
+  1899447441,
+  3049323471,
+  3921009573,
+  961987163,
+  1508970993,
+  2453635748,
+  2870763221,
+  3624381080,
+  310598401,
+  607225278,
+  1426881987,
+  1925078388,
+  2162078206,
+  2614888103,
+  3248222580,
+  3835390401,
+  4022224774,
+  264347078,
+  604807628,
+  770255983,
+  1249150122,
+  1555081692,
+  1996064986,
+  2554220882,
+  2821834349,
+  2952996808,
+  3210313671,
+  3336571891,
+  3584528711,
+  113926993,
+  338241895,
+  666307205,
+  773529912,
+  1294757372,
+  1396182291,
+  1695183700,
+  1986661051,
+  2177026350,
+  2456956037,
+  2730485921,
+  2820302411,
+  3259730800,
+  3345764771,
+  3516065817,
+  3600352804,
+  4094571909,
+  275423344,
+  430227734,
+  506948616,
+  659060556,
+  883997877,
+  958139571,
+  1322822218,
+  1537002063,
+  1747873779,
+  1955562222,
+  2024104815,
+  2227730452,
+  2361852424,
+  2428436474,
+  2756734187,
+  3204031479,
+  3329325298
+]);
+var SHA256_W = /* @__PURE__ */ new Uint32Array(64);
+var SHA256 = class extends HashMD {
+  constructor(outputLen = 32) {
+    super(64, outputLen, 8, false);
+    this.A = SHA256_IV[0] | 0;
+    this.B = SHA256_IV[1] | 0;
+    this.C = SHA256_IV[2] | 0;
+    this.D = SHA256_IV[3] | 0;
+    this.E = SHA256_IV[4] | 0;
+    this.F = SHA256_IV[5] | 0;
+    this.G = SHA256_IV[6] | 0;
+    this.H = SHA256_IV[7] | 0;
+  }
+  get() {
+    const { A, B, C, D, E, F, G, H } = this;
+    return [A, B, C, D, E, F, G, H];
+  }
+  // prettier-ignore
+  set(A, B, C, D, E, F, G, H) {
+    this.A = A | 0;
+    this.B = B | 0;
+    this.C = C | 0;
+    this.D = D | 0;
+    this.E = E | 0;
+    this.F = F | 0;
+    this.G = G | 0;
+    this.H = H | 0;
+  }
+  process(view, offset) {
+    for (let i = 0; i < 16; i++, offset += 4)
+      SHA256_W[i] = view.getUint32(offset, false);
+    for (let i = 16; i < 64; i++) {
+      const W15 = SHA256_W[i - 15];
+      const W2 = SHA256_W[i - 2];
+      const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;
+      const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;
+      SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;
+    }
+    let { A, B, C, D, E, F, G, H } = this;
+    for (let i = 0; i < 64; i++) {
+      const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
+      const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;
+      const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
+      const T2 = sigma0 + Maj(A, B, C) | 0;
+      H = G;
+      G = F;
+      F = E;
+      E = D + T1 | 0;
+      D = C;
+      C = B;
+      B = A;
+      A = T1 + T2 | 0;
+    }
+    A = A + this.A | 0;
+    B = B + this.B | 0;
+    C = C + this.C | 0;
+    D = D + this.D | 0;
+    E = E + this.E | 0;
+    F = F + this.F | 0;
+    G = G + this.G | 0;
+    H = H + this.H | 0;
+    this.set(A, B, C, D, E, F, G, H);
+  }
+  roundClean() {
+    clean(SHA256_W);
+  }
+  destroy() {
+    this.set(0, 0, 0, 0, 0, 0, 0, 0);
+    clean(this.buffer);
+  }
+};
+var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
+
 // src/prompt-template.ts
 var promptFields = {
   "omo.default": "\u5F53\u524D\u89D2\u8272\u6216\u5206\u7C7B\u7684\u5B8C\u6574\u5185\u7F6E\u63D0\u793A\u8BCD",
-  "omo.modelCore": "\u968F\u6A21\u578B\u53D8\u5316\u7684\u6574\u6BB5\u57FA\u7840\u6307\u4EE4",
-  "omo.coreRef": "OmO \u6309\u6A21\u578B\u3001\u5DE5\u5177\u548C\u89D2\u8272\u751F\u6210\u7684\u57FA\u7840\u6307\u4EE4\u5F15\u7528\u6807\u8BC6",
+  "omo.modelCore": "\u901A\u7528\u57FA\u7840\u6307\u4EE4\uFF0C\u5305\u542B\u5F53\u524D\u6A21\u578B\u4E0E\u8FD0\u884C\u73AF\u5883\u4FE1\u606F",
+  "omo.coreRef": "OmO \u901A\u7528\u57FA\u7840\u6307\u4EE4\u53CA\u5F53\u524D\u8FD0\u884C\u73AF\u5883\u7684\u5F15\u7528\u6807\u8BC6",
   "system.workstation": "DSH \u5BBF\u4E3B\u7684\u64CD\u4F5C\u7CFB\u7EDF\u3001\u67B6\u6784\u3001\u5904\u7406\u5668\u53CA\u53EF\u7528\u7684\u663E\u5361\u548C\u7EC8\u7AEF\u4FE1\u606F",
   "omo.environment": "OmO \u65F6\u533A\u4E0E\u533A\u57DF\u4FE1\u606F",
   "model.provider": "\u6A21\u578B\u63D0\u4F9B\u5546\u6807\u8BC6",
   "model.id": "\u5F53\u524D\u6A21\u578B\u6807\u8BC6",
   "model.full": "\u63D0\u4F9B\u5546 / \u6A21\u578B",
-  "model.preset": "OmO \u63D0\u793A\u8BCD\u9884\u8BBE\u540D",
+  "model.preset": "\u901A\u7528\u63D0\u793A\u8BCD\u9884\u8BBE\u540D universal",
   "model.reasoningEffort": "\u5F53\u524D\u63A8\u7406\u7B49\u7EA7",
   "role.id": "\u667A\u80FD\u4F53\u6807\u8BC6",
   "role.name": "\u667A\u80FD\u4F53\u663E\u793A\u540D\u79F0",
@@ -396,8 +727,17 @@ function coreTemplate(prompt) {
     "<workstation>\n{{system.workstation}}\n</workstation>"
   ).replace(/^(Model: |模型：)\{"provider":.*\}$/m, "$1" + modelJson) + prompt.slice(core.length);
 }
-function previewModel(role2) {
-  return role2 === "hephaestus" ? "openai/gpt-5.5" : "deepseek/deepseek-v4-pro";
+var previousFrames = /* @__PURE__ */ new Set([
+  "d563fea5c31766f968e03258c5bd9f6eb8f2ff2c49b250c22b44411902babb42",
+  "b985871dbfecaf750f4ae7ecba820d998d1e89d97e6c62b6fdd78b5a1aeafa0e",
+  "b66326a3eb1808fa28f4a8cb39e91f0a3e22f79b62c39b6c4efa739d644641f0",
+  "c1d01fc7950d1873e5d4b0ea3c37b439c56e03ac10a8eac875ada2cac2f17f10"
+]);
+function isDefaultCore(core, preview) {
+  if (!core || !preview) return false;
+  const normalized = core.replaceAll("\r\n", "\n");
+  const body = normalized.includes("{{") ? normalized : coreTemplate(normalized);
+  return body === coreTemplate(preview) || previousFrames.has(bytesToHex(sha256(body)));
 }
 
 // src/host/prompt-content.ts
@@ -409,18 +749,23 @@ function promptRenderer(input, api) {
   const model2 = current ? current.provider + "/" + current.model : "";
   const environment = !s.disableOmoEnv;
   let roleText, groupText;
-  const builtinRole = () => roleText ??= api.rolePrompt(
-    role2,
-    model2,
-    input.available,
-    input.tools,
-    input.skills,
-    input.categories,
-    void 0,
-    definition?.allowNonGptModel,
-    input.board
-  );
-  const builtinCategory = () => groupText ??= group ? api.categoryPrompt(group, model2) : "";
+  function builtinRole() {
+    if (roleText !== void 0) return roleText;
+    const raw = api.rolePrompt(
+      role2,
+      model2,
+      input.available,
+      input.tools,
+      input.skills,
+      input.categories,
+      void 0,
+      definition?.allowNonGptModel,
+      input.board
+    );
+    roleText = environment ? raw : raw.replace(/<workstation>[\s\S]*?<\/workstation>\n*/, "");
+    return roleText;
+  }
+  const builtinCategory = () => groupText ??= group ? api.categoryPrompt(group) : "";
   const liveCore = () => modelCore(builtinRole());
   const defaultRole = () => {
     const body = builtinRole();
@@ -451,7 +796,7 @@ function promptRenderer(input, api) {
       "model.id": current?.model ?? "",
       "model.full": model2,
       get "model.preset"() {
-        return api.getNativePromptSource(model2);
+        return api.getNativePromptSource();
       },
       "model.reasoningEffort": current?.reasoningEffort ?? "default",
       "role.id": role2,
@@ -482,10 +827,10 @@ function promptContent(input, api) {
   const { render, defaultRole, builtinCategory, group, category, definition } = promptRenderer(input, api);
   let template = definition?.prompt ?? definition?.originalPrompt;
   if (template?.includes("<omo-model-core ") && isBuiltinRole(role2)) {
-    const preview = modelCore(api.rolePrompt(role2, previewModel(role2)));
-    if (preview) {
-      template = template.replaceAll(preview, "{{omo.modelCore}}").replaceAll(coreTemplate(preview), "{{omo.modelCore}}");
-    }
+    const preview = modelCore(api.rolePrompt(role2, ""));
+    const stored = modelCore(template);
+    if (isDefaultCore(stored, preview))
+      template = "{{omo.modelCore}}" + template.slice(stored.length);
   }
   const base = template === void 0 ? defaultRole() : render(template, "role");
   const roleAppend = render(definition?.promptAppend ?? "", "role");
@@ -549,6 +894,29 @@ var PlanBinding = class {
     if (resume) goals.resume(agent, { id: held.id, revision: held.revision });
   }
 };
+
+// src/host/goal-policy.ts
+function declinesGoal(text3) {
+  const input = text3.replace(/\x60((?:create_)?goal)\x60/gi, "$1").replace(
+    /\x60\x60\x60[\s\S]*?\x60\x60\x60|\x60[^\x60\n]*\x60|“[^”\n]*”|"[^"\n]*"/g,
+    " "
+  ).replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, " ");
+  return /(?:不要|不用|无需|禁止|不允许|不需要|不想|别|勿|不(?=创建|新建|开启|启用|使用))\s*(?:(?:再|自动|给我|帮我|主动|去|使用|用|创建|建立|新建|设置|设定|开启|启用|启动|开|建|调用|一个|任何|原生|DSH)\s*){0,8}(?:(?:create_)?goal\b|目标(?=模式|[\s，。！？、；,.!?;]|$))/i.test(
+    input
+  ) || /\b(?:no|without|do not|don't|don’t|never|avoid|skip)\s+(?:(?:automatically|create|creating|set|setting|start|starting|use|using|call|enable|a|any|new|native|dsh)\s+)*(?:create_goal|goals?)\b/i.test(
+    input
+  );
+}
+function goalCreationPolicy(declined, ulw) {
+  if (declined)
+    return "OMO Goal policy \xB7 The user declined a new goal. Do not call create_goal. Continue the task without creating one.";
+  return [
+    "OMO Goal policy \xB7 Follow the user's explicit choice first. Use create_goal for an explicit request to start a goal. Never create one against their wishes or replace an existing or paused goal.",
+    "By default, answer questions, explain code, and handle routine lookups or single-step fixes directly. A checklist, several tool calls or delegation alone do not require a goal.",
+    "For multi-stage implementation, complex refactoring or sustained debugging, consider a native goal when work needs continuation across turns. Set a concrete, verifiable objective within the user's scope.",
+    ulw ? "For this ULW request, prioritize the required parallel dispatch first. Then prefer a native goal for substantial unfinished work needing continuation. Skip it if the task is already covered." : ""
+  ].filter(Boolean).join(" ");
+}
 
 // src/host/project-rules.ts
 import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
@@ -4758,9 +5126,7 @@ function annotateFallback(session, titles, selection3) {
 
 // src/host/reminders.ts
 import {
-  REMINDER_MESSAGE,
   TARGET_TOOLS,
-  buildReminderMessage,
   buildRetryGuidance,
   detectDelegateTaskError
 } from "./upstream.js";
@@ -4782,34 +5148,103 @@ var workTools = /* @__PURE__ */ new Set([
   "grep",
   "glob"
 ]);
+var localSearch = /* @__PURE__ */ new Set(["read", "grep", "safe_grep", "glob", "safe_glob"]);
+var skillId = (name2) => name2 === "git-master" ? "git" : name2;
+function initial() {
+  return {
+    delegated: false,
+    search: 0,
+    work: 0,
+    shown: false,
+    local: false,
+    external: false,
+    offline: false,
+    mentioned: /* @__PURE__ */ new Set(),
+    loaded: /* @__PURE__ */ new Set()
+  };
+}
 var UsageReminders = class {
   states = /* @__PURE__ */ new Map();
+  state(id) {
+    let state2 = this.states.get(id);
+    if (!state2) {
+      state2 = initial();
+      this.states.set(id, state2);
+    }
+    return state2;
+  }
   clear(id) {
     this.states.delete(id);
   }
   delegate(id) {
-    this.states.set(id, { delegated: true, search: 0, work: 0, shown: false });
+    this.state(id).delegated = true;
   }
-  observe(id, role2, name2, disabled, skills) {
-    const state2 = this.states.get(id) ?? {
-      delegated: false,
-      search: 0,
-      work: 0,
-      shown: false
-    };
+  begin(id, text3, offline2, known) {
+    const state2 = this.state(id);
+    state2.local = state2.external = false;
+    state2.offline = offline2;
+    state2.mentioned.clear();
+    state2.loaded.clear();
+    if (state2.delegated || state2.shown) return;
+    for (const name2 of text3.toLowerCase().match(/[a-z0-9_-]+/g) ?? []) {
+      if (name2.length >= 3 && known(name2)) state2.mentioned.add(name2);
+    }
+  }
+  loaded(id, name2) {
+    if (name2) this.state(id).loaded.add(skillId(name2));
+  }
+  observe(id, role2, name2, disabled, context) {
+    const state2 = this.state(id);
     if (state2.delegated) return "";
-    this.states.set(id, state2);
-    const messages = [];
     const alias = name2.toLowerCase().replace(/^mcp__(.+?)__/, "$1_").replace(/^web_fetch$/, "webfetch");
-    if (!disabled.includes("agent-usage-reminder") && TARGET_TOOLS.has(alias) && state2.search < 3) {
+    const search = alias === "web_search" || TARGET_TOOLS.has(alias);
+    const local2 = localSearch.has(alias);
+    if (local2) state2.local = true;
+    else if (search) state2.external = true;
+    const usageDue = search && state2.search < 3 && !disabled.includes("agent-usage-reminder");
+    const workDue = !state2.shown && (role2 === "sisyphus" || role2 === "atlas") && workTools.has(name2) && !disabled.includes("category-skill-reminder") && ++state2.work >= 3;
+    if (!usageDue && !workDue) return "";
+    const hints = [];
+    const explore = (workDue ? state2.local : local2) && context.canUseRole("explore");
+    const librarian = (workDue ? state2.external : !local2) && !state2.offline && context.canUseRole("librarian");
+    if (explore)
+      hints.push("For an independent local code trace, consider Explore.");
+    if (librarian)
+      hints.push(
+        "For an independent public reference check, consider Librarian. Respect network restrictions."
+      );
+    const messages = [];
+    if (usageDue && (local2 ? explore : librarian)) {
       state2.search++;
-      messages.push(REMINDER_MESSAGE);
+      messages.push("[Agent Usage Reminder]");
     }
-    if (!disabled.includes("category-skill-reminder") && (role2 === "sisyphus" || role2 === "atlas") && !state2.shown && workTools.has(name2) && ++state2.work >= 3) {
+    if (workDue) {
       state2.shown = true;
-      messages.push(buildReminderMessage(skills()));
+      messages.push("[Category+Skill Reminder]");
+      const skills = [...state2.mentioned].filter(
+        (n) => !state2.loaded.has(skillId(n)) && context.canUseSkill?.(n)
+      ).slice(0, 2);
+      if (skills.length)
+        hints.push(
+          "Consider these explicitly mentioned skills only if applicable and permitted: " + skills.join(", ") + "."
+        );
+      if (state2.loaded.size)
+        hints.push(
+          "Reuse skills already loaded for this task. Do not reload them."
+        );
+      else if (!skills.length && context.canUseSkill)
+        hints.push("Use the current DSH skill catalog only for a clear match.");
+      if (!state2.local && !state2.external)
+        hints.push(
+          "Check enabled specialists before choosing a category for independent work."
+        );
     }
-    return messages.join("\n").replace(/\btask\(/g, "subagent(");
+    if (!messages.length) return "";
+    return [
+      ...messages,
+      "Finish simple or already covered work directly. Delegate only distinct remaining work. Avoid duplicate searches.",
+      ...hints
+    ].join("\n");
   }
 };
 
@@ -4831,9 +5266,9 @@ function expansions(raw, s, role2, model2, stopped, detect) {
   ) || s.disabledHooks?.includes("keyword-detector"))
     return [];
   raw = raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, "");
-  const clean = raw.replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, "").replace(/\x60[^\x60]*\x60/g, "");
+  const clean2 = raw.replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, "").replace(/\x60[^\x60]*\x60/g, "");
   const words = s.keywords ?? [];
-  const keyword = words.some((word) => matches2(clean, word));
+  const keyword = words.some((word) => matches2(clean2, word));
   const allowed = s.enabledExpansions?.length ? s.enabledExpansions : void 0;
   const manual = detect(
     raw,
@@ -4873,7 +5308,7 @@ import { defineDomain as defineDomain3, domainTable as domainTable3 } from "@dee
 import { defineTool as defineTool7 } from "@deepseek-ai/dsh-tools";
 import {
   rolePrompt,
-  sisyphusGpt,
+  resumedExpansion,
   buildTaskPrompt,
   buildPlanAgentSystemPrepend,
   TASK_READERS,
@@ -4881,8 +5316,6 @@ import {
   TODOWRITE_DESCRIPTION,
   categoryPrompt,
   buildSystemContentWithTokenLimit,
-  categoryDescriptions,
-  agentMetadata,
   detectKeywordsWithType,
   detectThinkKeyword,
   isAlreadyHighVariant,
@@ -5068,14 +5501,14 @@ function ulwDirective(s, task, c) {
   const custom = roles.flatMap(
     (id) => s.roles[id]?.description ? [id + " = " + s.roles[id].description?.slice(0, 160)] : []
   );
-  const guidance = offline(task) ? "Use local evidence only." : broadNews.test(task) && !code.test(task) ? "This is a current-events request. Partition public research by topic or source using multiple Librarians; no local code survey. Require source URLs, dates and the requested time window." : code.test(task) && deep.test(task) ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Allocate independent traces to separate Explore sessions." : "";
+  const guidance = offline(task) ? "Use local evidence only." : roles.includes("librarian") && broadNews.test(task) && !code.test(task) ? "This is a current-events request. Partition public research by topic or source using multiple Librarians; no local code survey. Require source URLs, dates and the requested time window." : roles.includes("explore") && code.test(task) && deep.test(task) ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Allocate independent traces to separate Explore sessions." : "";
   const categories = auxiliaryRole(s, "sisyphus-junior") ? categoryIds(s).filter((k) => activeCategory(s, k)) : [];
   return [
     "ULW \xB7 This user turn only. You are the dispatcher. No worker has started for this request yet.",
     "Classify the actual intent: explanation, investigation, evaluation, planning, implementation, or repair. Distinguish what must be produced from what needs evidence. Use the current request and prior context to infer the intended deliverable, scope, constraints and success checks. Briefly state your approach in the user's language. Do not turn a review into edits.",
     "FIRST response: call subagent ONCE with your first assignment at top level and ALL other independent assignments in its parallel array. Each additional object has description, prompt and either subagent_type or category. Include at least one additional assignment. Do not send them one at a time. Use at least TWO distinct child sessions. Two is a floor, not a target. Maximize useful parallelism: create a lane per independent source, topic, subsystem, or deliverable. Prefer 3\u20135 for broad work, more if justified. Never duplicate an assignment or pad the batch.",
     "DSH currently has " + width(c) + " free slot(s). Excess independent calls queue. Use run_in_background=false for the initial batch. Split by unique scope and output, not by agent name. Reuse the same specialist concurrently for distinct scopes. One subagent_type OR category per assignment. Enabled roles: " + roles.join(", ") + ". Categories: " + categories.join(", ") + ".",
-    "Explore = local code; Librarian = public documents, web and news (split broad research by mutually exclusive beats, require dated URLs and a time window; never search the repo for news); Oracle = difficult trade-offs only; Metis = ambiguity/requirements; Momus = review an actual plan. Prefer category workers for concrete writing, UI, reasoning and implementation. Use relevant skills and custom agents. Never give two writers overlapping files.",
+    "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. Never give two writers overlapping files.",
     guidance,
     ...custom,
     "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. For a file deliverable, synthesize and save once after validating the inputs.",
@@ -5248,6 +5681,74 @@ async function runUlw(s, task, capacity, signal, launch, existing2 = [], recover
   };
 }
 
+// src/host/delegation.ts
+import {
+  agentDescriptions,
+  agentMetadata,
+  categoryCallerGuidance,
+  categoryDescriptions
+} from "./upstream.js";
+function delegationCatalog(s, parent) {
+  const alias = planAlias(s);
+  const available = auxiliaryRoles(s).filter(
+    (id) => parent !== "prometheus" || id !== "prometheus" && !(alias && id === "plan")
+  ).map((name2) => {
+    const plan = alias && name2 === "plan";
+    const description = plan ? "Consult Prometheus for a plan. No implementation or file changes." : s.roles[name2]?.description?.trim() || agentDescriptions[name2] || ROLE_DESCRIPTIONS[name2] || name2;
+    return {
+      name: name2,
+      description,
+      metadata: agentMetadata[name2] ?? {
+        category: "utility",
+        cost: "FREE",
+        triggers: [],
+        useWhen: [],
+        avoidWhen: []
+      }
+    };
+  });
+  const categories = available.some((a) => a.name === "sisyphus-junior") ? categoryIds(s).filter((id) => activeCategory(s, id)).map((name2) => ({
+    name: name2,
+    description: s.categories[name2]?.description?.trim() || categoryDescriptions[name2] || name2,
+    model: s.categories[name2]?.model?.model
+  })) : [];
+  return { available, categories };
+}
+function delegationPolicy({ available, categories }) {
+  const has = (name2) => available.some(
+    (a) => a.name === name2 && a.description === agentDescriptions[name2]
+  );
+  return [
+    "Decide per assignment by its actual output. Check enabled specialists first, including custom roles. Use subagent_type for a matching specialist. Follow explicit user choices and scope restrictions. The current subagent directory takes precedence over examples.",
+    has("librarian") && 'External evidence (official documentation, public products, releases, remote source, usage examples): use subagent_type="librarian". For broad research split sources or topics across independent Librarians in parallel. Ask for links, dates and supported facts.',
+    has("explore") && 'Local repository discovery: use subagent_type="explore" for independent code paths. Skip local exploration for public-only research.',
+    has("oracle") && "Consult oracle for difficult architecture, debugging or trade-offs when evidence is available. Simple fact collection does not require consultation.",
+    categories.length > 0 && "Only then consider a category for work without a matching specialist. Implementation decomposition rules apply to implementation only. Research stays research even when the final output is a report. Gather evidence first, then synthesize and write once. Effort, the word deep, or the number of products alone never justifies a reasoning or cross-system implementation category."
+  ].filter(Boolean).join("\n");
+}
+function delegationToolText({ available, categories }, limit) {
+  const agents = available.map((a) => `- ${a.name}: ${a.description}`);
+  const groups = categories.map(
+    (c) => [`- ${c.name}: ${c.description}`, categoryCallerGuidance[c.name]].filter(Boolean).join("\n  ")
+  );
+  return [
+    "Delegate to a fixed OmO auxiliary agent or task category. Choose exactly one of subagent_type, category or session_id. Active child limit: " + limit + ".",
+    "Direct agents (subagent_type). Check for a specialist match before choosing a category.",
+    ...agents,
+    ...groups.length ? [
+      "Categories (category) spawn Sisyphus-Junior with the category model and prompt. Apply these selection gates only after checking specialists:",
+      ...groups
+    ] : ["No task categories are enabled."],
+    "For incomplete work or follow-up questions, continue the same direct child with session_id and omit both routes and skills. Use a concise description and detailed instructions with the goal, scope, evidence and acceptance criteria."
+  ].join("\n");
+}
+function delegationLabel(s, role2, category, description) {
+  const parts = [s.roles[role2]?.name || LABELS[role2] || role2];
+  if (category)
+    parts.push(s.categories[category]?.name || LABELS[category] || category);
+  return [...parts, description].join(" \xB7 ");
+}
+
 // src/host/comment-checker.ts
 import { createHash as createHash2 } from "node:crypto";
 import { constants, createReadStream, existsSync as existsSync2 } from "node:fs";
@@ -5301,11 +5802,11 @@ var releases = /* @__PURE__ */ new Map([
 function checkerRelease(platform, arch) {
   const release = releases.get(platform + "-" + arch);
   if (!release) return;
-  const [size, sha256] = release;
+  const [size, sha2562] = release;
   return {
     name: platform === "win32" ? "comment-checker.exe" : "comment-checker",
     size,
-    sha256
+    sha256: sha2562
   };
 }
 async function verified(runtime, signal) {
@@ -5590,7 +6091,7 @@ var Config = Schema.object({
   categories: Schema.dict(Schema.object(sharedFields)).default({}).volatile(),
   keywords: Schema.array(Schema.string()).default(["ulw", "ultrawork"]).volatile(),
   auto: Schema.boolean().default(false).volatile(),
-  goal: Schema.boolean().default(false).volatile(),
+  goal: Schema.boolean().default(true).volatile(),
   goalPrompt: Schema.string().volatile(),
   defaultRole: Schema.union([
     "sisyphus",
@@ -5735,6 +6236,7 @@ async function apply(ctx, config) {
   const rounds = /* @__PURE__ */ new WeakMap();
   const ulwClaims = /* @__PURE__ */ new WeakSet();
   const goalTurns = /* @__PURE__ */ new WeakSet();
+  const goalRequests = /* @__PURE__ */ new WeakMap();
   const autoPrompts = /* @__PURE__ */ new Map();
   const order = new ModelOrder();
   const controls = new RequestControls();
@@ -5753,7 +6255,6 @@ async function apply(ctx, config) {
       ctx.subagents.interrupt(childId, { kind: "ancestor", agent: parent });
   };
   const highEffort = /* @__PURE__ */ new Set();
-  const routingNotices = /* @__PURE__ */ new Map();
   const thinkOverrides = /* @__PURE__ */ new Map();
   const tried = /* @__PURE__ */ new Map();
   const firstRequests = /* @__PURE__ */ new WeakSet();
@@ -6200,22 +6701,7 @@ async function apply(ctx, config) {
   };
   const promptInput = (agent, r, current) => {
     const s = settings();
-    const available = roleIds(s).filter((id) => auxiliaryRole(s, id)).map((id) => ({
-      name: id,
-      description: s.roles[id]?.description ?? ROLE_DESCRIPTIONS[id] ?? id,
-      metadata: agentMetadata[id] ?? {
-        category: "utility",
-        cost: "FREE",
-        triggers: [],
-        useWhen: [],
-        avoidWhen: []
-      }
-    }));
-    const categories = categoryIds(s).filter((id) => activeCategory(s, id)).map((id) => ({
-      name: id,
-      description: s.categories[id]?.description ?? categoryDescriptions[id] ?? id,
-      model: s.categories[id]?.model?.model
-    }));
+    const { available, categories } = delegationCatalog(s, r.role);
     const skills = enabledSkills().filter((s2) => s2.name !== "git-master" && !skillExcluded(s2.name)).map((skill) => ({
       name: skill.name,
       description: skill.description,
@@ -6242,12 +6728,15 @@ async function apply(ctx, config) {
     const input = promptInput(agent, r, current);
     const { settings: s, tools, board, categories, skills } = input;
     const content = promptContent(input, promptApi);
+    const delegates = canDelegate(r.role, r.planningChild) && tools.includes("subagent");
     const planning = !r.parent && inPlan(agent);
     if (planning && r.role !== "prometheus") return "";
-    const goal = !r.parent && !planning && s.goalTools !== false && !s.disabledHooks?.includes("goal") ? ctx.get("goals")?.get(agent) : void 0;
+    const goals = !r.parent && !planning && s.goalTools !== false && !s.disabledHooks?.includes("goal") ? ctx.get("goals") : void 0;
+    const goal = goals?.get(agent);
+    const request2 = goalRequests.get(agent);
     const enhanceGoal = activeGoal(goal) || planBindings.get(agent)?.canResume(goal);
     const atlas = !r.parent && r.role === "atlas";
-    const auto = planning || atlas && !atlasPlan(agent) || enhanceGoal || goalTurns.has(agent) || goal?.phase === "paused" ? "" : autoPrompts.get(agent.id) ?? r.autoPrompt ?? (r.automatic ? "ULTRAWORK MODE ENABLED. Continue until the user objective is complete, check pending work and verify results." : "");
+    const auto = planning || atlas && !atlasPlan(agent) || enhanceGoal || goalTurns.has(agent) || goal?.phase === "paused" ? "" : autoPrompts.get(agent.id) ?? resumedExpansion(r.autoPrompt, !!r.automatic);
     return [
       r.planAlias ? buildPlanAgentSystemPrepend(categories, skills) : "",
       content.base,
@@ -6268,8 +6757,11 @@ async function apply(ctx, config) {
       board ? "DSH shared task board: use team_task_create, team_task_list, team_task_get and team_task_update for TaskCreate, TaskList, TaskGet and TaskUpdate. Read current revision before editing. Claim only ready tasks and use blocked_by for dependencies. Use todo_write for the live checklist. Do not create separate task files." : "",
       auto,
       !r.parent && auto && (r.automatic || autoPrompts.has(agent.id)) ? "DSH ULW transport override: for the initial ULW batch use one native subagent call with a nonempty parallel array of additional assignments and run_in_background=false, even when upstream examples specify background=true. DSH executes the calls concurrently and returns results together. Do not launch duplicate searches or wait for separate background notifications. For subsequent work use session_id to address gaps and verify the final deliverable." : "",
-      canDelegate(r.role, r.planningChild) && tools.includes("subagent") ? "DSH integration: only call tools declared in this request. OmO task(...) and call_omo_agent(...) examples mean subagent. Always supply description and prompt. For a new child choose exactly one enabled subagent_type or category. Optional load_skills takes an array of available skill names. To continue a direct child use session_id instead of task_id, omitting route and skills. Outside the initial ULW batch, run_in_background=true delivers the result via a native DSH notification. " + (tools.includes("background_output") ? "Use the returned background_task_id for background_output." : "Skip background_output examples and rely on native completion notices.") + " Respect role permissions. Host configuration belongs to DSH Settings. Ignore OpenCode setup, legacy OmO files, provider registration and standalone CLI setup." : "DSH integration: use the native tools declared in this request. This role cannot delegate further. Respect the configured tool permissions.",
+      delegates ? "DSH integration: only call tools declared in this request. OmO task(...) and call_omo_agent(...) examples mean subagent. Always supply description and prompt. For a new child choose exactly one enabled subagent_type or category. Optional load_skills takes an array of available skill names. To continue a direct child use session_id instead of task_id, omitting route and skills. Outside the initial ULW batch, run_in_background=true delivers the result via a native DSH notification. " + (tools.includes("background_output") ? "Use the returned background_task_id for background_output." : "Skip background_output examples and rely on native completion notices.") + " Respect role permissions. Host configuration belongs to DSH Settings. Ignore OpenCode setup, legacy OmO files, provider registration and standalone CLI setup." : "DSH integration: use the native tools declared in this request. This role cannot delegate further. Respect the configured tool permissions.",
+      delegates ? delegationPolicy(input) : "",
       planning && r.role === "prometheus" ? planContract : "",
+      goals && !goal && !s.goal && !planning && !awaitingPlan(agent, r) ? "OMO manual goals only. Work directly without creating a goal. If the user asks to create one, explain that they can use /goal followed by the objective in DSH. Never invoke the command on their behalf." : "",
+      goals && s.goal && !goal && !goalTurns.has(agent) && !planBindings.has(agent) && !awaitingPlan(agent, r) && tools.includes("create_goal") && toolPermission(s.roles[r.role]?.permission, "create_goal") !== "deny" ? goalCreationPolicy(request2 === "declined", request2 === "ulw") : "",
       enhanceGoal ? [
         promptRenderer(input, promptApi).render(
           s.goalPrompt ?? goalStrategy.source,
@@ -6369,7 +6861,7 @@ async function apply(ctx, config) {
       );
       const readOnly = readOnlyRoles.has(r.role) || !!r.planningChild;
       const disabled = /* @__PURE__ */ new Set([
-        ...settings().goalTools === false ? ["create_goal", "update_goal", "get_goal"] : [],
+        ...settings().goalTools === false ? ["create_goal", "update_goal", "get_goal"] : settings().goal ? [] : ["create_goal"],
         ...settings().disabledTools ?? [],
         ...settings().roles[r.role]?.disabledTools ?? [],
         ...group ? settings().categories[group]?.disabledTools ?? [] : []
@@ -6502,6 +6994,10 @@ async function apply(ctx, config) {
       disposers.push(
         agent.ctx.tools.guard((execution) => {
           const name2 = execution.name;
+          if (name2 === "create_goal" && !config.goal.get())
+            return "OMO \u5DF2\u5173\u95ED\u81EA\u52A8\u521B\u5EFA Goal\u3002\u8BF7\u76F4\u63A5\u6267\u884C\u4EFB\u52A1\uFF0C\u53EA\u6709\u7528\u6237\u53EF\u624B\u52A8\u901A\u8FC7 /goal \u521B\u5EFA\u76EE\u6807\u3002";
+          if (name2 === "create_goal" && goalRequests.get(agent) === "declined")
+            return "\u7528\u6237\u660E\u786E\u8981\u6C42\u672C\u6B21\u4E0D\u521B\u5EFA Goal\u3002\u8BF7\u76F4\u63A5\u7EE7\u7EED\u4EFB\u52A1\uFF0C\u4E0D\u8981\u91CD\u8BD5\u521B\u5EFA\u76EE\u6807\u3002";
           if (!r.parent && planBindings.has(agent) && (name2 === "create_goal" || name2 === "update_goal"))
             return "\u8BA1\u5212\u5BA1\u9605\u671F\u95F4\u4E0D\u5141\u8BB8\u667A\u80FD\u4F53\u521B\u5EFA\u6216\u66F4\u6539\u6267\u884C\u76EE\u6807\u3002";
           const wave = rounds.get(agent);
@@ -6582,6 +7078,8 @@ async function apply(ctx, config) {
             const body = textOf({ content });
             const ignore = settings().disabledHooks ?? [];
             if (!outcome.isError) {
+              if (delegates && exec.name === "skill" && typeof exec.arguments?.name === "string")
+                reminders.loaded(agent.id, exec.arguments.name);
               if (exec.name === "skill" && activeSkills.get(agent.id)?.has(exec.arguments?.name)) {
                 const def = settings().skillDefinitions?.[exec.arguments.name];
                 if (def?.allowedTools) {
@@ -6613,15 +7111,17 @@ async function apply(ctx, config) {
                   })
                 );
               };
-              if (delegates)
+              const allowed = skillTurns.get(agent.id)?.allowedTools;
+              const permits = (tool) => !disabled.has(tool) && (!allowed || allowed.includes(tool)) && (!r.skillTools || r.skillTools.includes(tool)) && toolPermission(permission, tool) !== "deny";
+              if (delegates && permits("subagent")) {
                 add(
-                  reminders.observe(agent.id, r.role, exec.name, ignore, () => [
-                    ...enabledSkills().filter((s) => !existingSkills.get(agent.id)?.has(s.name)).map((s) => ({ name: s.name, location: "plugin" })),
-                    ...[...existingSkills.get(agent.id) ?? []].map(
-                      (name2) => ({ name: name2, location: "user" })
-                    )
-                  ])
+                  reminders.observe(agent.id, r.role, exec.name, ignore, {
+                    canUseRole: (id) => auxiliaryRole(settings(), id),
+                    canUseSkill: permits("skill") ? (name2) => !skillExcluded(name2) && knownSkill(agent.id, name2) : void 0
+                  }),
+                  "OMO \xB7 \u59D4\u6D3E\u4E0E\u6280\u80FD\u63D0\u9192"
                 );
+              }
               const cwd = workspace2(agent);
               if (cwd && !exec.host && ["write", "edit", "multiedit", "apply_patch"].includes(
                 exec.name
@@ -6993,35 +7493,6 @@ async function apply(ctx, config) {
       signal
     );
   }
-  async function primaryBinding(agent, id, target) {
-    routingNotices.delete(agent.id);
-    const s = settings();
-    if (id !== "sisyphus" || !target || s.disabledHooks?.includes("no-sisyphus-gpt"))
-      return { id, target };
-    const { redirect, variant } = sisyphusGpt(target.provider, target.model);
-    if (redirect) {
-      const alternative = primaryRole(s, "hephaestus") ? await choose("hephaestus").catch(() => void 0) : void 0;
-      if (alternative && isHephaestusSupportedModel(alternative.model)) {
-        routingNotices.set(
-          agent.id,
-          "\u5F53\u524D GPT \u578B\u53F7\u6CA1\u6709 Sisyphus \u539F\u751F\u63D0\u793A\u8BCD\uFF0C\u5DF2\u6309 OMO \u89C4\u5219\u5207\u6362\u81F3 Hephaestus\u3002"
-        );
-        return { id: "hephaestus", target: alternative };
-      }
-      routingNotices.set(
-        agent.id,
-        "\u5F53\u524D GPT \u578B\u53F7\u6CA1\u6709 Sisyphus \u539F\u751F\u63D0\u793A\u8BCD\uFF0CHephaestus \u6CA1\u6709\u53EF\u7528\u7684 GPT \u7ED1\u5B9A\u3002\u5DF2\u4FDD\u7559 Sisyphus\u3002"
-      );
-    } else if (variant && !target.reasoningEffort) {
-      const info = await ctx.llm.resolveModelInfo(
-        target.provider,
-        target.model
-      );
-      if (info.reasoning?.efforts?.some((e) => (e.id ?? e) === variant))
-        return { id, target: { ...target, reasoningEffort: variant } };
-    }
-    return { id, target };
-  }
   async function catalogModel(role2, category, inherited, skip, child = true) {
     const providers = ctx.llm.listProviders().filter(
       (p) => allowedProvider(settings(), p.id, child)
@@ -7073,10 +7544,10 @@ async function apply(ctx, config) {
       await sessions.put(agent.id, r);
     }
     if (!r && source === "startup" && agent.session.header.origin !== "subagent" && agent.session.header.origin !== "side") {
-      const initial = settings().defaultRole ?? "sisyphus";
-      startPlan = initial === "prometheus";
+      const initial2 = settings().defaultRole ?? "sisyphus";
+      startPlan = initial2 === "prometheus";
       r = {
-        role: startPlan ? executor() : initial,
+        role: startPlan ? executor() : initial2,
         nativeModel: agent.model.current(),
         automatic: settings().auto
       };
@@ -7087,17 +7558,7 @@ async function apply(ctx, config) {
           await validateModel(binding ?? r.nativeModel);
           if (!primaryRole(settings(), r.role) || r.role === "hephaestus" && !hephaestusAllowed((binding ?? r.nativeModel)?.model))
             throw Error("\u9ED8\u8BA4\u4E3B\u89D2\u8272\u6216\u6A21\u578B\u4E0D\u53EF\u7528");
-          const resolved = await primaryBinding(
-            agent,
-            r.role,
-            binding ?? r.nativeModel
-          );
-          if (resolved.id !== r.role) {
-            r = { ...r, role: resolved.id };
-            await sessions.put(agent.id, r);
-          }
-          if (binding || resolved.target !== r.nativeModel)
-            select(agent, resolved.target);
+          if (binding) select(agent, binding);
         } catch (e) {
           r = { role: "off", nativeModel: r.nativeModel };
           await sessions.put(agent.id, r);
@@ -7110,12 +7571,7 @@ async function apply(ctx, config) {
         if (!primaryRole(settings(), r.role) || r.role === "hephaestus" && !hephaestusAllowed(binding?.model))
           throw Error("\u6062\u590D\u7684\u89D2\u8272\u6216\u7ED1\u5B9A\u6A21\u578B\u5DF2\u4E0D\u53EF\u7528\u3002");
         await validateModel(binding);
-        const resolved = await primaryBinding(agent, r.role, binding);
-        if (resolved.id !== r.role) {
-          r = { ...r, role: resolved.id };
-          await sessions.put(agent.id, r);
-        }
-        select(agent, resolved.target);
+        select(agent, binding);
       } catch (e) {
         await releaseTeam(agent, r);
         select(agent, r.nativeModel);
@@ -7204,8 +7660,7 @@ async function apply(ctx, config) {
       return;
     }
     const nativeModel2 = old && old.role !== "off" ? old.nativeModel : agent.model.current();
-    let target = id === "off" ? nativeModel2 : await choose(id) ?? nativeModel2;
-    ({ id, target } = await primaryBinding(agent, id, target));
+    const target = id === "off" ? nativeModel2 : await choose(id) ?? nativeModel2;
     if (id === "hephaestus" && !hephaestusAllowed(target?.model))
       throw Error(
         target ? "Hephaestus \u5DF2\u9650\u5236\u4E3A GPT\uFF0C\u8BF7\u5728 OMO \u4E2D\u9009\u62E9\u652F\u6301\u7684 GPT \u6A21\u578B\u3002" : "\u8BF7\u5148\u4E3A Hephaestus \u9009\u62E9\u53EF\u7528\u7684 DSH \u6A21\u578B\u3002"
@@ -7266,6 +7721,9 @@ async function apply(ctx, config) {
         ctx.logger.warn(`OMO Goal pause: ${String(e)}`);
       }
     }
+  }
+  function knownSkill(id, name2) {
+    return !!(existingSkills.get(id)?.has(name2) || activeSkills.get(id)?.has(name2));
   }
   function skillExcluded(name2) {
     for (const entry of ctx.get("loader")?.entries() ?? []) {
@@ -7470,7 +7928,12 @@ async function apply(ctx, config) {
           parent,
           childId,
           name: slot?.member.address ?? `${route.role.slice(0, 22)}-${childId.slice(0, 6)}`,
-          label: `${label(route.role)} \xB7 ${description}`,
+          label: delegationLabel(
+            settings(),
+            route.role,
+            route.category,
+            description
+          ),
           prompt: [
             {
               type: "text",
@@ -7540,10 +8003,16 @@ async function apply(ctx, config) {
     }
   }
   function delegateTool(parent) {
+    const catalog = delegationCatalog(settings(), roleFor(parent)?.role ?? "");
+    const roleHint = "Explicit auxiliary role ID. Available: " + (catalog.available.map((a) => a.name).join(", ") || "none") + ". Omit category.";
+    const categoryHint = "Enabled task category ID. Available: " + (catalog.categories.map((c) => c.name).join(", ") || "none") + ". Omit subagent_type.";
     return defineTool7({
       name: "subagent",
       host: "independent",
-      description: "Delegate to a fixed OmO auxiliary agent or task category. Choose exactly one of subagent_type, category or session_id. The task runs in DSH. With run_in_background=true, DSH notifies you on completion. Otherwise wait for the returned result. Active child limit: " + ctx.subagents.maxActiveSubagents + ".",
+      description: delegationToolText(
+        catalog,
+        ctx.subagents.maxActiveSubagents
+      ),
       parameters: {
         parallel: {
           type: "array",
@@ -7554,8 +8023,8 @@ async function apply(ctx, config) {
             properties: {
               description: { type: "string", required: true },
               prompt: { type: "string", required: true },
-              subagent_type: { type: "string" },
-              category: { type: "string" },
+              subagent_type: { type: "string", description: roleHint },
+              category: { type: "string", description: categoryHint },
               load_skills: { type: "array", items: { type: "string" } }
             }
           }
@@ -7567,17 +8036,15 @@ async function apply(ctx, config) {
         load_skills: {
           type: "array",
           items: { type: "string" },
-          description: "Names of enabled DSH or OmO skills to inject into the delegated task."
+          description: "Optional enabled DSH or OmO skill names to inject. Defaults to []. Pass matching skills explicitly."
         },
         subagent_type: {
           type: "string",
-          description: "Explicit auxiliary role ID. Available: " + auxiliaryRoles(settings()).filter(
-            (id) => id !== "plan" || roleFor(parent)?.role !== "prometheus" || !planAlias(settings())
-          ).join(", ")
+          description: roleHint
         },
         category: {
           type: "string",
-          description: "Enabled task category ID. Available: " + categoryIds(settings()).filter((id) => activeCategory(settings(), id)).join(", ")
+          description: categoryHint
         },
         description: {
           type: "string",
@@ -7591,7 +8058,7 @@ async function apply(ctx, config) {
         },
         run_in_background: {
           type: "boolean",
-          description: "Return immediately and deliver results to the parent"
+          description: "Use true for independent background work. DSH delivers a completion notification. False or omitted waits for results. The first ULW batch uses false with parallel."
         }
       },
       output: {
@@ -7805,7 +8272,6 @@ background_task_id: ${value.session_id}`;
   ctx.on("agent/disposed", ({ agent }) => {
     rounds.delete(agent);
     lifecycle.detach(agent.id);
-    routingNotices.delete(agent.id);
     skillTurns.delete(agent.id);
     thinkOverrides.delete(agent.id);
     childGuard.clear(agent.id);
@@ -7934,23 +8400,7 @@ background_task_id: ${value.session_id}`;
     const chain = definition.models?.length || definition.fallbackModels?.length;
     if (chain && !changed) return;
     try {
-      let model2 = (chain ? await choose(r.role) : definition.model) ?? planBindings.get(agent)?.restore ?? r.nativeModel;
-      if (changed && r.role === "sisyphus") {
-        const resolved = await primaryBinding(agent, r.role, model2);
-        if (agent.status !== "idle" || roleFor(agent)?.role !== r.role) return;
-        if (resolved.id !== r.role) {
-          await sessions.put(agent.id, { ...r, role: resolved.id });
-          select(agent, resolved.target);
-          mount(agent);
-          return;
-        }
-        model2 = resolved.target;
-      }
-      if (!changed && model2 && r.role === "sisyphus" && !model2.reasoningEffort && !settings().disabledHooks?.includes("no-sisyphus-gpt") && sisyphusGpt(model2.provider, model2.model).variant === agent.model.current()?.reasoningEffort && sameModel(
-        { ...model2, reasoningEffort: agent.model.current()?.reasoningEffort },
-        agent.model.current()
-      ))
-        return;
+      const model2 = (chain ? await choose(r.role) : definition.model) ?? planBindings.get(agent)?.restore ?? r.nativeModel;
       if (!model2 || sameModel(model2, agent.model.current())) return;
       if (r.role === "hephaestus" && !hephaestusAllowed(model2.model))
         throw Error("Hephaestus \u9700\u8981\u652F\u6301\u7684 GPT \u6A21\u578B\u3002");
@@ -8059,8 +8509,8 @@ background_task_id: ${value.session_id}`;
       if (!preparedFallbacks.has(agent)) return transform(stream);
       const subsequent = s.fallbackTimeoutSeconds ?? 30;
       const childFirst = !!r.parent && first;
-      const initial = childFirst ? s.firstPromptTimeoutSeconds ?? 300 : subsequent;
-      if (!initial && !subsequent) return transform(stream);
+      const initial2 = childFirst ? s.firstPromptTimeoutSeconds ?? 300 : subsequent;
+      if (!initial2 && !subsequent) return transform(stream);
       const selected = agent.model.current();
       if (!selected || request2.provider !== selected.provider || request2.model !== selected.model)
         return transform(stream);
@@ -8068,7 +8518,7 @@ background_task_id: ${value.session_id}`;
         watchSilence(
           stream,
           request2.signal,
-          { first: initial, subsequent },
+          { first: initial2, subsequent },
           (current) => handleModelError(
             agent,
             { code: "TIMEOUT" },
@@ -8315,11 +8765,19 @@ background_task_id: ${value.session_id}`;
       raw = goal.objective;
     } else {
       if (message.source?.kind !== "user") return;
+      goalRequests.delete(agent);
+      if (declinesGoal(raw)) goalRequests.set(agent, "declined");
       userActivity.set(agent, Date.now());
       clearSkillTurn(agent);
       restoreThinkEffort(agent);
       tried.delete(agent.id);
     }
+    reminders.begin(
+      agent.id,
+      raw,
+      offline(raw),
+      (name2) => knownSkill(agent.id, name2)
+    );
     if (inPlan(agent) || awaitingPlan(agent, r)) return;
     const original = temporaryModel.get(agent.id);
     if (original && Date.now() >= (retryAfter.get(agent.id) ?? 0)) {
@@ -8354,6 +8812,7 @@ background_task_id: ${value.session_id}`;
     const ulw = detected.some((item) => item.type.includes("ultrawork"));
     if (ulw) ulwClaims.add(message);
     if (goalRound) return;
+    if (ulw && !goalRequests.has(agent)) goalRequests.set(agent, "ulw");
     if (detected.length) {
       const teams = ctx.get("agentTeams");
       let ownedTeam = r.ownedTeam;
@@ -8370,7 +8829,7 @@ background_task_id: ${value.session_id}`;
       autoPrompts.set(agent.id, autoPrompt);
       const goals = ctx.get("goals");
       let ownedGoal = r.ownedGoal;
-      if (settings().goal && settings().goalTools !== false && !settings().disabledHooks?.includes("goal") && goals && raw.trim() && !goals.get(agent)) {
+      if (settings().goal && goalRequests.get(agent) !== "declined" && settings().goalTools !== false && !settings().disabledHooks?.includes("goal") && goals && raw.trim() && !goals.get(agent)) {
         try {
           const maxGoalRounds = settings().maxGoalRounds;
           ownedGoal = goals.create(agent, {
@@ -8443,20 +8902,6 @@ background_task_id: ${value.session_id}`;
       } else {
         const prior = await closeWave(agent, turn, signal);
         if (prior) messages.push(prior);
-      }
-      const routingNotice = routingNotices.get(agent.id);
-      if (routingNotice) {
-        routingNotices.delete(agent.id);
-        messages.push(
-          createUserMessage2({
-            content: [{ type: "text", text: routingNotice }],
-            source: {
-              kind: "dsh-omo",
-              form: "notice",
-              summary: "OMO \xB7 " + routingNotice
-            }
-          })
-        );
       }
       const routed = /* @__PURE__ */ new Set();
       const userSkills = /* @__PURE__ */ new Set();
@@ -8589,6 +9034,8 @@ background_task_id: ${value.session_id}`;
           })
         );
       }
+      for (const name2 of injected)
+        if (!routed.has(name2)) reminders.loaded(agent.id, name2);
       return {
         ...result,
         messages: messages.filter(
@@ -8851,3 +9298,8 @@ export {
   inject,
   name
 };
+/*! Bundled license information:
+
+@noble/hashes/esm/utils.js:
+  (*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) *)
+*/

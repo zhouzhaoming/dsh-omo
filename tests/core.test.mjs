@@ -26,7 +26,7 @@ const settings = {
   goal: false,
 };
 
-test("built-in roles and categories use the pinned prompt builders", () => {
+test("built-in roles and categories preserve the pinned role and category defaults", () => {
   assert.equal(roleIds(settings).length, 11);
   assert.equal(MAIN_ROLES.length, 4);
   assert.equal(categoryIds(settings).length, 8);
@@ -45,7 +45,7 @@ test("built-in roles and categories use the pinned prompt builders", () => {
       category,
     );
   }
-  assert.notEqual(
+  assert.equal(
     categoryPrompt("deep", "openai/gpt-5.5"),
     categoryPrompt("deep", "deepseek/deepseek-v4-pro"),
   );

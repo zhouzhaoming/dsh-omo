@@ -54,19 +54,48 @@ const blank: Settings = {
   categories: {},
   keywords: ["ulw", "ultrawork"],
   auto: false,
-  goal: false,
+  goal: true,
 };
 const activeSessions = new Map<string, string>();
 let previewSession: string | undefined;
+// Display order only. Keep the host's executor fallback order unchanged.
+const primaryDescriptions: Record<string, string> = {
+  sisyphus: "Ultraworker",
+  prometheus: "Plan Builder",
+  atlas: "Plan Executor",
+  hephaestus: "Deep Agent",
+};
+function displayOrder(s: Settings) {
+  return roleIds({
+    ...s,
+    agentOrder: [...(s.agentOrder ?? []), ...Object.keys(primaryDescriptions)],
+  });
+}
 const css = `
 .omo-picker{display:inline-flex;align-items:center;max-width:100%;min-width:0;white-space:nowrap}
-.omo-picker .omo-composer{min-width:0}
+
+.omo-picker .omo-composer{appearance:none;field-sizing:content;min-width:0;max-width:148px;height:28px;margin:0;padding:0 23px 0 8px;border:0;border-radius:7px;cursor:pointer;font:inherit;font-size:13px;color:var(--dsw-alias-text-secondary,#626974);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' fill='none' stroke='%23929aa6' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 6px center no-repeat;text-overflow:ellipsis;transition:background-color .15s,color .15s}
+.omo-picker .omo-composer:is(:hover,:open){background-color:var(--dsw-alias-surface-secondary,#eff1f3);color:var(--dsw-alias-text-primary,inherit)}
+.omo-picker .omo-composer:focus-visible{outline:2px solid var(--dsw-alias-text-brand,#366fe0);outline-offset:1px}
+.omo-picker .omo-composer:disabled{opacity:.65;cursor:default}
+@supports (appearance:base-select){
+.omo-picker .omo-composer,.omo-picker .omo-composer::picker(select){appearance:base-select}
+.omo-picker .omo-composer{align-items:center;overflow:hidden;gap:0}
+.omo-composer::picker-icon{display:none}
+.omo-composer::picker(select){width:min(238px,90vw);max-height:min(340px,55vh);margin-block:6px;padding:5px;border:1px solid var(--dsw-alias-border-secondary,#e4e7eb);border-radius:12px;background:var(--dsw-alias-surface-primary,Canvas);color:var(--dsw-alias-text-primary,CanvasText);box-shadow:0 6px 24px #16213a1a,0 1px 4px #16213a0a;font:inherit;font-size:13px}
+.omo-composer option{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.omo-composer option[data-label]::after{content:"- " attr(data-label);margin-inline-start:-4px}
+.omo-composer option::checkmark{order:1;margin-inline-start:auto;color:var(--dsw-alias-text-brand,#366fe0)}
+.omo-composer option:checked{color:var(--dsw-alias-text-brand,#366fe0);background:color-mix(in srgb,currentColor 8%,transparent)}
+.omo-composer option:is(:hover,:focus-visible){background:var(--dsw-alias-surface-secondary,#eff1f3);outline:none}
+}
+
 .omo-sync{background:transparent;border:0;font:inherit;font-size:12px;color:var(--dsw-alias-text-brand,#3570d7);padding:3px;cursor:pointer}
 .omo-sync:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 
 .omo-page{height:100%;overflow:auto;color:var(--dsw-alias-text-primary);background:var(--dsw-alias-surface-primary);font-size:13px;padding:42px clamp(18px,5vw,100px)}
 .omo-content{max-width:1100px;margin:auto}.omo-heading{margin:0 0 8px;font-size:25px;font-weight:600}.omo-muted{opacity:.7;font-size:12px}.omo-tabs{display:flex;gap:24px;border-bottom:1px solid var(--dsw-alias-border-secondary);margin:28px 0 22px;flex-wrap:wrap}.omo-tab{padding:10px 0;background:transparent;border:0;color:inherit;cursor:pointer}.omo-tab[aria-selected=true]{border-bottom:2px solid var(--dsw-alias-text-brand,#3570d7);font-weight:600;color:var(--dsw-alias-text-brand,#3570d7)}
-.omo-box{border:1px solid var(--dsw-alias-border-secondary,#dde1e7);border-radius:9px;overflow:hidden}.omo-row{display:grid;grid-template-columns:minmax(155px,1fr) minmax(220px,2fr);gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-secondary,#e8eaed)}.omo-row:last-child{border:0}.omo-group{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:var(--dsw-alias-surface-secondary,#eff1f3);font-weight:550}.omo-input,.omo-button,.omo-select,.omo-textarea{font:inherit;color:inherit;border:1px solid var(--dsw-alias-border-primary,#d6dbe0);background:var(--dsw-alias-surface-primary,white);border-radius:7px;padding:7px 10px;min-width:0}.omo-button{cursor:pointer}.omo-button:hover{background:var(--dsw-alias-surface-secondary,#f4f5f6)}.omo-button:disabled{opacity:.5;cursor:default}.omo-select{width:100%}.omo-model{display:flex;gap:6px;align-items:center;min-width:0}.omo-model>select:first-child{flex:1;min-width:0}.omo-model>select:last-child{width:92px}.omo-textarea{width:100%;box-sizing:border-box;min-height:230px;resize:vertical;font-family:inherit;line-height:1.6}.omo-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end}.omo-error{color:var(--dsw-alias-text-danger,#b53732);padding:8px 0;white-space:pre-wrap}.omo-setting{padding:14px 0;display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid var(--dsw-alias-border-secondary,#dde1e7)}.omo-composer{font:inherit;max-width:148px;border:0;background:transparent;color:inherit;cursor:pointer;padding:5px}.omo-prompt-layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:16px}.omo-list{display:grid;align-content:start;gap:4px}.omo-list button{text-align:left}.omo-active{font-weight:bold;color:var(--dsw-alias-text-brand,#3570d7)}@media(max-width:740px){.omo-prompt-layout{grid-template-columns:1fr}.omo-tabs{gap:12px}}
+.omo-box{border:1px solid var(--dsw-alias-border-secondary,#dde1e7);border-radius:9px;overflow:hidden}.omo-row{display:grid;grid-template-columns:minmax(155px,1fr) minmax(220px,2fr);gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-secondary,#e8eaed)}.omo-row:last-child{border:0}.omo-group{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:var(--dsw-alias-surface-secondary,#eff1f3);font-weight:550}.omo-input,.omo-button,.omo-select,.omo-textarea{font:inherit;color:inherit;border:1px solid var(--dsw-alias-border-primary,#d6dbe0);background:var(--dsw-alias-surface-primary,white);border-radius:7px;padding:7px 10px;min-width:0}.omo-button{cursor:pointer}.omo-button:hover{background:var(--dsw-alias-surface-secondary,#f4f5f6)}.omo-button:disabled{opacity:.5;cursor:default}.omo-select{width:100%}.omo-model{display:flex;gap:6px;align-items:center;min-width:0}.omo-model>select:first-child{flex:1;min-width:0}.omo-model>select:last-child{width:92px}.omo-textarea{width:100%;box-sizing:border-box;min-height:230px;resize:vertical;font-family:inherit;line-height:1.6}.omo-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end}.omo-error{color:var(--dsw-alias-text-danger,#b53732);padding:8px 0;white-space:pre-wrap}.omo-setting{padding:14px 0;display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid var(--dsw-alias-border-secondary,#dde1e7)}.omo-prompt-layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:16px}.omo-list{display:grid;align-content:start;gap:4px}.omo-list button{text-align:left}.omo-active{font-weight:bold;color:var(--dsw-alias-text-brand,#3570d7)}@media(max-width:740px){.omo-prompt-layout{grid-template-columns:1fr}.omo-tabs{gap:12px}}
 .omo-group.omo-aux-header{gap:8px 16px;flex-wrap:wrap}
 .omo-aux-header .omo-actions{margin-inline-start:auto;gap:14px;flex-wrap:wrap}
 .omo-aux-header .omo-muted{font-weight:400;white-space:nowrap}
@@ -347,8 +376,10 @@ function Panel({ ctx }: { ctx: Context }) {
       },
     });
   }
-  const names = roleIds(s);
-  const defaults = MAIN_ROLES.filter((id) => primaryRole(s, id));
+  const names = displayOrder(s);
+  const defaults = names.filter(
+    (id) => MAIN_ROLES.some((key) => key === id) && primaryRole(s, id),
+  );
   const defaultRole =
     defaults.find((id) => id === (s.defaultRole ?? "sisyphus")) ?? "off";
   const mains = names.filter(
@@ -441,7 +472,8 @@ function Panel({ ctx }: { ctx: Context }) {
       <div className="omo-content">
         <h2 className="omo-heading">OMO</h2>
         <div className="omo-muted">
-          移植自 oh-my-openagent。为主智能体和 DSH 原生子代理选择模型，按角色或任务分类配置提示词。
+          移植自 oh-my-openagent。为主智能体和 DSH
+          原生子代理选择模型，按角色或任务分类配置提示词。
         </div>
         <nav className="omo-tabs" role="tablist">
           {tabs.map(([key, title]) => (
@@ -793,7 +825,7 @@ function Panel({ ctx }: { ctx: Context }) {
         {tab === "prompts" && (
           <div className="omo-prompt-layout">
             <div className="omo-list">
-              {[...roleIds(s), goalEditor].map((id) => (
+              {[...names, goalEditor].map((id) => (
                 <button
                   key={id}
                   className={
@@ -823,7 +855,7 @@ function Panel({ ctx }: { ctx: Context }) {
                     ? "选择 Prometheus 或进入 DSH 原生计划模式时使用。计划交由 DSH 审阅，通过后恢复原主智能体。"
                     : custom("roles", promptId)
                       ? "恢复默认会还原此智能体的原始正文。"
-                      : "中英文预览均显示模板变量。基础指令展示参考预设，未修改的基础段随模型切换。"}
+                      : "中英文预览均显示模板变量。切换模型时沿用同一套基础指令。"}
                 保存时保留变量，每次请求按实际模型和当前配置替换。
               </p>
               <Original
@@ -925,14 +957,14 @@ function Panel({ ctx }: { ctx: Context }) {
             </div>
             <div className="omo-setting">
               <div>
-                <strong>关键词自动创建 Goal</strong>
+                <strong>自动创建 Goal</strong>
                 <div className="omo-muted">
-                  触发关键词时尝试创建 DSH 原生目标。关闭此项仍可用 /goal
-                  手动启动，沿用当前主智能体。
+                  开启后，OMO 可根据关键词或任务需要创建目标。关闭后，仅可手动使用 /goal 创建，已有目标不受影响。关闭 OMO 时沿用 DSH 原生行为。
                 </div>
               </div>
               <input
                 type="checkbox"
+                aria-label="自动创建 Goal"
                 checked={s.goal}
                 onChange={(e) =>
                   void save([
@@ -1018,7 +1050,9 @@ function accent(color?: string) {
 function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
   const [role, setRole] = React.useState<string>();
   const [available, setAvailable] = React.useState<Settings>(blank);
-  const choices = roleIds(available).filter((id) => primaryRole(available, id));
+  const choices = displayOrder(available).filter((id) =>
+    primaryRole(available, id),
+  );
   const [roleState, setRoleState] = React.useState<SyncState>("ready");
   const [settingsState, setSettingsState] = React.useState<SyncState>("ready");
   const [switchError, setSwitchError] = React.useState("");
@@ -1183,6 +1217,31 @@ function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
         }
         disabled={busy || !role}
         value={role ?? ""}
+        onKeyDown={(e) => {
+          // base-select opens its picker on arrow keys. Keep the composer’s
+          // direct navigation when closed, leaving the open menu to Chromium.
+          if (
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.shiftKey ||
+            (CSS.supports("selector(:open)") &&
+              e.currentTarget.matches(":open"))
+          )
+            return;
+          const keys = ["off", ...choices];
+          const index = keys.indexOf(role ?? "");
+          const next = {
+            Home: keys[0],
+            End: keys.at(-1),
+            ArrowUp: keys[index - 1],
+            ArrowDown: keys[index + 1],
+          };
+          if (!Object.hasOwn(next, e.key)) return;
+          e.preventDefault();
+          const id = next[e.key as keyof typeof next];
+          if (id && id !== role) void actions.current?.select(id);
+        }}
         onChange={(e) => void actions.current?.select(e.target.value)}
       >
         {!role && (
@@ -1197,7 +1256,14 @@ function RolePicker({ ctx, sessionId }: { ctx: Context; sessionId: string }) {
           </option>
         )}
         {choices.map((id) => (
-          <option value={id} key={id}>
+          <option
+            value={id}
+            key={id}
+            data-label={
+              primaryDescriptions[id] ??
+              roleInfo(id, available.roles[id], true).name
+            }
+          >
             {available.roles[id]?.name || LABELS[id] || id}
           </option>
         ))}

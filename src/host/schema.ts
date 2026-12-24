@@ -199,7 +199,7 @@ export const Config = Schema.object({
     .default(["ulw", "ultrawork"])
     .volatile(),
   auto: Schema.boolean().default(false).volatile(),
-  goal: Schema.boolean().default(false).volatile(),
+  goal: Schema.boolean().default(true).volatile(),
   goalPrompt: Schema.string().volatile(),
   defaultRole: Schema.union([
     "sisyphus",

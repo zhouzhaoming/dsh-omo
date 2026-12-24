@@ -27,8 +27,16 @@ const events = (l, type) => l.filter((e) => e.type === type).map((e) => e.data);
 const rows = sessions.filter((l) => !l[0].parentSession);
 const children = sessions.filter((l) => l[0].parentSession);
 const extraOnly = process.argv.includes("--extra");
-assert.equal(rows.length, extraOnly ? 23 : 47);
-assert.equal(children.length, extraOnly ? 7 : 11);
+const remindersOnly = process.argv.includes("--reminders");
+const goalsOnly = process.argv.includes("--goals");
+assert.equal(
+  rows.length,
+  goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 23 : 47,
+);
+assert.equal(
+  children.length,
+  goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 7 : 11,
+);
 const mcp = [
   "mcp__websearch__web_search_exa",
   "mcp__context7__resolve-library-id",
@@ -39,6 +47,7 @@ const mcp = [
 const mcpSequence = ["read", ...mcp].join(",");
 const expected = {
   PERMISSIONS: "!write,!pwsh,!web_fetch,!subagent,!glob,!grep,read",
+  SIDEBAR: "skill,skill,read,read,read,read",
   REMINDERS: "glob,glob,glob,glob",
   NO_REMINDERS: "glob,glob,glob,glob",
   MCP_JSON: "read,!mcp__context7__query-docs",
@@ -49,8 +58,10 @@ const expected = {
   NOTEPAD_DENY: "!write",
   UNREAD_WRITE: "!write",
   READ_WRITE: "read,write",
-  GOAL_CREATE: "create_goal,update_goal",
-  GOAL_GET: "get_goal,update_goal",
+  GOAL_CREATE: "create_goal,get_goal,update_goal",
+  GOAL_GET: "subagent,get_goal,update_goal",
+  POLICY_ULW: "subagent",
+  POLICY_DECLINE: "subagent,!create_goal",
   PLANNER_ALLOW: "!write",
   PLANNER_DENY: "!write",
   DELEGATE: "subagent",
@@ -122,6 +133,32 @@ for (const l of rows) {
   }
   if (tag === "PERMISSION_MENTION")
     assert.match(notices, /角色限制了子智能体委派/);
+  if (tag === "SIDEBAR") {
+    assert.match(body, /<skill_content name="debugging">/);
+    assert.match(body, /<skill_content name="review-work">/);
+    const notes = l.filter(
+      (e) =>
+        e.type === "user/message" &&
+        e.data.source?.summary === "OMO · 委派与技能提醒",
+    );
+    assert.equal(notes.length, 1);
+    assert.equal(
+      l.filter(
+        (e) =>
+          e.type === "tool/call" &&
+          e.data.name === "read" &&
+          e.seq < notes[0].seq,
+      ).length,
+      3,
+    );
+    const text = notes[0].data.content[0].text;
+    assert.match(text, /Reuse skills already loaded/);
+    assert.match(text, /Explore/);
+    assert.doesNotMatch(
+      text,
+      /visual-engineering|debugging|review-work|Librarian|load_skills|subagent\(/,
+    );
+  }
   if (["REMINDERS", "NO_REMINDERS"].includes(tag)) {
     assert.equal(
       notices.match(/\[Agent Usage Reminder\]/g)?.length ?? 0,
@@ -178,9 +215,34 @@ for (const l of rows) {
       3,
     );
   if (tag.startsWith("PLANNER")) assert.match(sys, /OMO_PLAN_APPEND/);
-  if (tag.startsWith("GOAL_"))
-    assert.equal(events(l, "goal/change").at(-1).goal.phase, "complete");
-  if (tag === "GOAL_GET") assert.match(sys, /ULTRAWORK MODE ENABLED/);
+  if (tag.startsWith("GOAL_")) {
+    const changes = events(l, "goal/change");
+    assert.equal(changes.filter((c) => c.operation === "create").length, 1);
+    assert.equal(changes.at(-1).goal.phase, "complete");
+  } else if (goalsOnly) assert.equal(events(l, "goal/change").length, 0);
+  if (goalsOnly) {
+    if (["POLICY_SIMPLE", "GOAL_CREATE"].includes(tag)) {
+      assert.match(sys, /answer questions, explain code/);
+      assert.match(sys, /complex refactoring or sustained debugging/);
+      assert.ok(sent(l).includes("create_goal"));
+    } else if (tag === "POLICY_ULW") {
+      assert.match(sys, /OMO manual goals only/);
+      assert.doesNotMatch(sys, /OMO Goal policy/);
+      assert.ok(!sent(l).includes("create_goal"));
+      for (const name of ["get_goal", "update_goal"])
+        assert.ok(sent(l).includes(name));
+    } else if (tag === "POLICY_DECLINE") {
+      assert.match(sys, /The user declined a new goal/);
+      assert.match(body, /用户明确要求本次不创建 Goal/);
+    } else assert.doesNotMatch(sys, /OMO Goal policy/);
+    if (tag === "POLICY_DISABLED") assert.ok(!sent(l).includes("create_goal"));
+    if (tag === "AUTO_OFF") {
+      assert.doesNotMatch(sys, /OMO manual goals only/);
+      assert.ok(sent(l).includes("create_goal"));
+    }
+    if (tag === "GOAL_GET")
+      assert.match(sys, /DSH Goal · Use the existing goal/);
+  }
   const owned = children.filter((c) => c[0].parentSession === l[0].id);
   if (tag === "HEPHAESTUS_OVERRIDE") {
     assert.match(sys, /Hephaestus/);
@@ -294,18 +356,27 @@ for (const l of rows) {
       events(owned[0], "request/header")[0].header.config.reasoningEffort,
       tag === "DELEGATE" ? "high" : "low",
     );
-  } else if (tag === "GOAL_GET") {
+  } else if (["GOAL_GET", "POLICY_ULW", "POLICY_DECLINE"].includes(tag)) {
     assert.equal(owned.length, 2);
+    assert.match(notices, /ULW · This user turn only/);
+    for (const child of owned) {
+      assert.doesNotMatch(
+        JSON.stringify(events(child, "system/message")),
+        /OMO Goal policy/,
+      );
+      if (tag === "POLICY_ULW") assert.ok(!sent(child).includes("create_goal"));
+      assert.equal(events(child, "turn/end").at(-1).reason.kind, "completed");
+    }
     assert.deepEqual(
       owned
         .map(
           (c) =>
             JSON.stringify(events(c, "user/message")).match(
-              /ULW read-only assignment: (explore|oracle)/,
+              /OMO_TEST_POLICY_(CODE|SCOPE)/,
             )?.[1],
         )
         .sort(),
-      ["explore", "oracle"],
+      ["CODE", "SCOPE"],
     );
   } else assert.equal(owned.length, 0);
   results[tag] = {
@@ -330,7 +401,7 @@ for (const l of rows) {
   };
 }
 const evidence = {
-  host: "0.3.0-rc.4",
+  host: process.argv[5] ?? "unknown",
   profile: "headless",
   source: "native DSH sessions + local model fixture",
   count: rows.length,

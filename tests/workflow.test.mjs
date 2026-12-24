@@ -6,7 +6,7 @@ import {
   resolveDelegation,
 } from "../src/config.ts";
 import { Config } from "../src/host/schema.ts";
-import { buildTaskPrompt, rolePrompt, sisyphusGpt } from "../dist/upstream.js";
+import { buildTaskPrompt, rolePrompt, getNativePromptSource } from "../dist/upstream.js";
 const base = Object.fromEntries(
   Object.entries(Config({})).map(([name, entry]) => [name, entry.get()]),
 );
@@ -49,10 +49,7 @@ test("the original TDD line only affects delegated plan requests", () => {
   );
   assert.equal(buildTaskPrompt("QA", "oracle"), "QA");
 });
-test("upstream GPT-family selection distinguishes legacy and native models", () => {
-  assert.ok(sisyphusGpt("test", "gpt-5.2").redirect);
-  assert.equal(sisyphusGpt("test", "gpt-5.5").variant, "medium");
-  assert.equal(sisyphusGpt("test", "gpt-6-luna").variant, "high");
-  for (const m of ["gpt-5.4", "gpt-5.6", "deepseek-v4-flash"])
-    assert.ok(!sisyphusGpt("test", m).redirect);
+test("a model name cannot opt into a different instruction preset", () => {
+  for (const id of ["gpt-5.2", "gpt-5.5", "gpt-6-luna", "GLM-5.3-Flash", "deepseek-v4-flash", "unknown"])
+    assert.equal(getNativePromptSource("test/" + id), "universal");
 });

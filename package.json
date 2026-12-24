@@ -1,6 +1,6 @@
 {
   "name": "dsh-omo",
-  "version": "0.7.18",
+  "version": "0.7.26",
   "private": true,
   "description": "An oh-my-openagent port for DeepSeek Harness. Assign models and prompts by role or category, delegate parallel tasks to native subagents and execute approved DSH plans. Licensed under the Sustainable Use License 1.0.",
   "license": "SUL-1.0",
@@ -56,6 +56,9 @@
     "test": "node --test tests/*.test.mjs",
     "test:records": "node --test tests/native-records.mjs",
     "test:package": "node tests/verify-delivery.mjs",
+    "test:reminders": "pwsh -NoProfile -File tests/native-smoke.ps1 -RemindersOnly",
+    "test:goals": "pwsh -NoProfile -File tests/native-smoke.ps1 -GoalsOnly",
+    "test:goal-switch": "pwsh -NoProfile -File tests/native-ui-modes.ps1 -GoalSwitch",
     "test:native": "pwsh -NoProfile -File tests/native-smoke.ps1",
     "test:policies": "pwsh -NoProfile -File tests/native-policies.ps1",
     "test:monitor": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite monitor",
@@ -108,12 +111,11 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@code-yeongyu/senpi": "2026.12.19-12",
     "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
     "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.4",
     "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
     "@deepseek-ai/schemastery": "3.20.1",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.19-12",
+    "@noble/hashes": "1.8.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "esbuild": "^0.27.0",

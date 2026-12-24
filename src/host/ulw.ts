@@ -139,9 +139,9 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
   );
   const guidance = offline(task)
     ? "Use local evidence only."
-    : broadNews.test(task) && !code.test(task)
+    : roles.includes("librarian") && broadNews.test(task) && !code.test(task)
       ? "This is a current-events request. Partition public research by topic or source using multiple Librarians; no local code survey. Require source URLs, dates and the requested time window."
-      : code.test(task) && deep.test(task)
+      : roles.includes("explore") && code.test(task) && deep.test(task)
         ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Allocate independent traces to separate Explore sessions."
         : "";
   const categories = auxiliaryRole(s, "sisyphus-junior")
@@ -158,7 +158,7 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
       ". Categories: " +
       categories.join(", ") +
       ".",
-    "Explore = local code; Librarian = public documents, web and news (split broad research by mutually exclusive beats, require dated URLs and a time window; never search the repo for news); Oracle = difficult trade-offs only; Metis = ambiguity/requirements; Momus = review an actual plan. Prefer category workers for concrete writing, UI, reasoning and implementation. Use relevant skills and custom agents. Never give two writers overlapping files.",
+    "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. Never give two writers overlapping files.",
     guidance,
     ...custom,
     "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. For a file deliverable, synthesize and save once after validating the inputs.",

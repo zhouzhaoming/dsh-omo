@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Bundle,[switch]$Default, [switch]$SwitchModels, [switch]$PresetIsolation, [switch]$Editor, [switch]$PrimaryRoles, [switch]$Templates, [switch]$NativeModes, [switch]$Reconnect)
+param([Parameter(Mandatory)][string]$Bundle,[switch]$Default, [switch]$SwitchModels, [switch]$PresetIsolation, [switch]$Editor, [switch]$PrimaryRoles, [switch]$Templates, [switch]$NativeModes, [switch]$GoalSwitch, [switch]$Reconnect)
 $ErrorActionPreference='Stop'
 $Bundle=(Get-Item -LiteralPath $Bundle).FullName
 $oldTemp=$env:TEMP
@@ -36,10 +36,10 @@ try{
     $arguments=@()
   }
   $arguments+=@('--profile','keyboard','--patch',('"'+$PSScriptRoot+'/native-fixture.yml"'))
-  if($SwitchModels -or $PresetIsolation -or $PrimaryRoles -or $Templates -or $NativeModes){
+  if($SwitchModels -or $PresetIsolation -or $PrimaryRoles -or $Templates -or $NativeModes -or $GoalSwitch){
     if(Test-OmoPort 18733){throw 'Loopback model port occupied'}
     $fixture=Start-Process -FilePath (Get-Command $python).Source -ArgumentList '-u',('"' + $PSScriptRoot + '/fixture.py"') @startOptions -PassThru -RedirectStandardOutput "$dir/fixture.jsonl" -RedirectStandardError "$dir/fixture.err"
-    if($NativeModes){
+    if($NativeModes -or $GoalSwitch){
       @(
         '- id: goal'
         '  config: {defaultMaxGoalRounds: 2}'
@@ -79,6 +79,7 @@ try{
   }
   . $startWeb
   if($NativeModes){& $python "$PSScriptRoot/ui-plan-goal.py"}
+  elseif($GoalSwitch){& $python "$PSScriptRoot/ui-plan-goal.py" --goal-switch}
   elseif($Reconnect){& $python "$PSScriptRoot/ui-reconnect.py"}
   elseif($Templates){& $python "$PSScriptRoot/ui-templates.py"}elseif($PrimaryRoles){& $python "$PSScriptRoot/ui-switch.py" --primary}elseif($Editor){& $python "$PSScriptRoot/ui-editor.py"}elseif($PresetIsolation){& $python "$PSScriptRoot/ui-isolation.py"}elseif($SwitchModels){& $python "$PSScriptRoot/ui-switch.py"}elseif($Default){& $python "$PSScriptRoot/ui-keyboard.py"}else{& $python "$PSScriptRoot/ui-modes.py"}
   if($LASTEXITCODE){throw 'Web role test failed'}

@@ -4,7 +4,13 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**当前版本 [0.7.18](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.18)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.18/dsh-omo-0.7.18.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**已发布版本 [0.7.26](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.7.26)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.26/dsh-omo-0.7.26.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+
+## 本版更新
+
+- **按任务委派**　主智能体和 DSH 原生子代理工具共用角色与分类列表。先检查适合的专业角色，再考虑任务分类。委派提醒区分本地代码和外部资料，跳过已经加载的技能。
+- **按需创建 Goal**　「自动工作模式 → 自动创建 Goal」默认开启。简单问题可直接完成，ULW 先并行分工再判断是否需要持续跟进。关闭开关后可用 `/goal` 手动创建，已有目标可以继续。
+- **切换模型时保留角色**　主角色菜单显示英文职责。角色、分类和 ULW 使用通用基础指令，切换模型时保留当前角色和手动编辑的模板。模型和推理等级仍由 DSH 配置。
 
 ## 安装和第一次使用
 
@@ -23,7 +29,7 @@
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.18/dsh-omo-0.7.18.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.7.26/dsh-omo-0.7.26.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open
@@ -60,7 +66,7 @@ dsh --profile $profileName --no-open
 
 - 「分类模型」提供视觉与前端工程、深度推理、深度工作、创意与艺术、快速响应、通用低配、通用高配和写作八类任务。可以新建、编辑、删除自定义分类及辅助智能体。
 - 「智能体提示词」可以中英文对照查看原文，编辑并恢复默认。分类设置的提示词帮助也提供中文预览。翻译用于阅读，切换语言不会改写发给模型的内容。
-- 想保留上游动态提示词时，在模板首行使用 `{{omo.default}}`。例如下一行写 `请用中文汇报 {{var.project}} 的改动，注明模型 {{model.full}}。` 在「全局变量」中定义 `project` 后保存。变量在每次请求时展开，避免把密钥填入模板。
+- 想保留内置动态提示词时，在模板首行使用 `{{omo.default}}`。例如下一行写 `请用中文汇报 {{var.project}} 的改动，注明模型 {{model.full}}。` 在「全局变量」中定义 `project` 后保存。变量在每次请求时展开，避免把密钥填入模板。
 - 「自动工作模式」可以设置新会话默认角色、关闭 OMO 或配置额外触发词。切换角色时保留 DSH 的原生推理等级选择。短暂断线会重试读取，切换请求不会重复提交。
 
 ## MCP、技能与常见问题

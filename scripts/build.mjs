@@ -1,6 +1,6 @@
 import { build } from "esbuild";
 import { buildUpstream } from "./build-upstream.mjs";
-import { coreTemplate, previewModel } from "../src/prompt-template.ts";
+import { coreTemplate } from "../src/prompt-template.ts";
 import { writeFileSync, mkdirSync, cpSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -39,15 +39,13 @@ const roleIds = [
   "sisyphus-junior",
 ];
 for (const id of roleIds)
-  defaults[id] = coreTemplate(upstream.rolePrompt(id, previewModel(id)));
+  defaults[id] = coreTemplate(upstream.rolePrompt(id, ""));
 const categories = Object.fromEntries(
   Object.keys(upstream.categoryDescriptions).map((id) => [
     id,
     {
       description: upstream.categoryDescriptions[id],
-      prompt: upstream.categoryPrompt(id, undefined),
-      gpt6: upstream.categoryPrompt(id, "openai/gpt-6-astra"),
-      gpt55: upstream.categoryPrompt(id, "openai/gpt-5.5"),
+      prompt: upstream.categoryPrompt(id),
     },
   ]),
 );

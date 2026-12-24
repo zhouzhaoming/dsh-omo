@@ -78,6 +78,46 @@ with sync_playwright() as pw:
         sys.exit(0)
 
     expect(picker).to_have_value("sisyphus")
+    if "--goal-switch" in sys.argv:
+        toggle = p.get_by_role("checkbox", name="自动创建 Goal", exact=True)
+        settings(p, "自动工作模式")
+        expect(toggle).to_be_checked()
+        # The checkbox reflects the async settings response after DSH saves the patch.
+        toggle.click()
+        expect(toggle).not_to_be_checked()
+        p.wait_for_timeout(600)
+        new(p)
+        request("OMO_TEST_DSH_MANUAL_ONLY 帮我创建 Goal")
+        manual = row("MANUAL_ONLY")
+        assert manual["omo"] and "create_goal" not in manual["tools"]
+        assert {"get_goal", "update_goal"} <= set(manual["tools"])
+        settled()
+        new(p)
+        request("/goal OMO_TEST_DSH_FINISH")
+        finish = row("FINISH", 3)
+        assert [r["tool_call"] for r in records("FINISH")] == ["get_goal", "update_goal", None]
+        assert row("FINISH")["goal"] and finish["complete"]
+        assert all("create_goal" not in r["tools"] for r in records("FINISH"))
+        settled()
+        new(p)
+        mode(p, "off")
+        request("OMO_TEST_DSH_NATIVE_TOOLS")
+        native = row("NATIVE_TOOLS")
+        assert not native["omo"] and "create_goal" in native["tools"]
+        settled()
+        settings(p, "自动工作模式")
+        expect(toggle).not_to_be_checked()
+        toggle.click()
+        expect(toggle).to_be_checked()
+        p.wait_for_timeout(600)
+        new(p)
+        mode(p, "sisyphus")
+        request("OMO_TEST_DSH_AUTO_RESTORED")
+        restored = row("AUTO_RESTORED")
+        assert restored["omo"] and "create_goal" in restored["tools"]
+        browser.close()
+        print("PASS: default on, manual /goal completion, native OFF tools and re-enable")
+        sys.exit(0)
     # Use the editable profile layer. A --patch on dsh-omo would lock the
     # namespace and prevent later template edits through native settings.
     settings(p)

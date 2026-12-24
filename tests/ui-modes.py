@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     if txt(page,'继续').is_visible():
         txt(page,'继续').click()
     main=page.locator('.omo-composer')
-    expected=['关闭 OMO','Sisyphus','Hephaestus','Prometheus','Oracle','资料核验']
+    expected=['关闭 OMO','Sisyphus','Prometheus','Hephaestus','Oracle','资料核验']
     expect(main.locator('option')).to_have_text(expected)
     colors={}
     for role,color in [('sisyphus','rgb(18, 52, 86)'),('oracle','rgb(51, 102, 153)'),('inspector','rgb(119, 68, 17)'),('off',None)]:

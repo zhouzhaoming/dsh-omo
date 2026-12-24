@@ -12,7 +12,6 @@ import {
 import {
   hasDefaultEnvironment,
   modelCore,
-  previewModel,
 } from "../src/prompt-template.ts";
 
 const glm = {
@@ -67,7 +66,7 @@ test("the unedited defaults and full dynamic template use the live upstream role
         role,
       );
     }
-    const preview = api.rolePrompt(role, previewModel(role));
+    const preview = api.rolePrompt(role, "");
     const editable = editableRole(role);
     assert.equal(
       editable.includes("{{system.workstation}}"),
@@ -88,13 +87,13 @@ test("editing, saving and changing the real selection keeps the template dynamic
     promptVariables: { style: "brief" },
   };
   const first = content({ settings }).base;
-  assert.match(first, /Note Oracle local\/GLM-5\.3-Flash glm-5\.3 low brief$/);
+  assert.match(first, /Note Oracle local\/GLM-5\.3-Flash universal low brief$/);
   assert.doesNotMatch(first, /deepseek-v4-pro/);
   settings.promptVariables.style = "full";
   const next = content({ settings, current: gpt }).base;
   assert.match(
     next,
-    /Note Oracle server\/gpt-6\.2-sol-reverse gpt-6\.2 high full$/,
+    /Note Oracle server\/gpt-6\.2-sol-reverse universal high full$/,
   );
   assert.equal(
     modelCore(next),
@@ -111,7 +110,7 @@ test("editing, saving and changing the real selection keeps the template dynamic
 
 test("legacy preview frames upgrade only on an exact match and never mutate stored prose", () => {
   const legacy =
-    api.rolePrompt("oracle", previewModel("oracle")) +
+    api.rolePrompt("oracle", "deepseek/deepseek-v4-pro") +
     "\nMy custom example deepseek-v4-pro";
   const item = { prompt: legacy };
   assert.equal(
@@ -123,7 +122,7 @@ test("legacy preview frames upgrade only on an exact match and never mutate stor
   assert.match(modelCore(rendered), /GLM-5\.3-Flash/);
   assert.ok(rendered.endsWith("My custom example deepseek-v4-pro"));
   assert.equal(item.prompt, legacy);
-  item.prompt = legacy.replace("You are", "Edited: You are");
+  item.prompt = legacy.replace("## Intent Gate", "## My own intent gate");
   assert.equal(content({ settings }).base, item.prompt);
   assert.equal(editableRole("oracle", item), item.prompt);
 });

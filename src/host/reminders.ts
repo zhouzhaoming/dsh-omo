@@ -1,7 +1,5 @@
 import {
-  REMINDER_MESSAGE,
   TARGET_TOOLS,
-  buildReminderMessage,
   buildRetryGuidance,
   detectDelegateTaskError,
 } from "@dsh-omo/upstream";
@@ -21,12 +19,11 @@ export function retryGuidance(body: string) {
   return buildRetryGuidance(failure).replace(/\btask\(/g, "subagent(");
 }
 
-type State = {
-  delegated: boolean;
-  search: number;
-  work: number;
-  shown: boolean;
+type Context = {
+  canUseRole: (id: string) => boolean;
+  canUseSkill?: (name: string) => boolean;
 };
+
 const workTools = new Set([
   "edit",
   "write",
@@ -36,52 +33,139 @@ const workTools = new Set([
   "grep",
   "glob",
 ]);
+const localSearch = new Set(["read", "grep", "safe_grep", "glob", "safe_glob"]);
+const skillId = (name: string) => (name === "git-master" ? "git" : name);
+
+// Retain the upstream per-session limits. Only current-request evidence and
+// known skill IDs inform the reminder. Never interpolate user text or paths.
+function initial() {
+  return {
+    delegated: false,
+    search: 0,
+    work: 0,
+    shown: false,
+    local: false,
+    external: false,
+    offline: false,
+    mentioned: new Set<string>(),
+    loaded: new Set<string>(),
+  };
+}
+
 export class UsageReminders {
-  private states = new Map<string, State>();
+  private states = new Map<string, ReturnType<typeof initial>>();
+  private state(id: string) {
+    let state = this.states.get(id);
+    if (!state) {
+      state = initial();
+      this.states.set(id, state);
+    }
+    return state;
+  }
   clear(id: string) {
     this.states.delete(id);
   }
   delegate(id: string) {
-    this.states.set(id, { delegated: true, search: 0, work: 0, shown: false });
+    this.state(id).delegated = true;
+  }
+  begin(
+    id: string,
+    text: string,
+    offline: boolean,
+    known: (name: string) => boolean,
+  ) {
+    const state = this.state(id);
+    state.local = state.external = false;
+    state.offline = offline;
+    state.mentioned.clear();
+    state.loaded.clear();
+    if (state.delegated || state.shown) return;
+    // Skill names are hints only. Let the model judge semantic matches using
+    // the native DSH skill catalog instead of guessing from the first entry.
+    for (const name of text.toLowerCase().match(/[a-z0-9_-]+/g) ?? []) {
+      if (name.length >= 3 && known(name)) state.mentioned.add(name);
+    }
+  }
+  loaded(id: string, name: string) {
+    if (name) this.state(id).loaded.add(skillId(name));
   }
   observe(
     id: string,
     role: string,
     name: string,
     disabled: string[],
-    skills: () => { name: string; location: string }[],
+    context: Context,
   ) {
-    const state = this.states.get(id) ?? {
-      delegated: false,
-      search: 0,
-      work: 0,
-      shown: false,
-    };
+    const state = this.state(id);
     if (state.delegated) return "";
-    this.states.set(id, state);
-    const messages: string[] = [];
     const alias = name
       .toLowerCase()
       .replace(/^mcp__(.+?)__/, "$1_")
       .replace(/^web_fetch$/, "webfetch");
-    if (
-      !disabled.includes("agent-usage-reminder") &&
-      TARGET_TOOLS.has(alias) &&
-      state.search < 3
-    ) {
-      state.search++;
-      messages.push(REMINDER_MESSAGE);
-    }
-    if (
-      !disabled.includes("category-skill-reminder") &&
-      (role === "sisyphus" || role === "atlas") &&
+    const search = alias === "web_search" || TARGET_TOOLS.has(alias);
+    const local = localSearch.has(alias);
+    if (local) state.local = true;
+    else if (search) state.external = true;
+
+    const usageDue =
+      search && state.search < 3 && !disabled.includes("agent-usage-reminder");
+    const workDue =
       !state.shown &&
+      (role === "sisyphus" || role === "atlas") &&
       workTools.has(name) &&
-      ++state.work >= 3
-    ) {
-      state.shown = true;
-      messages.push(buildReminderMessage(skills()));
+      !disabled.includes("category-skill-reminder") &&
+      ++state.work >= 3;
+    if (!usageDue && !workDue) return "";
+
+    const hints: string[] = [];
+    const explore =
+      (workDue ? state.local : local) && context.canUseRole("explore");
+    const librarian =
+      (workDue ? state.external : !local) &&
+      !state.offline &&
+      context.canUseRole("librarian");
+    if (explore)
+      hints.push("For an independent local code trace, consider Explore.");
+    if (librarian)
+      hints.push(
+        "For an independent public reference check, consider Librarian. Respect network restrictions.",
+      );
+
+    const messages: string[] = [];
+    if (usageDue && (local ? explore : librarian)) {
+      state.search++;
+      messages.push("[Agent Usage Reminder]");
     }
-    return messages.join("\n").replace(/\btask\(/g, "subagent(");
+    if (workDue) {
+      state.shown = true;
+      messages.push("[Category+Skill Reminder]");
+      const skills = [...state.mentioned]
+        .filter(
+          (n) => !state.loaded.has(skillId(n)) && context.canUseSkill?.(n),
+        )
+        .slice(0, 2);
+      if (skills.length)
+        hints.push(
+          "Consider these explicitly mentioned skills only if applicable and permitted: " +
+            skills.join(", ") +
+            ".",
+        );
+      if (state.loaded.size)
+        hints.push(
+          "Reuse skills already loaded for this task. Do not reload them.",
+        );
+      else if (!skills.length && context.canUseSkill)
+        hints.push("Use the current DSH skill catalog only for a clear match.");
+      if (!state.local && !state.external)
+        hints.push(
+          "Check enabled specialists before choosing a category for independent work.",
+        );
+    }
+    if (!messages.length) return "";
+    return [
+      ...messages,
+      "Finish simple or already covered work directly. Delegate only distinct remaining work. Avoid duplicate searches.",
+      ...hints,
+    ].join("\n");
   }
 }

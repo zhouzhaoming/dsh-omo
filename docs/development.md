@@ -19,6 +19,9 @@ npm run test:package
 - `build` 根据 [上游入口](../src/upstream/entry.ts) 及 LSP 入口生成 `dist/upstream.js` 和 `dist/omo-lsp.mjs`，复制 8 份技能正文，更新提示词预览，再分别打包宿主端和客户端。构建使用仓库中固定的上游代码，无需另行安装 OpenCode。
 - `check` 执行 TypeScript 严格检查，包括未使用的局部变量和形参。单元测试读取部分构建产物，先构建再运行。
 - `test:records` 对脱敏的历史执行记录做回归校验。它不会发起在线请求。旧版基准测试依赖本地完整归档，详见[测试资料](../review/README.md)。
+- Windows 下运行 `npm run test:reminders`，用隔离的 DSH 配置和本地模型模拟器验证侧边栏排查、连续搜索及禁用提醒三个场景。可追加 `-- -Bundle ./dsh-omo-0.7.26.tgz` 验证安装包。
+- Windows 下运行 `npm run test:goals`，可追加 `-- -Bundle ./dsh-omo-0.7.26.tgz`。测试在隔离的 DSH 中用模拟模型核对提示词、原生目标事件、并行委派和拒绝创建时的工具拦截。模型对具体任务复杂度的判断不在模拟测试范围内。
+- 运行 `npm run test:goal-switch -- -Bundle ./dsh-omo-0.7.26.tgz`，在隔离的 DSH Web 界面点击「自动创建 Goal」，验证默认勾选、保存关闭值、手动创建并完成目标、关闭 OMO 后恢复原生工具及重新开启。
 - `test:package` 检查版本、Bundle 注册、SUL-1.0 许可声明、中英文插件说明、技能正文、上游文件清单、文档链接和截图。它核对 `npm pack` 输出中每个文件的路径和内容，打印 SHA-256。检查其他路径时使用 `npm run test:package -- ./path/to/package.tgz`。
 - [兼容性工作流](../.github/workflows/compatibility.yml) 在三个系统上验证构建和打包。该工作流不启动真实 DSH 桌面端。
 

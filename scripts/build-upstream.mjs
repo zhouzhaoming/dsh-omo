@@ -1,9 +1,4 @@
 import { build } from "esbuild";
-import { resolvePreset } from "@code-yeongyu/senpi/prompt-presets";
-import {
-  getBuiltinModels,
-  getBuiltinProviders,
-} from "@earendil-works/pi-ai/providers/all";
 import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -12,31 +7,6 @@ const source =
   process.env.OMO_UPSTREAM_SOURCE || path.resolve("src/upstream/vendor");
 const packages = path.join(source, "packages");
 const entry = path.resolve("src/upstream/entry.ts");
-
-// DSH owns the model catalog. Only a few upstream identities require a
-// display name or explicit preset to select the same prompt as the full row.
-function promptAliases() {
-  const aliases = [];
-  const preset = (model) => resolvePreset(model, { promptPreset: "auto" });
-  for (const provider of getBuiltinProviders()) {
-    for (const model of getBuiltinModels(provider)) {
-      const { id, name, promptPreset } = model;
-      const full = preset(model);
-      const matches = (identity) => {
-        const resolved = preset(identity);
-        return (
-          full?.name === resolved?.name && full?.prompt === resolved?.prompt
-        );
-      };
-      if (matches({ provider, id })) continue;
-      const alias = { provider, id, name, promptPreset };
-      if (!matches(alias))
-        throw Error("Unsupported preset lookup: " + provider + "/" + id);
-      aliases.push([provider + "/" + id, alias]);
-    }
-  }
-  return aliases;
-}
 
 const resolver = {
   name: "upstream-workspace",
@@ -99,19 +69,22 @@ const resolver = {
           .map((file) => 'export * from "./' + file + '"')
           .join("\n");
       }
+      // Keep the pinned factories as role-body generators. The DSH entry wraps
+      // their output once, after choosing the role and before expanding variables.
       if (filename.endsWith("/agents/native-model-prompt.ts")) {
-        const from = contents.indexOf("const catalog = new Map");
-        const to = contents.indexOf(
-          "export function resolveNativePromptModel(",
-        );
-        if (from < 0 || to <= from)
-          throw Error("Unexpected model catalog revision");
-        contents =
-          contents.slice(0, from) +
-          "const catalog = new Map(" +
-          JSON.stringify(promptAliases()) +
-          ");\n" +
-          contents.slice(to);
+        contents = [
+          "export const buildNativeAgentPrompt = (_, role) => role",
+          "export { getNativePromptSource } from " + JSON.stringify(path.resolve("src/upstream/universal.ts")),
+        ].join("\n");
+      }
+      if (filename.endsWith("/hooks/keyword-detector/ultrawork/index.ts")) {
+        contents = [
+          'import { isPlannerAgent } from "./source-detector"',
+          'import { getPlannerUltraworkMessage } from "./planner"',
+          'export { isPlannerAgent, isNonOmoAgent } from "./source-detector"',
+          "import { universalUlw } from " + JSON.stringify(path.resolve("src/upstream/universal.ts")),
+          "export const getUltraworkMessage = (role) => isPlannerAgent(role) ? getPlannerUltraworkMessage() : universalUlw",
+        ].join("\n");
       }
       if (filename.endsWith("/lsp-core/src/tools/definitions.ts")) {
         const cut = contents

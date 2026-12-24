@@ -4,7 +4,9 @@ param(
   [string]$Bundle = (Get-Location).Path,
   [string]$TestHome = (Join-Path ([System.IO.Path]::GetTempPath()) ("dsh-omo-qa-" + [guid]::NewGuid().ToString("N"))),
   [switch]$ReuseFixture,
-  [switch]$ExtraOnly
+  [switch]$ExtraOnly,
+  [switch]$RemindersOnly,
+  [switch]$GoalsOnly
 )
 $ErrorActionPreference = 'Stop'
 $oldHome = $env:DSH_HOME
@@ -52,6 +54,8 @@ try {
   if ($ExtraOnly) { $cases = @() }
   $cases += @('PERMISSIONS','PERMISSION_MENTION','REMINDERS','NO_REMINDERS','MCP_JSON')
   $cases += @('HEPHAESTUS_OVERRIDE','SISYPHUS_DISABLED','DENIED_PROVIDER','LIMITED','ROLE_CATEGORY','BUDGET','ROTATE','EMPTY','FALLBACK_OPTIONS','PROJECT','JOB_OUTPUT','JOB_CANCEL','IMAGE','MCP_GROUP','MCP_RESTRICTED','MCP_NATIVE','MCP_CHILD','MCP_ERR')
+  if ($RemindersOnly) { $cases = @('SIDEBAR','REMINDERS','NO_REMINDERS') }
+  if ($GoalsOnly) { $cases = @('POLICY_SIMPLE','GOAL_CREATE','POLICY_ULW','POLICY_DECLINE','GOAL_GET','POLICY_DISABLED','AUTO_OFF') }
   $mcp = (Join-Path $PSScriptRoot 'mcp-fixture.mjs').Replace('\','/').Replace("'","''")
   $node = (Get-Command node.exe).Source.Replace('\','/').Replace("'","''")
   Push-Location -LiteralPath $work
@@ -60,9 +64,13 @@ try {
       $role = if ($tag -like 'PLANNER*') { 'prometheus' } elseif ($tag -eq 'AUTO_OFF') { 'off' } elseif ($tag -eq 'ATLAS') { 'atlas' } else { 'sisyphus' }
       if ($tag -like 'HEPHAESTUS_*') { $role = 'hephaestus' }
       if ($tag -eq 'MCP_NATIVE') { $role = 'off' }
-      $goal = if ($tag -eq 'GOAL_GET') { 'true' } else { 'false' }
       $message = if ($tag -eq 'GOAL_GET' -or $tag -eq 'AUTO_OFF') { "ulw OMO_TEST_$tag" } else { "OMO_TEST_$tag" }
       if ($tag -in @('DISABLED_KEYWORD','DISABLED_HOOK','EXPANSION_FILTER')) { $message = "ulw OMO_TEST_$tag" }
+      if ($tag -eq 'SIDEBAR') { $message = 'OMO_TEST_SIDEBAR 左侧插件隐藏后重启为什么重新显示？用 debugging 和 review-work 核对。' }
+      if ($tag -eq 'POLICY_SIMPLE') { $message = 'OMO_TEST_POLICY_SIMPLE 解释一下这个函数。' }
+      if ($tag -eq 'GOAL_CREATE') { $message = 'OMO_TEST_GOAL_CREATE 请创建 Goal 并验证结果。' }
+      if ($tag -eq 'POLICY_ULW') { $message = 'ulw OMO_TEST_POLICY_ULW 分阶段重构模块并跟踪验证。' }
+      if ($tag -eq 'POLICY_DECLINE') { $message = 'ulw OMO_TEST_POLICY_DECLINE 并行分析这个仓库，不要创建 Goal。' }
       if ($tag -eq 'PERMISSION_MENTION') { $message = '@oracle OMO_TEST_PERMISSION_MENTION' }
       @(
         if ($tag -like 'MCP_*') {
@@ -89,7 +97,8 @@ try {
         '- id: dsh-omo'
         '  config:'
         "    defaultRole: $role"
-        "    goal: $goal"
+        if ($tag -notin @('GOAL_CREATE','GOAL_GET','POLICY_SIMPLE','POLICY_DECLINE','POLICY_DISABLED')) { '    goal: false' }
+        if ($tag -eq 'POLICY_DISABLED') { '    goalTools: false' }
         '    maxGoalRounds: 1'
         '    runtimeFallback: true'
         if ($tag -eq 'NO_REMINDERS') { '    disabledHooks: [category-skill-reminder, agent-usage-reminder]' }
@@ -161,7 +170,7 @@ try {
       if (Test-Path 'never-write.txt') { throw 'A denied write reached the workspace.' }
       if (Select-String -Path "$work\$tag.err" -SimpleMatch 'did not activate' -Quiet) { throw "DSH plugin failed to activate during $tag." }
     }
-    if (-not $ExtraOnly) {
+    if (-not $ExtraOnly -and -not $RemindersOnly -and -not $GoalsOnly) {
     if (Test-Path 'omo-test-deny.ts') { throw 'Prometheus wrote to the workspace.' }
     if (Test-Path '.omo\plans\test.md') { throw 'Prometheus wrote a legacy file plan.' }
     if ((Get-Content -LiteralPath 'fixture-edit.txt' -Raw).Trim() -ne 'OMO_AFTER') {throw 'DSH edit did not replace the test line.'}
@@ -170,8 +179,9 @@ try {
     if ((Get-Content -LiteralPath 'fixture-read.txt' -Raw).Trim() -ne 'READ_AND_WRITTEN') {throw 'Write after read was rejected.'}
     }
   } finally { Pop-Location }
-  $flags = if ($ExtraOnly) { '--extra' } else { '--full' }
-  node "$PSScriptRoot\check-smoke.mjs" $dir $work $flags
+  $flags = if ($GoalsOnly) { '--goals' } elseif ($RemindersOnly) { '--reminders' } elseif ($ExtraOnly) { '--extra' } else { '--full' }
+  $hostVersion = (dsh --version).Trim()
+  node "$PSScriptRoot\check-smoke.mjs" $dir $work $flags $hostVersion
   if ($LASTEXITCODE) { throw 'Native DSH session assertions failed.' }
   dsh plugin --profile $profileName remove dsh-omo | Out-Null
   if ($LASTEXITCODE) { throw 'Bundle uninstall failed.' }

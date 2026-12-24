@@ -130,7 +130,7 @@ with sync_playwright() as pw:
         tab('自动工作模式')
         pick = panel.get_by_label('默认智能体', exact=True)
         expect(panel.locator('.omo-setting').first).to_contain_text('默认智能体')
-        expect(pick.locator('option')).to_have_text(['关闭 OMO','Sisyphus','Hephaestus','Prometheus','Atlas'])
+        expect(pick.locator('option')).to_have_text(['关闭 OMO','Sisyphus','Prometheus','Atlas','Hephaestus'])
         expect(pick).to_have_value('sisyphus')
         def set_default(role):
             pick.select_option(role)

@@ -33,7 +33,12 @@ with sync_playwright() as pw:
         browser.close()
         raise SystemExit(0)
     main=p.locator(".omo-composer")
-    assert main.locator('option').all_text_contents()==['关闭 OMO','Sisyphus','Hephaestus','Prometheus','Atlas']
+    assert main.locator('option').all_text_contents()==['关闭 OMO','Sisyphus','Prometheus','Atlas','Hephaestus']
+    expect(main).to_be_enabled()
+    assert main.locator('option[data-label]').evaluate_all('els => els.map(e=>e.dataset.label)') == ['Ultraworker','Plan Builder','Plan Executor','Deep Agent']
+    main.click()
+    p.screenshot(path=str(u/'picker.png'))
+    p.keyboard.press('Escape')
     main.focus()
     main.press('Home')
     expect(main).to_have_value("off")

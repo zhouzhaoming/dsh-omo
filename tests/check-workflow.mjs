@@ -92,19 +92,13 @@ fs.writeFileSync(
   JSON.stringify(cases, null, 2) + "\n",
 );
 assert.equal(Object.keys(cases).length, 24);
-for (const key of ["STAY", "UNBOUND", "GPTDISABLED"]) {
+for (const key of ["SWITCH", "STAY", "UNBOUND", "GPTDISABLED"]) {
   assert.deepEqual(cases[key].requests[0], ["gpt-5.2", null], key);
-  assert.deepEqual(
-    cases[key].routingNotice,
-    key === "GPTDISABLED" ? [] : ["keep"],
-    key,
-  );
+  assert.deepEqual(cases[key].routingNotice, [], key);
 }
-assert.deepEqual(cases.SWITCH.routingNotice, ["redirect"]);
-assert.deepEqual(cases.SWITCH.requests[0], ["gpt-5.5-omo-test", "high"]);
 assert.deepEqual(cases.HIGH.requests[0], ["gpt-5.5-omo-test", "high"]);
-assert.deepEqual(cases.VARIANT.requests[0], ["gpt-5.5-omo-test", "medium"]);
-assert.deepEqual(cases.SIX.requests[0], ["gpt-6", "high"]);
+assert.deepEqual(cases.VARIANT.requests[0], ["gpt-5.5-omo-test", null]);
+assert.deepEqual(cases.SIX.requests[0], ["gpt-6", null]);
 assert.deepEqual(cases.UNSUPPORTED.requests[0], ["gpt-6-disabled", null]);
 assert.ok(!fs.existsSync(join(root, "work", "forbidden.ts")));
 for (const [key, row] of Object.entries(cases)) {

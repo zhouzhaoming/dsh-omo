@@ -56,14 +56,14 @@ test("role translations and detailed help follow the role even when its mode cha
   assert.match(roleInfo("reviewer").description, /尚未填写说明/);
 });
 
-test("preview keeps the variable while the builder uses the live model and preset", () => {
+test("preview keeps the variable while the builder uses live identity and the shared preset", () => {
   const identity = (text) => JSON.parse(text.match(/^Model: (.+)$/m)[1]);
   const preview = promptPair("roles", "oracle", { model }, model);
   assert.ok(preview.source.includes("## Intent Gate"));
   assert.ok(preview.source.includes("{{model.provider}}"));
   assert.deepEqual(
     identity(rolePrompt("oracle", model.provider + "/" + model.model)),
-    { provider: model.provider, id: model.model, preset: "gpt-6.2" },
+    { provider: model.provider, id: model.model, preset: "universal" },
   );
 });
 
@@ -111,37 +111,28 @@ test("all built-in previews share the editable template variables in both langua
     translated(pair, id);
   }
 });
-test("category labels, help and variant-specific default previews stay aligned with model selection", () => {
+test("category labels, help and bilingual defaults are independent of the selected model", () => {
   assert.deepEqual(Object.keys(zh.categories).sort(), [...CATEGORY_IDS].sort());
   for (const id of categoryIds(empty)) {
     const old = { description: source.categories[id].description };
     const help = categoryInfo(id, old);
     assert.match(help.name, /\p{Script=Han}/u);
     assert.match(help.description, /\p{Script=Han}/u);
-    for (const [idModel, field] of [
-      ["gpt-6.2-sol", "gpt6"],
-      ["gpt-5.5", "gpt55"],
-      ["gpt-5-6", "gpt55"],
-      ["GLM-5.3-Flash", "prompt"],
-    ]) {
+    for (const idModel of ["gpt-6.2-sol", "gpt-5.5", "gpt-5-6", "GLM-5.3-Flash"]) {
       const pair = promptPair(
         "categories",
         id,
-        { prompt: "edited" },
-        { model: idModel },
+        { prompt: "edited", model: { ...model, model: idModel } },
       );
-      assert.equal(pair.source, source.categories[id][field]);
-      translated(pair, id + field);
-      assert.equal(
-        pair.zh === zh.categories[id].prompt,
-        pair.source === source.categories[id].prompt,
-      );
+      assert.equal(pair.source, source.categories[id].prompt);
+      assert.equal(pair.zh, zh.categories[id].prompt);
+      translated(pair, id + idModel);
     }
   }
   const s = { ...empty, roles: { "sisyphus-junior": { model } } };
   assert.equal(
     defaultsFor(s, "categories", "deep").zh,
-    zh.categories.deep.gpt6,
+    zh.categories.deep.prompt,
   );
   assert.equal(
     categoryInfo("deep", { description: "自己的说明" }).description,
