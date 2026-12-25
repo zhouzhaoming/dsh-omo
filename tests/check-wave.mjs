@@ -62,6 +62,49 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     : 0;
   console.log(key, kids.length, "agents, peak", peak, "time", elapsed);
   summary[key] = { peak, elapsed, details };
+  if (["ASYNC", "SINGLE", "PROMISE", "STILL"].includes(key)) {
+    assert.ok(
+      kids.some((k) =>
+        JSON.stringify(k.get("assistant/message")).includes("QA_PRIVATE_BLOCK"),
+      ),
+    );
+    assert.ok(
+      !JSON.stringify([get("tool/result"), messages]).includes(
+        "QA_PRIVATE_BLOCK",
+      ),
+    );
+    assert.equal(kids.filter((k) => k.turns === 2).length, 1, key);
+    assert.ok(
+      (JSON.stringify(messages).match(/Verified source: docs\/example.md/g)
+        ?.length ?? 0) === (key === "STILL" ? 0 : 1),
+      key,
+    );
+    if (key !== "PROMISE") {
+      assert.equal(kids.length, 1);
+      assert.equal(reports.length, 0);
+      continue;
+    }
+  }
+  if (key === "BOTH") {
+    assert.deepEqual(
+      details.map((r) => r.turns),
+      [2, 2],
+    );
+    assert.equal(
+      JSON.stringify(messages).match(/Verified source: docs\/example.md/g)
+        ?.length,
+      2,
+    );
+  }
+  if (key === "CHAIN") {
+    const oracle = kids.find((x) => roles[x.h.id].role === "oracle");
+    const explore = kids.find((x) => roles[x.h.id].role === "explore");
+    assert.ok(oracle.start >= explore.end);
+    assert.match(
+      JSON.stringify(oracle.get("user/message")),
+      /Prior findings.*OMO_SMOKE/,
+    );
+  }
   if (key === "OFF") {
     assert.equal(kids.length + reports.length, 0);
     continue;
@@ -178,6 +221,9 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
 }
 assert.deepEqual(Object.keys(summary).sort(), [
   "ARCH",
+  "ASYNC",
+  "BOTH",
+  "CHAIN",
   "DUP",
   "EMPTY",
   "GAP",
@@ -185,10 +231,13 @@ assert.deepEqual(Object.keys(summary).sort(), [
   "NEWS",
   "OFF",
   "ONE",
+  "PROMISE",
   "RETRY",
+  "SINGLE",
   "SLOTS",
   "SOURCES",
   "STACK",
+  "STILL",
 ]);
 fs.writeFileSync(
   join(home, "wave.json"),

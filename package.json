@@ -1,6 +1,6 @@
 {
   "name": "dsh-omo",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "An oh-my-openagent port for DeepSeek Harness. Choose models and prompts by role or category. Coordinate research, writing and code changes with native DSH subagents. Licensed under the Sustainable Use License 1.0.",
   "license": "SUL-1.0",
@@ -95,6 +95,7 @@
     "test:ulw": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite ulw",
     "test:comments": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite comments",
     "test:visual": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite visual",
+    "test:analysis": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite analysis",
     "test:summaries": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite summaries",
     "test:metadata": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite metadata",
     "test:board": "pwsh -NoProfile -File tests/native-extensions.ps1 -Suite board",

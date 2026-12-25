@@ -6,6 +6,8 @@ import {
   type Settings,
 } from "../config.ts";
 
+import { formalText, resultQuality, canRecover } from "./child-result.ts";
+
 interface Result {
   session_id: string;
   output?: string;
@@ -41,7 +43,7 @@ const broadNews =
 const code =
   /架构|代码|仓库|项目|调用链|源码|工程|调试|重构|模块|接口|\b(?:repo|architecture|codebase|refactor|debug|project|code)\b/i;
 const web =
-  /在线检索|联网检索|联网搜索|在线搜索|网上查找|查阅官方|官方文档|全网|公开资料|https?:\/\/|\b(?:search the web|web research|online research|official documentation)\b/i;
+  /在线检索|联网检索|联网搜索|在线搜索|网上查找|查阅官方|官方文档|全网|各大网站|公开资料|https?:\/\/|\b(?:search the web|web research|online research|official documentation)\b/i;
 const deep =
   /深度|全面|深入|多角度|并行|并发|综合|架构|优化|重构|\b(?:architecture|comprehensive|deep|parallel|refactor)\b/i;
 const risk = job(
@@ -100,7 +102,9 @@ const gaps = job(
 export function backupJobs(s: Settings, task: string) {
   const survey =
     publicSurvey.test(task) &&
-    /主流|行业|开源|厂商|业界|公开|全网|产品|platforms|products/i.test(task);
+    /主流|行业|开源|厂商|业界|公开|全网|各大网站|产品|平台|插件|工具|platforms|products/i.test(
+      task,
+    );
   const online =
     !offline(task) &&
     (broadNews.test(task) ||
@@ -199,8 +203,8 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
     : !offline(task) &&
         publicSurvey.test(task) &&
         !repository.test(task) &&
-        /主流|行业|全网|公开|产品|platforms/i.test(task)
-      ? "Compare public sources by distinct questions, without a local code survey. Reserve decisions until evidence exists."
+        /主流|行业|全网|公开|各大网站|产品|平台|插件|工具|platforms/i.test(task)
+      ? "Compare public sources by distinct questions, without a local code survey. Use enabled researchers for primary evidence, independent limitations and version checks. Reserve decisions until evidence exists."
       : offline(task)
         ? "Use local evidence only."
         : roles.includes("librarian") &&
@@ -227,7 +231,7 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
     "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. For implementation agree interfaces before parallel edits. Declare disjoint write_scopes. Serialize shared resources and final integration checks.",
     guidance,
     ...custom,
-    "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. Validate inputs before drafting.",
+    "Each prompt specifies objective, boundaries, relevant context, allowed tools, expected evidence and exclusions. Never transmit private data. Leave dependent work for later batches. Validate inputs before drafting. Plan independent work first. Avoid resending source bodies or repeating skill activation. Verify only disputed facts or missing outputs.",
     ...(categories.includes("writing")
       ? [
           'For a research report, collect independent evidence in the first batch. After reviewing it, delegate the document to one category="writing" child. Keep the file out of the initial parallel batch.',
@@ -248,28 +252,20 @@ function receipt(
   includeText = false,
 ): Receipt {
   const value = JSON.parse(child.output ?? "{}");
-  const blocks = Array.isArray(value.output)
-    ? value.output
-    : value.output?.content;
-  const text =
-    typeof value.output === "string"
-      ? value.output
-      : Array.isArray(blocks)
-        ? blocks
-            .filter((x) => x?.type === "text")
-            .map((x) => x.text)
-            .join("\n")
-        : "";
+  const text = formalText(value.output);
+  const status = resultQuality(value);
   return {
     role,
     category,
     title,
     id: child.session_id,
     reason:
-      value.stopReason === "completed" && !text.trim()
+      status === "missing"
         ? "empty"
-        : (value.stopReason ?? "unknown"),
-    text: includeText ? text.slice(0, 5000) : undefined,
+        : status === "blocked" || status === "partial"
+          ? status
+          : (value.stopReason ?? "unknown"),
+    text: includeText && status !== "missing" ? text : undefined,
   };
 }
 // A semaphore shared by parallel DSH tool calls for one user input.
@@ -429,9 +425,7 @@ export async function runUlw(
   // spending a second session. Never retry errors, cancellations or refusals.
   if (recover && capacity.limit > capacity.running) {
     const empty = children.filter(
-      (c) =>
-        c.reason === "empty" &&
-        ["oracle", "metis", "explore", "librarian"].includes(c.role),
+      (c) => c.reason === "empty" && !c.category && canRecover(c.role),
     );
     let next = 0;
     const repair = async () => {

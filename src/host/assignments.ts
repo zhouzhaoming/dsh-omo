@@ -1,4 +1,5 @@
 import { isAbsolute } from "node:path";
+import { createHash } from "node:crypto";
 import { type WorkspaceFS } from "./files.ts";
 import { paths } from "./permissions.ts";
 import { Delivery, networkAccess, type Worker } from "./delivery.ts";
@@ -24,6 +25,8 @@ type Assignment = Claim &
     started: boolean;
     readOnly: boolean;
     offline: boolean;
+    recovery?: boolean;
+    fingerprint?: string;
   };
 type RunEvent = {
   id: string;
@@ -37,6 +40,19 @@ const changes =
   /^(?:write|edit|write_file|edit_file|multiedit|str_replace_editor|apply_patch|lsp_rename|ast_grep_replace)$/;
 const opaque =
   /^(?:pwsh|bash|shell|exec_command|interactive_bash|monitor_start|run_code|(?:user_)?terminal(?:_\w+)?)$/;
+// Guard two known online render paths. DSH still owns sandbox networking.
+// Reading a script or checking that it exists must not trigger this check.
+export function externalRender(command: string) {
+  return (
+    /(?:^|[;&|\n]\s*)\s*(?:&\s*)?(?:["']?[^\r\n;|]*[\\/])?(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?["']?\s+(?:-[\w.]+\s+)*["']?[^;\r\n|]*?md-to-docx[\\/]convert\.py(?:[ "'\r\n]|$)/im.test(
+      command,
+    ) ||
+    (/mermaid\.ink\/(?:img|svg|pdf)\//i.test(command) &&
+      /\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|fetch|requests|urlopen|urllib|https\.get)\b/i.test(
+        command,
+      ))
+  );
+}
 function clean(list: string[] = []) {
   if (
     list.length > 64 ||
@@ -95,6 +111,10 @@ export class Assignments {
   private calls = new Set<Claim>();
   private requests = new Map<string, Delivery>();
   private previous = new Map<string, Worker>();
+  private completed = new WeakMap<
+    Delivery,
+    Map<string, { id: string; version: number }>
+  >();
   automatic(id: string) {
     const a = this.active.get(id);
     return a?.category === "writing" && !!a.request?.automaticWriter;
@@ -175,17 +195,51 @@ export class Assignments {
     scope: Scope,
     signal: AbortSignal,
     readOnly: boolean,
+    {
+      recovery = false,
+      deduplicate = true,
+      skills = [],
+    }: { recovery?: boolean; deduplicate?: boolean; skills?: string[] } = {},
   ) {
     const request = this.current(parent);
     const resolved = await this.resolve(fs, cwd, signal, scope);
     signal.throwIfAborted();
     const key = prompt.trim().replace(/\s+/g, " ");
+    const fingerprint =
+      request && !recovery && deduplicate
+        ? createHash("sha256")
+            .update(
+              JSON.stringify([
+                parent,
+                worker.role,
+                worker.category,
+                cwd,
+                scope,
+                skills,
+                prompt.trim(),
+              ]),
+            )
+            .digest("hex")
+        : undefined;
+    if (request && fingerprint) {
+      const prior = this.completed.get(request)?.get(fingerprint);
+      if (prior && prior.id !== worker.id && prior.version === request.version)
+        throw Error(
+          "相同范围的任务已完成，复用现有结果或按缺口续接 session_id=" +
+            prior.id,
+        );
+    }
     if (readOnly && resolved.files.length)
       throw Error("只读子代理不能声明写入范围。");
     const root = this.root(parent);
     for (const other of this.active.values()) {
       if (other.id === worker.id) throw Error("该子会话仍在运行。");
-      if (other.parent === parent && other.key === key)
+      if (
+        !recovery &&
+        other.parent === parent &&
+        other.key === key &&
+        !other.recovery
+      )
         throw Error("同一任务已在执行，请等待已启动的子会话。");
       if (
         other.root === root &&
@@ -201,6 +255,8 @@ export class Assignments {
       parent,
       ...worker,
       request,
+      recovery,
+      fingerprint,
       key,
       ...resolved,
       offline:
@@ -233,6 +289,15 @@ export class Assignments {
     a.request?.end(worker, e.stopReason, e.lastAssistantMessage);
     if (
       a.request &&
+      a.fingerprint &&
+      a.request.results.at(-1)?.quality === "delivered"
+    ) {
+      const known = this.completed.get(a.request) ?? new Map();
+      known.set(a.fingerprint, { id: a.id, version: a.request.version });
+      this.completed.set(a.request, known);
+    }
+    if (
+      a.request &&
       this.requests.get(a.parent) === a.request &&
       e.stopReason === "completed" &&
       !a.readOnly &&
@@ -240,10 +305,34 @@ export class Assignments {
     )
       this.previous.set(a.parent, worker);
   }
-  restriction(id: string, name: string, args: Record<string, unknown>) {
+  restriction(
+    id: string,
+    name: string,
+    args: Record<string, unknown>,
+    confinedShell = false,
+  ) {
     const active = this.active.get(id);
-    const i = this.current(id)?.intent;
-    if ((i?.offlineOnly || active?.offline) && networkAccess(name, args))
+    const request = this.current(id);
+    const i = request?.intent;
+    // A correction can consume existing context only, for this activation.
+    if (active?.recovery)
+      return "仅补交已有成果。请直接返回已核实的结论与出处，缺少证据时说明限制，不要调用工具。";
+    if (
+      request &&
+      !request.allowExternalRender &&
+      ((opaque.test(name) &&
+        externalRender(String(args.command ?? args.code ?? ""))) ||
+        (/^web_?fetch$/.test(name) &&
+          /^https?:\/\/mermaid\.ink\/(img|svg|pdf)\//i.test(
+            String(args.url ?? ""),
+          )))
+    )
+      return "该转换可能将图表源码发送至外部服务。请使用本地渲染或保留源码，获得明确授权后再使用在线渲染。";
+    // DSH confines filesystem writes, not arbitrary network use by a script.
+    if (
+      (i?.offlineOnly || active?.offline) &&
+      (confinedShell || networkAccess(name, args))
+    )
       return "当前任务仅允许离线处理。";
     if (i?.solo && (name === "subagent" || name === "team_create"))
       return "用户要求本次由主代理独立完成。";
@@ -254,7 +343,10 @@ export class Assignments {
         name === "send_message")
     )
       return "自动整理只允许使用文件工具新建目标文档。遇到现有文件时请保留原文件并向主代理报告。";
-    if (active?.readOnly && (changes.test(name) || opaque.test(name)))
+    if (
+      active?.readOnly &&
+      (changes.test(name) || (opaque.test(name) && !confinedShell))
+    )
       return "该子任务仅允许只读操作。";
   }
   // A child keeps its claimed targets until the host confirms subagent/end.

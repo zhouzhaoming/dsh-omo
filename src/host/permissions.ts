@@ -10,7 +10,7 @@ interface ScopeCall {
   host?: unknown;
 }
 export function paths({ name, arguments: args }: ScopeCall): string[] | undefined {
-  if (name === "document_render")
+  if (name === "document_render" || name === "document_convert")
     return typeof args.input === "string" ? [args.input] : [];
   if (name === "read_image")
     return typeof args.file_path === "string" ? [args.file_path] : [];

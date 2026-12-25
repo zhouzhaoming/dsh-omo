@@ -415,6 +415,13 @@ for (const l of rows) {
       assert.equal(reportRoute(owned[0])[0].model, "omo-think");
     } else {
       const alias = tag === "WRITER_ALIAS";
+      if (!alias) {
+        assert.equal(
+          notices.match(/Native file operations observed/g)?.length,
+          1,
+        );
+        assert.match(notices, /1 headings/);
+      }
       assert.match(sys, /Reassess the deliverable/);
       assert.equal(owned.length, alias ? 1 : 2);
       const writer = owned.find((c) => actionNames(c).includes("write"));

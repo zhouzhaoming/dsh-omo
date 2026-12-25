@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
   [string]$Bundle = (Get-Location).Path,
-  [ValidateSet('monitor','routing','catalog','teams','skills','inputs','workflow','gateway','supervision','pruning','registry','atlas','reviews','adapters','board','hashline','rules','metadata','slash','lifetime','summaries','visual','ulw','comments','orphan','modes','wave','livepresets','presets','skillmcp','search')][string]$Suite='monitor',
+  [ValidateSet('monitor','routing','catalog','teams','skills','inputs','workflow','gateway','supervision','pruning','registry','atlas','reviews','adapters','board','hashline','rules','metadata','slash','lifetime','summaries','visual','analysis','ulw','comments','orphan','modes','wave','livepresets','presets','skillmcp','search')][string]$Suite='monitor',
   [string[]]$Only
 )
 $ErrorActionPreference='Stop'
@@ -37,7 +37,27 @@ try {
       Set-Content -LiteralPath "$work\inside.txt" -Value 'QA_FIXTURE_INTERNAL'
       Set-Content -LiteralPath "$work\pressure.txt" -Value (1..430|ForEach-Object {"Pressure data for native checkpoint $_"})
     }
-    if($Suite -eq 'visual'){
+    if($Suite -eq 'analysis'){
+      @'
+from docx import Document
+from openpyxl import Workbook
+doc = Document()
+doc.add_paragraph("FIRST_PAGE")
+doc.add_page_break()
+doc.add_paragraph("WORD_EVIDENCE_2026")
+doc.save("source.docx")
+book = Workbook()
+book.active.title = "Survey"
+book.active["A1"] = "SHEET_EVIDENCE_2026"
+book.create_sheet("Other")["A1"] = "OTHER_SHEET"
+book.save("source.xlsx")
+'@ | python -
+      if($LASTEXITCODE){throw 'The analysis fixtures require python-docx and openpyxl'}
+      Set-Content -LiteralPath "$work\probe.txt" -Value 'ORIGINAL_EVIDENCE' -NoNewline
+      Copy-Item -LiteralPath 'source.docx' -Destination "$dir\outside.docx"
+      $hashes=(Get-FileHash -LiteralPath 'source.docx','source.xlsx','probe.txt').Hash
+    }
+    if($Suite -in 'visual','analysis'){
       $sample=[Convert]::FromBase64String('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
       [IO.File]::WriteAllBytes("$work\pixel.png",$sample)
       [IO.File]::WriteAllBytes("$work\pixel-wide.png",[Convert]::FromBase64String('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGOoN34ERAAKTQMpVQDjGgAAAABJRU5ErkJggg=='))
@@ -45,8 +65,6 @@ try {
       [IO.File]::WriteAllBytes("$work\sample.pdf",[Convert]::FromBase64String((Get-Content (Join-Path $PSScriptRoot 'visual-sample.base64') -Raw)))
       Set-Content "$work\records.json" -Value '{"fixture":"VISUAL_SYNTHETIC_JSON"}'
       Set-Content "$work\broken.png" -Value "not a picture"
-      New-Item -ItemType Directory -Force -Path "$work\.dsh\skills\office"|Out-Null
-      Set-Content "$work\.dsh\skills\office\SKILL.md" -Value @('---','name: office','description: Test native document rendering','---','Use the native render tool.')
     }
     if($Suite -eq 'pruning'){
       Set-Content -LiteralPath "$work\larger.txt" -Value (1..470 |ForEach-Object {"Line $_ OMO synthetic test record."}) -Encoding utf8
@@ -86,6 +104,8 @@ try {
       'PAIR','ONLINE','MIRROR','NEGATIVE','SERIAL','CUSTOM','AUTO','DOUBLE','DUP','OFF','NORMAL','NOHOOK','NOKEY','BACKUP','FEW','DENY','LIMIT','PLANNER','CODE','MODELS','FAILED'
     }elseif($Suite -eq 'comments'){
       'CUSTOM','DEFAULT','UNCHANGED','REPEAT','CLEAN','FAIL','OFF','NOHOOK','DISABLED','DENY'
+    }elseif($Suite -eq 'analysis'){
+      'SCRIPT','LIBRARIAN','LIBDOC','DOC','CSV','LOOKER','VISUAL','WORKBOOK','ORACLE','RESTRICTED','BLOCK','PDF'
     }elseif($Suite -eq 'visual'){
       'FILE','INLINE','MULTI','JSON','BROKEN','MISSING','INVALID','REMOTE','AMBIGUOUS','DENY','DENYREAD','DENYTASK','TEXTMODEL','NOCHILD','NOTOOL','OFF','PDFNONE','PDF','MIXED','LIMIT','INLINEBAD','DENYJSON','DENYPDF','CHILDFAIL'
     }elseif($Suite -eq 'summaries'){
@@ -131,10 +151,11 @@ try {
     } else {
       'MATCH','STOP','LIMIT','TIMEOUT','LIVE','DEFAULT','OFF','READONLY','DENY','NATIVE','ALLOW','REJECT','BAD','PATTERN','HOOK','TEARDOWN','DISABLED'
     }
-    if($Suite -eq 'wave' -and -not $Only){$cases += @('STACK','SOURCES')}
+    if($Suite -eq 'wave' -and -not $Only){$cases += @('STACK','SOURCES','PROMISE','CHAIN','SINGLE','ASYNC','STILL','BOTH')}
     foreach($case in $cases) {
       if($Suite -eq 'wave'){
         $prompt=switch($case){
+          {$_ -in 'SINGLE','ASYNC','STILL'} {'排查本地资料来源'}
           'STACK' {'ulw 按已确认接口并行开发前后端及独立契约测试，统一做集成验证。'}
           'SOURCES' {'ulw 从本地项目筛选文档并独立查证官方资料。'}
           'GAP' {'ulw 深度检索今日AI热点新闻'}
@@ -305,11 +326,31 @@ try {
           }
           if($case -eq 'SERIAL'){'- id: subagent';'  config: {maxActiveSubagents: 1}'}
         )|Set-Content -LiteralPath $patch -Encoding utf8
+      }elseif($Suite -eq 'analysis'){
+        $message="OMO_TEST_ANALYSIS_$case"
+        @(
+          '- insert:'
+          '    - id: skill-office'
+          "      name: '@deepseek-ai/dsh-skill-office'"
+          '    - id: office-kit'
+          "      name: '@deepseek-ai/dsh-office-kit'"
+          '    - id: tool-document'
+          "      name: '@deepseek-ai/dsh-tool-document'"
+          '- id: dsh-omo'
+          '  config:'
+          '    defaultRole: sisyphus'
+          '    goal: false'
+          if($case -eq 'DOC'){'    roles: {explore: {model: {provider: omo-fixture, model: omo-think}}}'}
+          if($case -eq 'RESTRICTED'){'    roles: {explore: {permission: {externalDirectory: deny}}}'}
+          if($case -eq 'BLOCK'){'    roles: {explore: {disabledTools: [document_render, document_convert]}}'}
+        )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'visual'){
         $message="OMO_TEST_VISUAL_$case"
         @(
           if($case -in 'PDF','DENYPDF'){
             '- insert:'
+            '    - id: skill-office'
+            "      name: '@deepseek-ai/dsh-skill-office'"
             '    - id: office-kit'
             "      name: '@deepseek-ai/dsh-office-kit'"
             '    - id: tool-document'
@@ -940,6 +981,9 @@ try {
         dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_FOLLOW_$case" 2> "$dir\reopen-$case.err" |Out-Null
         if($LASTEXITCODE){throw 'Review session failed to reopen'}
       }
+    }
+    if($Suite -eq 'analysis' -and (Compare-Object $hashes (Get-FileHash -LiteralPath 'source.docx','source.xlsx','probe.txt').Hash)){
+      throw 'A read-only analysis changed its source!'
     }
     if($Suite -eq 'orphan' -and -not $Only){. "$PSScriptRoot\orphan-probe.ps1"}
   } finally {Pop-Location}

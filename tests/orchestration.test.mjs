@@ -123,6 +123,18 @@ test("failed admission does not consume an evidence or a pending writer slot", a
   await hold("d", {}, "write", "main", "writing");
   await assert.rejects(hold("e", {}, "other", "main", "writing"), /Writing/);
 });
+test("completed work cannot be silently resubmitted until inputs change", async () => {
+  const { a, hold, start, end, plan } = setup();
+  await hold("one", {}, "compare source");
+  start("one");
+  end("one");
+  await assert.rejects(hold("two", {}, "compare source"), /session_id=one/);
+  plan.observe("edit", { file_path: "source.md" }, true);
+  const claim = await hold("two", {}, "compare source");
+  a.abortReservation(claim);
+  a.begin("main", doc);
+  assert.ok(await hold("three", {}, "compare source"));
+});
 test("a run must match its parent and runId; stale or empty settlement never produces valid evidence", async () => {
   const { a, hold, start, end, plan } = setup(mixed);
   await hold("c");
@@ -198,6 +210,7 @@ test("unscoped writers claim actual targets until the native end, not just until
   end("a");
   (await call("b", "edit", { file_path: "src/a.ts" }))();
   assert.match(a.restriction("b", "web_fetch", {}), /离线/);
+  assert.match(a.restriction("b", "pwsh", {}, true), /离线/);
   assert.ok(networkAccess("mcp__exa__web_search_exa", {}));
   assert.ok(!networkAccess("mcp__lsp__diagnostics", {}));
 });

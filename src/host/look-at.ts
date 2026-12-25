@@ -31,6 +31,10 @@ interface Attachments {
   };
   admitPromptContent(input: Input[]): Promise<ContentBlock[]>;
 }
+const renderable = /\.(?:docx?|odt|xlsx?|ods|pptx?|odp|pdf)$/i;
+interface Rendered {
+  images?: { page?: number; sheet?: string; range?: string }[];
+}
 
 async function run(
   agent: Agent,
@@ -73,17 +77,29 @@ export class VisualDelegation {
     parent: Agent,
     store: Attachments,
     available: (name: string) => boolean,
+    canLoadOffice: () => boolean,
   ) {
     return defineTool({
       name: "look_at",
       description:
         LOOK_AT_DESCRIPTION +
-        " Use DSH image files, JSON, pasted images or PDFs via an available document_render. Delegates to Multimodal-Looker.",
+        " Use DSH images, JSON, PDF or Office documents. Prefer selected pages or sheet ranges for large files. Delegates to Multimodal-Looker.",
       parameters: {
         file_path: { type: "string" },
         file_paths: { type: "array", items: { type: "string" } },
         image_data: { type: "string" },
         image_data_list: { type: "array", items: { type: "string" } },
+        pages: {
+          type: "array",
+          items: { type: "integer" },
+          description: "One-based document pages or slides.",
+        },
+        sheet: { type: "string", description: "Exact worksheet name." },
+        range: { type: "string", description: "A1 range within sheet." },
+        dpi: {
+          type: "integer",
+          description: "Document render resolution, 24–600.",
+        },
         goal: { type: "string", required: true },
       },
       output: {
@@ -109,7 +125,8 @@ export class VisualDelegation {
         if (error) throw Error(error);
         if (!available("subagent")) throw Error("当前会话不可委派子任务。");
         const input: Input[] = [],
-          labels: { filename: string }[] = [];
+          labels: { filename: string }[] = [],
+          locations: string[] = [];
         const paths = args.file_paths ?? [],
           encoded = args.image_data_list ?? [];
         const limits = store.imageLimits;
@@ -119,6 +136,20 @@ export class VisualDelegation {
           if (!available(name)) throw Error("DSH 工具不可用或已停用：" + name);
           return run(parent, exec.signal, name, args);
         };
+        const { pages, sheet, range, dpi } = raw;
+        const documents = paths.filter((path) => renderable.test(path));
+        if (
+          !documents.length &&
+          [pages, sheet, range, dpi].some((v) => v !== undefined)
+        )
+          throw Error("渲染参数仅适用于 Office 文件或 PDF。");
+        if (
+          documents.length &&
+          !available("document_render") &&
+          canLoadOffice() &&
+          available("skill")
+        )
+          await read("skill", { name: "office" });
         for (const file of paths) {
           const extension = extname(file).toLowerCase();
           const filename = basename(file);
@@ -135,17 +166,40 @@ export class VisualDelegation {
             labels.push({ filename });
             continue;
           }
-          const output =
-            extension === ".pdf"
-              ? await read("document_render", { input: file })
-              : await read("read_image", { file_path: file });
+          const document = renderable.test(file);
+          const output = document
+            ? await read("document_render", {
+                input: file,
+                pages,
+                sheet,
+                range,
+                dpi,
+              })
+            : await read("read_image", { file_path: file });
           const imgs = output.content.filter(
             (b: ContentBlock): b is Image => b.type === "image",
           );
           if (!imgs.length) throw Error("DSH 未返回可用的图像。");
-          for (const img of imgs) {
+          if (
+            input.length + imgs.length + encoded.length >
+            limits.maxImagesPerMessage
+          )
+            throw Error(
+              "渲染图片超过 DSH 单条消息的限制，请缩小页码或表格区域。",
+            );
+          for (const [i, img] of imgs.entries()) {
             input.push({ ...img, encodedBytes: img.attachment.bytes });
+            const source = document
+              ? (output.value as Rendered)?.images?.[i]
+              : undefined;
+            const location = source?.page
+              ? "page " + source.page
+              : [source?.sheet, source?.range].filter(Boolean).join(" ");
             labels.push({ filename });
+            if (location)
+              locations.push(
+                "Attachment " + labels.length + " " + JSON.stringify(location),
+              );
           }
         }
         for (const [i, source] of encoded.entries()) {
@@ -160,7 +214,10 @@ export class VisualDelegation {
         if (!input.length) throw Error("缺少输入文件或图像。");
         exec.signal.throwIfAborted();
         const parts = await store.admitPromptContent(input);
-        const prompt = buildLookAtPrompt(args.goal, labels);
+        const prompt = [
+          buildLookAtPrompt(args.goal, labels),
+          ...locations,
+        ].join("\n");
         const id = ToolCallId("omo-" + randomUUID());
         this.waiting.set(id, { parent, parts });
         try {

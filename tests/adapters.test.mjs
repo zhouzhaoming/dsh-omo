@@ -67,6 +67,8 @@ test("workspace permissions evaluate real targets, patch destinations and host i
   assert.equal(await check("read", { file_path: "local" }), false);
   assert.equal(await check("read_image", { file_path: "alias" }), true);
   assert.equal(await check("document_render", { input: "alias" }), true);
+  assert.equal(await check("document_convert", { input: "alias" }), true);
+  assert.equal(await check("document_convert", { input: "local" }), false);
   assert.equal(
     await check("look_at", { file_paths: ["local", "alias"] }),
     true,

@@ -4,9 +4,20 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.8.0](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.0)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.0/dsh-omo-0.8.0.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**已发布版本 [0.8.1](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.1)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.1/dsh-omo-0.8.1.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
-## 本版更新
+## 0.8.1 编排优化
+
+- 子代理回报只转发正式正文。只读子代理没有交付内容时，允许原会话利用已有材料补交一次。失败、取消、拒绝和写入操作不自动重放。
+- 独立任务继续并行。依赖其他结果的任务可以填写 `parallel[].after`，只等待它需要的前序任务。每个子会话仍在 DSH 原生任务树中显示。
+- Writing 交稿后返回文件操作和检查记录。修改后对应文件的旧检查失效。输入 `/omo stats` 查看最近一次请求的本地统计。
+- [查看配置、使用方法和限制](docs/configuration.md#成果交接与效率统计) · [设计与验收方案](docs/orchestration-optimization.md)
+
+## 文档分析
+
+Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimodal-Looker 负责查看扫描页、图表和版式。直接委派时，三者都能加载获准的技能，使用 DSH 的 `office` 工具提取文档内容，必要时在宿主只读沙箱中运行本地前台分析脚本。详见[文档分析与权限](docs/configuration.md#多媒体委派)。
+
+## 0.8.0 更新
 
 **按任务分工**　新版沿用 DSH 原生子会话，根据资料规模、任务依赖和写入范围决定如何分工。升级后继续使用现有的角色、分类模型和 DSH 并发设置。
 
@@ -49,7 +60,7 @@
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.0/dsh-omo-0.8.0.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.1/dsh-omo-0.8.1.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open

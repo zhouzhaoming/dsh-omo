@@ -1,10 +1,13 @@
 // Short, turn-local decisions. Only the actual user message creates a request.
 // Native delivery (including background children) remains authoritative.
+import { quality, canRecover, type Quality } from "./child-result.ts";
+import { ReceiptEchoes } from "./reuse.ts";
+import { Efficiency } from "./efficiency.ts";
 import { offline } from "./ulw.ts";
 import type { WorkspaceFS } from "./files.ts";
 
 const document =
-  /(?:\b(?:markdown|md|readme|report|manual|guide)\b|\.md\b|报告|总结稿|技术文档|说明书|手册|白皮书|调研稿|汇总表)/i;
+  /(?:\b(?:markdown|md|readme|report|manual|guide)\b|\.md\b|报告|总结稿|技术文档|设计文档|Word文档|说明书|手册|白皮书|调研稿|汇总表)/i;
 const produce =
   /生成|整理|输出|形成|编写|撰写|写[成份入出个到]|合并|总结[为成]|汇总|保存|放到|落盘|导出|\b(?:write|generate|draft|create|produce|compile|merge|save|consolidate)\b/i;
 const collate =
@@ -16,7 +19,7 @@ const local =
 const discovery =
   /筛选|挑选|抽取|匹配|选出|找出|相关(?:的)?(?:资料|内容|文件|文档)|检索[出到]|海量|上百|大量|\b(?:filter|select|relevant|hundreds)\b/i;
 const external =
-  /联网|上网|网络检索|网上|在线(?:检索|查)|官方(?:资料|要求|文档|规范)|公开资料|https?:\/\/|\b(?:web|online|official)\b/i;
+  /联网|上网|网络检索|网上|各大网站|全网|互联网|在线(?:检索|查)|官方(?:资料|要求|文档|规范)|公开资料|https?:\/\/|\b(?:web|online|official)\b/i;
 const implementation =
   /(?:修复|重构|实现|开发|修改|新增|增加|编写).{0,16}(?:代码|接口|模块|功能|前端|后端|测试|组件|插件|服务端|客户端|程序|页面|系统)|(?:修复|排查).{0,14}(?:bug|故障|错误)|前后端|前端.{0,20}后端|\b(?:implement|refactor|debug|fix|build a feature)\b/i;
 const skip =
@@ -151,7 +154,7 @@ export type Channels = {
   librarian: boolean;
 };
 export type Worker = { id: string; role: string; category?: string };
-type Outcome = Worker & { valid: boolean };
+type Outcome = Worker & { valid: boolean; quality: Quality };
 // An explicit short limit alone is insufficient: a 200-word answer may
 // require reading a whole manual. Inspect only metadata in the named cwd.
 export async function tinyCollection(
@@ -243,6 +246,10 @@ export function initialAdvice(i: Intent, c: Channels, prior?: Worker) {
     parts.push(
       "Have Explore narrow the corpus by names, headings and relevant sections. Partition by distinct scope, check omissions, return locations and limitations. Do not load the whole corpus into the parent.",
     );
+  if (i.web && i.report && c.librarian)
+    parts.push(
+      "Partition public evidence by independent questions among Librarians. Check provenance and version conflicts before writing. Use one owner per topic. Pass only selected facts, precise source locations, unresolved conflicts and acceptance checks downstream.",
+    );
   if (i.complex) parts.push(codeTask);
   if (i.report && c.writing && !i.code)
     parts.push(
@@ -253,12 +260,8 @@ export function initialAdvice(i: Intent, c: Channels, prior?: Worker) {
 }
 
 export function usableResult(reason: string, blocks?: unknown) {
-  if (reason !== "completed") return false;
-  if (typeof blocks === "string") return !!blocks.trim();
-  return (
-    Array.isArray(blocks) &&
-    blocks.some((x) => x?.type === "text" && x.text?.trim())
-  );
+  const status = quality(reason, blocks);
+  return status === "delivered" || status === "partial";
 }
 
 const changedTools = new Set([
@@ -283,8 +286,16 @@ export function testCommand(name: string, command: unknown) {
 // Never derive a child identity or instructions from tool result prose.
 export class Delivery {
   readonly intent: Intent;
+  readonly metrics = new Efficiency();
+  readonly echoes = new ReceiptEchoes();
+  readonly allowExternalRender: boolean;
   readonly running = new Set<string>();
   readonly results: Outcome[] = [];
+  private recovered = new Set<string>();
+  private sent = new Set<string>();
+  private denied = new Set<string>();
+  private reviewedWriter?: Outcome;
+  private reviewedRevision = -1;
   private offered = false;
   private reviewOffered = false;
   private evidence = false;
@@ -295,6 +306,9 @@ export class Delivery {
   private observed = new Set<string>();
   private output = new Set<string>();
   private issues = new Map<string, string[]>();
+  private facts = new Map<string, string>();
+  private owners = new Map<string, string>();
+  private checksFailed = new Set<string>();
   private dispatched = false;
   keepLocal() {
     this.offered = true;
@@ -326,7 +340,14 @@ export class Delivery {
     const issues = Array.from(this.issues.values()).flat();
     return (
       "Native file operations observed: " +
-      JSON.stringify([...this.output].slice(-4)) +
+      JSON.stringify(
+        [...this.output].slice(-8).map((path) => ({
+          path,
+          owner: this.owners.get(path),
+          readBack: this.inspected.has(path),
+          observed: this.facts.get(path),
+        })),
+      ) +
       (this.inspected.size === this.output.size
         ? ". Author read back the saved output."
         : ". Verify the saved output if not otherwise checked.") +
@@ -335,20 +356,78 @@ export class Delivery {
         [...this.observed].filter((f) => !this.output.has(f)).slice(0, 8),
       ) +
       (issues.length ? ". Check flagged content: " + issues.join(", ") : "") +
-      ". Use this receipt. If no gap remains, answer now without extra tools. Check only a specific unresolved claim. Never reread all sources or reproduce the document."
+      ". Use this receipt. Readback alone does not establish accuracy. Verify missing outputs, links, unsupported claims and affected sections only. Resume the original owner for a focused fix, then recheck changed items. If no gap remains, answer now without extra tools. Never reread all sources or reproduce the document."
     );
   }
   constructor(task: string) {
     this.intent = deliveryIntent(task);
+    // Require a separate, affirmative instruction. Quoted material or a
+    // request to export Word alone does not authorize an external renderer.
+    const instruction = task.replace(/\x60\x60\x60[^]*?\x60\x60\x60/g, "");
+    this.allowExternalRender =
+      !this.intent.offlineOnly &&
+      !/(?:禁止|不要|不得|不允许|不可|不能|拒绝|don't|never|do not)/i.test(
+        instruction,
+      ) &&
+      /^\s*(?:允许|同意|授权|请)(?:使用|通过)?\s*mermaid\.ink\s*(?:在线)?渲染(?:图表|流程图)?[。.!！]?\s*$/im.test(
+        instruction,
+      );
   }
   start(id: string) {
     this.running.add(id);
+    this.echoes.reset(id);
+    this.sent.delete(id);
+    this.denied.delete(id);
+    this.metrics.start(this.running.size);
+  }
+  deliveredMessage(id: string, body: unknown) {
+    if (this.running.has(id) && usableResult("completed", body))
+      this.sent.add(id);
+  }
+  hasMessage(id: string) {
+    return this.sent.has(id);
+  }
+  deny(id: string) {
+    if (this.running.has(id)) this.denied.add(id);
+  }
+  wasDenied(id: string) {
+    return this.denied.has(id);
   }
   end(worker: Worker, reason: string, blocks: unknown) {
     if (!this.running.delete(worker.id)) return;
-    const valid = usableResult(reason, blocks);
-    this.results.push({ ...worker, valid });
+    let status = quality(reason, blocks);
+    if (status === "missing" && this.sent.has(worker.id)) status = "delivered";
+    if (status === "missing" && this.denied.has(worker.id)) status = "blocked";
+    const valid = status === "delivered" || status === "partial";
+    this.results.push({ ...worker, valid, quality: status });
+    this.metrics.finish(
+      worker.id,
+      status,
+      this.running.size,
+      worker.category === "writing",
+    );
     if (valid && worker.category !== "writing") this.evidence = true;
+  }
+  missing() {
+    const latest = new Map(this.results.map((r) => [r.id, r]));
+    return [...latest.values()]
+      .filter(
+        (r) =>
+          r.quality === "missing" &&
+          !r.category &&
+          canRecover(r.role) &&
+          !this.intent.solo &&
+          !this.running.has(r.id) &&
+          !this.recovered.has(r.id) &&
+          !this.sent.has(r.id),
+      )
+      .map((r) => r.id);
+  }
+  claimRecovery(id: string) {
+    if (!this.missing().includes(id)) return false;
+    this.recovered.add(id);
+    this.metrics.recovery();
+    return true;
   }
   private get writer() {
     return this.results.findLast((r) => r.category === "writing");
@@ -358,31 +437,60 @@ export class Delivery {
     args: Record<string, unknown>,
     ok: boolean,
     checkRevision?: number,
+    owner?: string,
+    after?: unknown,
   ) {
+    this.metrics.tool(name, args, ok);
     if (ok && changedTools.has(name)) {
       this.revision++;
+      this.checksFailed.clear();
+      this.reviewOffered = false;
+      this.failed = false;
       for (const f of fileTargets(name, args)) {
+        this.metrics.invalidate(f);
+        if (owner) this.owners.set(f, owner);
         this.inspected.delete(f);
         this.output.add(f);
         this.issues.delete(f);
-        if (
-          /\.m(?:d|arkdown)$/i.test(f) &&
-          name === "write" &&
-          typeof args.content === "string"
-        )
-          this.issues.set(f, markdownIssues(args.content));
+        this.facts.delete(f);
+        const body =
+          typeof after === "string"
+            ? after
+            : name === "write"
+              ? args.content
+              : undefined;
+        if (/\.m(?:d|arkdown)$/i.test(f) && typeof body === "string") {
+          this.issues.set(f, markdownIssues(body));
+          this.facts.set(
+            f,
+            body.length +
+              " chars, " +
+              (body.match(/^#{1,6}\s+/gm)?.length ?? 0) +
+              " headings, " +
+              (body.match(/^\x60{3}mermaid\b/gim)?.length ?? 0) +
+              " Mermaid blocks",
+          );
+        }
       }
     }
     if (ok && name === "read" && typeof args.file_path === "string") {
       const file = args.file_path;
       this.observed.add(file);
-      if (this.output.has(file)) this.inspected.add(file);
+      if (
+        this.output.has(file) &&
+        args.offset === undefined &&
+        args.limit === undefined
+      )
+        this.inspected.add(file);
       if (this.observed.size >= 2) this.evidence = true;
     }
     if (ok && networkAccess(name, args)) this.evidence = true;
-    if (checkRevision !== undefined) {
+    if (checkRevision !== undefined && checkRevision === this.revision) {
       this.checked = checkRevision;
-      this.failed = !ok;
+      const command = String(args.command ?? "").trim();
+      if (ok) this.checksFailed.delete(command);
+      else this.checksFailed.add(command);
+      this.failed = !!this.checksFailed.size;
     }
   }
   get version() {
@@ -397,11 +505,21 @@ export class Delivery {
     )
       return "";
     const author = this.writer;
-    if (this.intent.report && author && !this.offered) {
+    if (
+      this.intent.report &&
+      author &&
+      (this.reviewedWriter !== author ||
+        (this.reviewedRevision !== this.revision &&
+          this.inspected.size < this.output.size &&
+          !stopping))
+    ) {
+      this.reviewedWriter = author;
+      this.reviewedRevision = this.revision;
       this.offered = true;
       return author.valid
         ? this.receipt()
-        : "Writing stopped without a usable receipt. Check existing files before recovery. Do not retry refusals or cancelled work.";
+        : "Writing stopped without a usable receipt. Check existing files before recovery. Do not retry refusals or cancelled work. " +
+            this.receipt();
     }
     if (
       this.intent.report &&

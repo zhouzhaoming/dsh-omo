@@ -130,7 +130,7 @@ export function nativeToolGuide(
     );
   if (names.includes("look_at"))
     lines.push(
-      "Use look_at for delegated media extraction with a goal and a local file_path, file_paths, image_data or image_data_list. This routes to Multimodal-Looker. For a PDF, enable the DSH office skill and use it only if document_render is available.",
+      "Use look_at for delegated media extraction with a goal and a local file_path, file_paths, image_data or image_data_list. This routes to Multimodal-Looker. For PDF and Office files use pages or sheet and range. Rendering requires DSH office and an image-capable route.",
     );
   if (names.includes("read_image"))
     lines.push(

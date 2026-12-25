@@ -76,7 +76,9 @@ export function delegationPolicy(
     has("librarian") &&
       'External evidence (official documentation, public products, releases, remote source, usage examples): use subagent_type="librarian". For broad research split sources or topics across independent Librarians in parallel. Ask for links, dates and supported facts.',
     has("explore") &&
-      'Use subagent_type="explore" for local code paths or selective document discovery. Start with filenames, headings and symbols. Return relevant sections, locations and gaps, not file dumps. Skip local exploration for public-only research.',
+      'Use subagent_type="explore" for local code paths or selective document discovery. Start with filenames, headings and symbols. Have Explore extract Word text and spreadsheet data and return relevant sections, source locations and gaps. Skip local exploration for public-only research.',
+    has("multimodal-looker") &&
+      'Use subagent_type="multimodal-looker" for scanned pages, diagrams, charts and layout. Give it paths and targeted pages or ranges to inspect directly, especially when your model cannot see images. Keep text extraction with the source owner.',
     has("oracle") &&
       "Consult oracle for difficult architecture, debugging or trade-offs when evidence is available. Simple fact collection does not require consultation.",
     categories.length > 0 &&
@@ -113,6 +115,7 @@ export function delegationToolText(
           ...groups,
         ]
       : ["No task categories are enabled."]),
+    "Foreground parallel accepts new jobs. When only some evidence is required, use after:[0] on a sibling to start it after job 0, without waiting for unrelated jobs. Never share unrelated/private evidence or start a final writer before resolving its prerequisites.",
     "For incomplete work or follow-up questions, continue the same direct child with session_id and omit both routes and skills. Use a concise description and detailed instructions with the goal, scope, evidence and acceptance criteria.",
   ].join("\n");
 }

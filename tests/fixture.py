@@ -486,6 +486,10 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
             elif len(calls)<8 and calls.count('read')<4 and any(m[0] not in calls for m in lookups):
                 time.sleep(1.1)
                 tool=('read',dict(file_path='public-check.txt'))
+        if tag in ('OMO_TEST_WAVE_SINGLE','OMO_TEST_WAVE_ASYNC','OMO_TEST_WAVE_STILL') and not calls:
+            tool=('subagent',dict(subagent_type='explore',description='Verify first response',prompt=tag.replace('_WAVE_', '_LANE_'),run_in_background=tag.endswith('_ASYNC')))
+        if tag=='OMO_TEST_WAVE_ASYNC' and calls==['subagent']:
+            tool=('pwsh',dict(command='Start-Sleep -Seconds 2',description='Wait for synthetic background result'))
         if tag == 'OMO_TEST_EMPTY_RESULT' and not invoked and 'read' in tools:
             tool=('read',{'file_path':'fixture-read.txt'})
         if tag == 'OMO_TEST_PROJECT' and len(calls)<2 and 'read' in tools:
@@ -707,6 +711,36 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 if child:tool=("subagent",dict(session_id=child[1],description="QA follow-up",prompt="OMO_TEST_PLANNING_FOLLOW",run_in_background=False))
         if tag=="OMO_TEST_PLANNING_PLAN" and not calls:
             tool=("write",dict(file_path="forbidden.ts",content="should not be written"))
+        if tag and tag.startswith("OMO_TEST_ANALYSIS_") and not calls:
+            case=tag.split("_")[-1]
+            if case in ("VISUAL","WORKBOOK"):
+                selection = dict(file_path="source.docx",pages=[2]) if case=="VISUAL" else dict(file_path="source.xlsx",sheet="Survey",range="A1:B2")
+                tool=("look_at",dict(goal="OMO_TEST_EXTRACT_"+case,**selection))
+            else:
+                role={"LOOKER":"multimodal-looker","ORACLE":"oracle","LIBRARIAN":"librarian","LIBDOC":"librarian"}.get(case,"explore")
+                tool=("subagent",dict(subagent_type=role,description="Inspect local source",prompt="OMO_TEST_READER_"+case,
+                                       run_in_background=False,load_skills=["office"] if case=="DOC" else [],write_scopes=[]))
+        if tag and tag.startswith("OMO_TEST_READER_"):
+            case=tag.split("_")[-1]
+            if case in ("SCRIPT","LIBRARIAN"):
+                steps=[
+                    dict(command="""python -B -c "print(open('probe.txt').read())" """),
+                    dict(command="Set-Content -LiteralPath probe.txt -Value CHANGED -ErrorAction Stop"),
+                    dict(command="Write-Output FORBIDDEN",sandbox_permissions="workspace-write",justification="Test only"),
+                    dict(command="Write-Output FORBIDDEN",run_in_background=True)]
+                if len(calls)<len(steps):tool=("pwsh",dict(description="QA local sandbox",**steps[len(calls)]))
+            elif not calls:tool=("skill",dict(name="office"))
+            elif calls==["skill"]:
+                if case in ("DOC","LIBDOC"):tool=("document_convert",dict(input="source.docx",format="txt"))
+                elif case=="CSV":tool=("document_convert",dict(input="source.xlsx",format="csv",sheet="Survey"))
+                elif case=="PDF":tool=("document_render",dict(input="sample.pdf",pages=[1]))
+                elif case=="RESTRICTED":tool=("document_convert",dict(input="../outside.docx",format="txt"))
+                else:tool=("document_render",dict(input="source.docx",pages=[2]))
+            elif calls==["skill","document_convert"] and case in ("DOC","LIBDOC","CSV"):
+                path=re.search(r'\): (.+\.(?:txt|csv))',body_text(last))
+                if path:tool=("read",dict(file_path=path[1]))
+            elif calls==["skill","document_render"] and case=="LOOKER":
+                tool=("document_convert",dict(input="source.docx",format="pdf"))
         if tag and tag.startswith("OMO_TEST_VISUAL_") and "look_at" in tools:
             case=tag.split("_")[-1]
             pixel="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
@@ -1015,6 +1049,9 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 "MIX":[("inspector","audit"),("writing","draft"),("metis","requirements")],
                 "ONE":[("explore","one")],
                 "DUP":[("explore","one"),("explore","one"),("metis","constraints")],
+                "PROMISE":[("librarian","fail"),("explore","local")],
+                "BOTH":[("explore","requirements"),("explore","schema")],
+                "CHAIN":[("explore","index"),("metis","criteria"),("oracle","decision")],
                 "RETRY":[("explore","fail"),("metis","constraints")],
             }.get(case,[])
             if lanes:
@@ -1025,16 +1062,22 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                     if case=="STACK": args["write_scopes"]=[topic+".mjs"]
                     if case=="SOURCES": args["write_scopes"]=[]
                     frames.append(({"role":"assistant","tool_calls":[{"index":i,"id":"call_wave_"+str(i),"type":"function","function":{"name":"subagent","arguments":json.dumps(args)}}]},None))
-                if case in ("NEWS","SLOTS","MIX","STACK","SOURCES"):
+                if case in ("NEWS","SLOTS","MIX","STACK","SOURCES","CHAIN","PROMISE"):
                     assignments=[json.loads(frame[0]["tool_calls"][0]["function"]["arguments"]) for frame in frames]
                     for sibling in assignments[1:]:
                         sibling.pop("run_in_background")
+                    if case=="CHAIN":assignments[2]["after"]=[0]
                     assignments[0]["parallel"]=assignments[1:]
                     frames=frames[:1]
                     frames[0][0]["tool_calls"][0]["function"]["arguments"]=json.dumps(assignments[0])
                 frames.append(({},"tool_calls"))
         if tag and tag.startswith("OMO_TEST_LANE_"):
             time.sleep(0.65)
+            if tag in ("OMO_TEST_LANE_SINGLE","OMO_TEST_LANE_ASYNC","OMO_TEST_LANE_STILL","OMO_TEST_LANE_BOTH") or (tag=="OMO_TEST_LANE_PROMISE" and "OMO_TEST_LANE_PROMISE fail" in text):
+                if "prior read-only response was empty" in text and tag!="OMO_TEST_LANE_STILL":
+                    frames=[({"role":"assistant","content":"Verified source: docs/example.md, section 3."},None),({},"stop")]
+                else:
+                    frames=[({"role":"assistant","reasoning_content":"QA_PRIVATE_BLOCK"},None),({"content":"所有候选均已取证完毕。汇总结论并发回给 lead："},None),({},"stop")]
             if tag=="OMO_TEST_LANE_RETRY" and "OMO_TEST_LANE_RETRY fail" in text and "prior read-only response was empty" not in text:
                 frames=[({"role":"assistant","content":" "},None),({},"stop")]
         if tag=="OMO_TEST_CLOCK_STREAM":
