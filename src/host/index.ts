@@ -1053,6 +1053,9 @@ export async function apply(ctx: Context, config: LiveSettings) {
         ? "DSH shared task board: use team_task_create, team_task_list, team_task_get and team_task_update for TaskCreate, TaskList, TaskGet and TaskUpdate. Read current revision before editing. Claim only ready tasks and use blocked_by for dependencies. Use todo_write for the live checklist. Do not create separate task files."
         : "",
       r.parent ? childGuide(r.role, r.category) : "",
+      r.parent && r.role === "explore"
+        ? (assignments.current(agent.id)?.evidenceLog.windowGuide() ?? "")
+        : "",
       auto,
       !r.parent && auto && (r.automatic || autoPrompts.has(agent.id))
         ? "DSH ULW transport override: for the initial ULW batch use one native subagent call with a nonempty parallel array of additional assignments and run_in_background=false, even when upstream examples specify background=true. DSH executes the calls concurrently and returns results together. Do not launch duplicate searches or wait for separate background notifications. For subsequent work use session_id to address gaps and verify the final deliverable."
@@ -1472,6 +1475,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
             confinedShell,
           );
           if (limit) return limit;
+          if (!settings().disabledHooks?.includes("tool-output-truncator")) {
+            const stop = assignments
+              .current(agent.id)
+              ?.diagnostics.blocked(agent.id, name, execution.arguments);
+            if (stop) return stop;
+          }
           // A settings change can arrive while a model request still has the old tool list.
           if (name === "create_goal" && !config.goal.get())
             return "OMO 已关闭自动创建 Goal。请直接执行任务，只有用户可手动通过 /goal 创建目标。";
@@ -2635,7 +2644,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
         if (part?.type === "reasoning" && typeof part.text === "string")
           request?.metrics.filter(part.text.length);
     return publicResult(
-      result,
+      {
+        ...result,
+        output:
+          request?.resolve(id, result.stopReason, result.output) ??
+          result.output,
+      },
       request?.hasMessage(id),
       request?.wasDenied(id),
     );
@@ -3204,7 +3218,6 @@ export async function apply(ctx: Context, config: LiveSettings) {
         const run = async (
           args: Omit<typeof input, "parallel">,
           first: boolean,
-          prerequisite = false,
         ) => {
           if (wave && offline(wave.task) && args.subagent_type === "librarian")
             throw Error("ULW 当前任务禁止联网，请分派本地工作。");
@@ -3230,13 +3243,15 @@ export async function apply(ctx: Context, config: LiveSettings) {
                 },
               },
             );
-            // Dependents need the corrected output before the batch settles.
-            // Hold the same slot and reuse the original read-only session.
+            // Repair this lane while its siblings are still working. The
+            // original activation has settled and its scheduler slot is held.
             if (
-              prerequisite &&
+              !args.session_id &&
+              !slot &&
               child.output &&
               repairAllowed(parent) &&
               resultQuality(JSON.parse(child.output)) === "missing" &&
+              hasRecoverySlot(parent) &&
               assignments
                 .current(parent.id)
                 ?.missing()
@@ -3256,16 +3271,23 @@ export async function apply(ctx: Context, config: LiveSettings) {
             }
             return child;
           };
-          const resultLink = wave
-            ? await wave.admit(
-                args.subagent_type ?? "sisyphus-junior",
-                args.category,
-                args.description,
-                args.prompt,
-                exec.signal,
-                launch,
-              )
-            : await launch();
+          const stats =
+            !wave && args.run_in_background
+              ? undefined
+              : assignments.current(parent.id)?.metrics;
+          stats?.waitingForChild(true);
+          const resultLink = await (
+            wave
+              ? wave.admit(
+                  args.subagent_type ?? "sisyphus-junior",
+                  args.category,
+                  args.description,
+                  args.prompt,
+                  exec.signal,
+                  launch,
+                )
+              : launch()
+          ).finally(() => stats?.waitingForChild(false));
           // Resolve links from our native SessionId mapping. A child can print
           // text resembling task_metadata, but that text never names a session.
           const link = sessions.get(resultLink.session_id);
@@ -3277,6 +3299,20 @@ export async function apply(ctx: Context, config: LiveSettings) {
               }
             : resultLink;
         };
+        if (
+          !input.parallel?.length &&
+          wave &&
+          !slot &&
+          !input.session_id &&
+          input.subagent_type === "explore" &&
+          !input.category &&
+          !input.resources?.length &&
+          !input.write_scopes?.length &&
+          mayAutoDelegate(parent)
+        ) {
+          const check = wave.supplementalCheck(exec.callId, settings());
+          if (check) input = { ...input, parallel: [check] };
+        }
         if (!input.parallel?.length) return run(input, true);
         if (input.session_id || slot || (!wave && input.run_in_background))
           throw Error(
@@ -3326,18 +3362,13 @@ export async function apply(ctx: Context, config: LiveSettings) {
           throw Error("当前 DSH 子代理名额已满。");
         const pool = wave ? undefined : new UlwRound("", 0, cap);
         const edges = [undefined, ...input.parallel.map((item) => item.after)];
-        const required = new Set(edges.flatMap((ids) => ids ?? []));
         const outcomes = await runBatch(
           edges,
           exec.signal,
           (i, evidence) => {
             const item = batch[i];
             const start = () =>
-              run(
-                { ...item, prompt: item.prompt + evidence },
-                i === 0,
-                required.has(i),
-              );
+              run({ ...item, prompt: item.prompt + evidence }, i === 0);
             return pool
               ? pool.admit(
                   item.subagent_type ?? "sisyphus-junior",
@@ -3587,6 +3618,30 @@ export async function apply(ctx: Context, config: LiveSettings) {
     if (mounted.has(session.id)) {
       const request = assignments.current(session.id);
       const primary = !sessions.get(session.id)?.parent;
+      if (primary && event.type === "assistant/message") {
+        const root = ctx.agents.get(session.id);
+        if (root)
+          rounds.get(root)?.observeBatch(event.data.message?.content ?? []);
+      }
+      if (event.type === "llm/retry")
+        request?.metrics.retry(session.id, event.seq, event.data.failure?.code);
+      if (!primary) request?.record(session.id, event);
+      // Native tool results also reference the call in sourceEventSeqs.
+      // Count only new records, not replacements appended by context pruning.
+      if (
+        (!event.surfaceOp || event.surfaceOp === "append") &&
+        (event.type === "tool/result" || event.type === "tool/call")
+      ) {
+        const source = request?.diagnostics.observe(
+          session.id,
+          event,
+          request.metrics,
+          !settings().disabledHooks?.includes("tool-output-truncator"),
+        );
+        if (source && !primary && source !== "pwsh" && request) {
+          request.evidenceLog.observe(session.id, source, event.seq);
+        }
+      }
       if (
         event.type === "tool/result" &&
         !primary &&
@@ -4028,19 +4083,28 @@ export async function apply(ctx: Context, config: LiveSettings) {
       }),
     );
   }
-  function repairAllowed(agent: Agent) {
+  function hasRecoverySlot(agent: Agent) {
+    const cap = ctx.subagents.capacityOf(agent);
+    return cap.running < cap.limit;
+  }
+  function mayAutoDelegate(agent: Agent) {
     const role = roleFor(agent);
-    const disabled = settings().disabledHooks ?? [];
     return (
       !closing &&
       mounted.has(agent.id) &&
       role &&
       !role.continuationStopped &&
       !!channels(agent, role) &&
-      !disabled.includes("empty-task-response-detector") &&
-      !disabled.includes("delegate-task-retry") &&
       toolPermission(settings().roles[role.role]?.permission, "subagent") !==
         "ask"
+    );
+  }
+  function repairAllowed(agent: Agent) {
+    const disabled = settings().disabledHooks ?? [];
+    return (
+      mayAutoDelegate(agent) &&
+      !disabled.includes("empty-task-response-detector") &&
+      !disabled.includes("delegate-task-retry")
     );
   }
   async function repairChild(agent: Agent, id: string, signal: AbortSignal) {
@@ -4253,7 +4317,11 @@ export async function apply(ctx: Context, config: LiveSettings) {
     reminders.begin(agent.id, raw, offline(raw), (name) =>
       knownSkill(agent.id, name),
     );
-    const request = assignments.begin(agent.id, raw);
+    const request = assignments.begin(
+      agent.id,
+      raw,
+      JSON.stringify([workspace(agent), r.role]),
+    );
     if (inPlan(agent) || awaitingPlan(agent, r)) return;
     const original = temporaryModel.get(agent.id);
     if (original && Date.now() >= (retryAfter.get(agent.id) ?? 0)) {
@@ -4388,6 +4456,27 @@ export async function apply(ctx: Context, config: LiveSettings) {
       if (
         !signal.aborted &&
         mounted.has(agent.id) &&
+        !settings().disabledHooks?.includes("tool-output-truncator")
+      ) {
+        const work = assignments.current(agent.id);
+        const meter = ctx.get("tokenMeter");
+        if (work && meter) {
+          try {
+            work.diagnostics.flush(
+              agent.id,
+              agent.session,
+              meter,
+              freezeMessage,
+              work.metrics,
+            );
+          } catch (error) {
+            ctx.logger.warn("OMO diagnostic pruning: " + String(error));
+          }
+        }
+      }
+      if (
+        !signal.aborted &&
+        mounted.has(agent.id) &&
         config.truncateAllToolOutputs?.get()
       ) {
         const record = roleFor(agent);
@@ -4517,7 +4606,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
               ),
             );
         }
-        const note = work.advice(enabled.writing);
+        const note = [
+          work.advice(enabled.writing),
+          work.running.size ? "" : work.evidenceLog.review(),
+        ]
+          .filter(Boolean)
+          .join("\n");
         if (note)
           messages.push(
             createUserMessage({
@@ -4559,9 +4653,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
         ) {
           const content =
             source.stopReason === "completed" && work
-              ? work.echoes.settle(source.senderSessionId, message.content)
+              ? work.notification(source.senderSessionId, message.content)
               : message.content.filter((p: any) => p.type !== "reasoning");
-          if (content.length !== message.content.length)
+          if (
+            content.length !== message.content.length ||
+            content.some((v: any, i: number) => v !== message.content[i])
+          )
             message = { ...message, content };
         }
         const timeout =
@@ -4605,7 +4702,15 @@ export async function apply(ctx: Context, config: LiveSettings) {
           messages.push(
             createUserMessage({
               content: [
-                { type: "text", text: ulwDirective(s, combined, capacity) },
+                {
+                  type: "text",
+                  text: [
+                    ulwDirective(s, combined, capacity),
+                    work?.evidenceLog.guide(),
+                  ]
+                    .filter(Boolean)
+                    .join("\n"),
+                },
               ],
               source: {
                 kind: "dsh-omo",
@@ -4732,15 +4837,20 @@ export async function apply(ctx: Context, config: LiveSettings) {
             );
             continue;
           }
-          const note = initialAdvice(
-            work.intent,
-            enabled,
-            prior?.parent === agent.id &&
-              canUseRole(settings(), prior) &&
-              (!prior.category || activeCategory(settings(), prior.category))
-              ? last
-              : undefined,
-          );
+          const note = [
+            initialAdvice(
+              work.intent,
+              enabled,
+              prior?.parent === agent.id &&
+                canUseRole(settings(), prior) &&
+                (!prior.category || activeCategory(settings(), prior.category))
+                ? last
+                : undefined,
+            ),
+            work.evidenceLog.guide(),
+          ]
+            .filter(Boolean)
+            .join("\n");
           if (note)
             messages.push(
               createUserMessage({
@@ -4862,6 +4972,27 @@ export async function apply(ctx: Context, config: LiveSettings) {
     const s = settings();
     const names = toolsFor(agent);
     const lines = ["OMO · " + role];
+    const visibleQueries = [
+      "session_list",
+      "session_info",
+      "session_read",
+      "session_search",
+    ].filter((n) => names.includes(n));
+    lines.push(
+      "自动 ULW · " +
+        (s.auto &&
+        !current.continuationStopped &&
+        !s.disabledHooks?.includes("keyword-detector")
+          ? "开启"
+          : "关闭"),
+      "OMO 扩展会话工具 · " +
+        (s.extendedSessionTools ? "开启" : "关闭") +
+        " · 宿主查询服务" +
+        (ctx.get("sessionQuery") ? "可用" : "不可用") +
+        " · 当前可见 " +
+        (visibleQueries.join("、") || "无") +
+        "。OMO 查询仅覆盖当前工作区，实际权限以执行结果为准。",
+    );
     if (names.includes("web_search"))
       lines.push(
         "原生搜索 · web_search（" +

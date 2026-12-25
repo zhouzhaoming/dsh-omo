@@ -19,10 +19,10 @@ export function sessionTool(
       (
         {
           session_list:
-            "List recent main sessions. Optional from_date and to_date in ISO format.",
+            "List main sessions. For a history review pass by_activity=true with dates, including old sessions with new turns. Follow next_after_id until null even on empty pages. Only this workspace. Use session_read to verify outcomes.",
           session_info: "Get session status, turn counts and activity dates.",
           session_read:
-            "Read user-facing messages. Optionally include todos and tool names.",
+            "Read user-facing messages. Use from_seq and to_seq to verify a specific indexed range. Optionally include todos and tool names.",
           session_search:
             "Search user-facing messages for a literal query, optionally within one session.",
         } as Record<string, string>
@@ -47,10 +47,25 @@ export function sessionTool(
             case_sensitive: { type: "boolean" as const },
           }
         : {}),
+      from_date: {
+        type: "string",
+        description: "Inclusive ISO timestamp with timezone",
+      },
+      to_date: {
+        type: "string",
+        description: "Inclusive ISO timestamp with timezone",
+      },
       ...(name === "session_list"
         ? {
-            from_date: { type: "string" as const },
-            to_date: { type: "string" as const },
+            by_activity: {
+              type: "boolean" as const,
+              description:
+                "Scan activity excluding this task. Defaults to legacy creation-date filtering.",
+            },
+            after_id: {
+              type: "string" as const,
+              description: "Activity page cursor, next_after_id",
+            },
             project_path: { type: "string" as const },
           }
         : {}),
@@ -59,6 +74,18 @@ export function sessionTool(
             include_todos: { type: "boolean" as const },
             include_transcript: { type: "boolean" as const },
             from_end: { type: "boolean" as const },
+            from_seq: {
+              type: "integer" as const,
+              description: "First event sequence, inclusive",
+            },
+            to_seq: {
+              type: "integer" as const,
+              description: "Last event sequence, inclusive",
+            },
+            offset: {
+              type: "integer" as const,
+              description: "Skip messages from the selected end.",
+            },
           }
         : {}),
       limit: { type: "integer", description: "Maximum number of rows, 1–200." },

@@ -75,8 +75,9 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     );
     assert.equal(kids.filter((k) => k.turns === 2).length, 1, key);
     assert.ok(
-      (JSON.stringify(messages).match(/Verified source: docs\/example.md/g)
-        ?.length ?? 0) === (key === "STILL" ? 0 : 1),
+      (JSON.stringify([messages, get("tool/result")]).match(
+        /Verified source: docs\/example.md/g,
+      )?.length ?? 0) === (key === "STILL" ? 0 : 1),
       key,
     );
     if (key !== "PROMISE") {
@@ -91,9 +92,47 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
       [2, 2],
     );
     assert.equal(
-      JSON.stringify(messages).match(/Verified source: docs\/example.md/g)
-        ?.length,
+      JSON.stringify([messages, get("tool/result")]).match(
+        /Verified source: docs\/example.md/g,
+      )?.length,
       2,
+    );
+  }
+  if (key === "DELTA") {
+    assert.deepEqual(
+      details.map((x) => x.role),
+      ["explore", "explore"],
+    );
+    assert.equal(peak, 2);
+    assert.equal(get("tool/call").length, 1);
+    assert.ok(
+      kids.some((x) =>
+        JSON.stringify(x.get("user/message")).includes("missing dates"),
+      ),
+    );
+  }
+  if (key === "FOLD") {
+    assert.equal(kids.length, 2);
+    for (const child of kids) {
+      const rows = child.get("tool/result");
+      assert.equal(rows.length, 2);
+      const [original, view] = rows.map((x) => x.message);
+      assert.equal(original.id, view.id);
+      assert.equal(child.get("compaction/prune").length, 1);
+      assert.ok(original.content[0].text.length > 15000);
+      assert.match(view.content[0].text, /JSON excerpts/);
+      assert.equal(view.content[0].text.match(/QA_INDEX/g)?.length, 10);
+      assert.ok(
+        view.content[0].text.length < original.content[0].text.length / 2,
+      );
+    }
+  }
+  if (key === "PROMISE") {
+    const recovered = kids.find((x) => x.turns === 2);
+    const slow = kids.find((x) => x.turns === 1);
+    assert.ok(
+      recovered.end < slow.end,
+      "missing report should recover before the slow sibling finishes",
     );
   }
   if (key === "CHAIN") {
@@ -176,6 +215,20 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     assert.ok(
       kids.every((r) => roles[r.h.id].workScope.write_scopes.length === 0),
     );
+  } else if (key === "HISTORY") {
+    assert.equal(kids.length, 4);
+    assert.ok(details.every((r) => r.role === "explore"));
+    for (const name of ["工作日志", "Codex", "OpenCode", "DSH"]) {
+      assert.equal(
+        details.filter((r) => r.label.includes(name + "取材")).length,
+        1,
+      );
+    }
+    assert.ok(peak >= 2);
+    assert.match(
+      JSON.stringify(messages),
+      /Reference instant for relative dates/,
+    );
   } else if (["NEWS", "GAP"].includes(key)) {
     assert.equal(kids.length, 4);
     assert.ok(
@@ -208,7 +261,17 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
   } else if (key === "RETRY") {
     assert.equal(kids.length, 2);
     assert.deepEqual(details.map((r) => r.turns).sort(), [1, 2]);
-    assert.ok(links.some((l) => l.findings === "OMO_SMOKE"));
+    const repaired = kids.find((k) => k.turns === 2);
+    assert.ok(
+      links.some(
+        (l) => l.session_id === repaired.h.id && l.findings === "OMO_SMOKE",
+      ) ||
+        get("tool/result").some(
+          (r) =>
+            JSON.stringify(r).includes(repaired.h.id) &&
+            JSON.stringify(r).includes("OMO_SMOKE"),
+        ),
+    );
   } else if (key === "DUP") {
     assert.equal(kids.length, 2);
     assert.ok(
@@ -224,9 +287,12 @@ assert.deepEqual(Object.keys(summary).sort(), [
   "ASYNC",
   "BOTH",
   "CHAIN",
+  "DELTA",
   "DUP",
   "EMPTY",
+  "FOLD",
   "GAP",
+  "HISTORY",
   "MIX",
   "NEWS",
   "OFF",

@@ -119,8 +119,8 @@ export class Assignments {
     const a = this.active.get(id);
     return a?.category === "writing" && !!a.request?.automaticWriter;
   }
-  begin(id: string, text: string) {
-    const request = new Delivery(text);
+  begin(id: string, text: string, scopeKey = "") {
+    const request = new Delivery(text, this.requests.get(id), scopeKey);
     this.requests.set(id, request);
     return request;
   }
@@ -274,7 +274,7 @@ export class Assignments {
     if (!a || a.started || a.parent !== event.parentSessionId) return false;
     a.started = true;
     a.runId = event.runId;
-    a.request?.start(a.id);
+    a.request?.start(a.id, a.role, a.category, a.recovery);
     return true;
   }
   abortReservation(a: Assignment) {

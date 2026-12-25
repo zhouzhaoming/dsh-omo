@@ -151,13 +151,19 @@ book.save("source.xlsx")
     } else {
       'MATCH','STOP','LIMIT','TIMEOUT','LIVE','DEFAULT','OFF','READONLY','DENY','NATIVE','ALLOW','REJECT','BAD','PATTERN','HOOK','TEARDOWN','DISABLED'
     }
-    if($Suite -eq 'wave' -and -not $Only){$cases += @('STACK','SOURCES','PROMISE','CHAIN','SINGLE','ASYNC','STILL','BOTH')}
+    if($Suite -eq 'wave' -and -not $Only){$cases += @('HISTORY','STACK','SOURCES','PROMISE','CHAIN','SINGLE','ASYNC','STILL','BOTH','DELTA','FOLD')}
     foreach($case in $cases) {
       if($Suite -eq 'wave'){
+        if($case -eq 'FOLD'){
+          $item='{"title":"QA_INDEX","data":"' + ('x' * 1900) + '"}'
+          Set-Content -LiteralPath (Join-Path $work 'long-lines.jsonl') -Value (@($item)*10) -Encoding utf8
+        }
         $prompt=switch($case){
           {$_ -in 'SINGLE','ASYNC','STILL'} {'排查本地资料来源'}
           'STACK' {'ulw 按已确认接口并行开发前后端及独立契约测试，统一做集成验证。'}
           'SOURCES' {'ulw 从本地项目筛选文档并独立查证官方资料。'}
+          'DELTA' {'ulw 我补一个消息来源，重要事项汇总目录。'}
+          'HISTORY' {'ulw 总结最近 7 个工作日的工作内容，按每日日志、OpenCode 会话、Codex 会话、DeepSeek Harness 会话四个来源分别核对。'}
           'GAP' {'ulw 深度检索今日AI热点新闻'}
           'EMPTY' {'ulw 全面分析当前项目的代码架构'}
           'NEWS' {'帮我深度检索，获取今日AI热点新闻，并放到桌面 ulw'}

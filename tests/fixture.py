@@ -488,6 +488,8 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 tool=('read',dict(file_path='public-check.txt'))
         if tag in ('OMO_TEST_WAVE_SINGLE','OMO_TEST_WAVE_ASYNC','OMO_TEST_WAVE_STILL') and not calls:
             tool=('subagent',dict(subagent_type='explore',description='Verify first response',prompt=tag.replace('_WAVE_', '_LANE_'),run_in_background=tag.endswith('_ASYNC')))
+        if tag=='OMO_TEST_LANE_FOLD' and not calls:
+            tool=('grep',{'path':'long-lines.jsonl','pattern':'"title":'})
         if tag=='OMO_TEST_WAVE_ASYNC' and calls==['subagent']:
             tool=('pwsh',dict(command='Start-Sleep -Seconds 2',description='Wait for synthetic background result'))
         if tag == 'OMO_TEST_EMPTY_RESULT' and not invoked and 'read' in tools:
@@ -1043,11 +1045,13 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
             lanes={
                 "STACK":[("visual-engineering","client"),("deep","service"),("quick","contract")],
                 "SOURCES":[("explore","local material"),("librarian","public specs")],
+                "FOLD":[("explore","index"),("explore","coverage")],
                 "NEWS":[("librarian",k) for k in ("产品发布","开源论文","产业新闻","政策动态")],
                 "ARCH":[("explore","模块依赖"),("explore","测试缺口"),("oracle","架构决策"),("metis","验收条件")],
                 "SLOTS":[("explore","module"+str(i)) for i in range(5)],
                 "MIX":[("inspector","audit"),("writing","draft"),("metis","requirements")],
                 "ONE":[("explore","one")],
+                "DELTA":[("explore","new events")],
                 "DUP":[("explore","one"),("explore","one"),("metis","constraints")],
                 "PROMISE":[("librarian","fail"),("explore","local")],
                 "BOTH":[("explore","requirements"),("explore","schema")],
@@ -1072,12 +1076,12 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                     frames[0][0]["tool_calls"][0]["function"]["arguments"]=json.dumps(assignments[0])
                 frames.append(({},"tool_calls"))
         if tag and tag.startswith("OMO_TEST_LANE_"):
-            time.sleep(0.65)
+            time.sleep(3.25 if tag=="OMO_TEST_LANE_PROMISE" and "OMO_TEST_LANE_PROMISE local" in text else 0.65)
             if tag in ("OMO_TEST_LANE_SINGLE","OMO_TEST_LANE_ASYNC","OMO_TEST_LANE_STILL","OMO_TEST_LANE_BOTH") or (tag=="OMO_TEST_LANE_PROMISE" and "OMO_TEST_LANE_PROMISE fail" in text):
                 if "prior read-only response was empty" in text and tag!="OMO_TEST_LANE_STILL":
                     frames=[({"role":"assistant","content":"Verified source: docs/example.md, section 3."},None),({},"stop")]
                 else:
-                    frames=[({"role":"assistant","reasoning_content":"QA_PRIVATE_BLOCK"},None),({"content":"所有候选均已取证完毕。汇总结论并发回给 lead："},None),({},"stop")]
+                    frames=[({"role":"assistant","reasoning_content":"QA_PRIVATE_BLOCK"},None),({"content":"我已掌握全部所需数据。正在将结果发送给负责人："},None),({},"stop")]
             if tag=="OMO_TEST_LANE_RETRY" and "OMO_TEST_LANE_RETRY fail" in text and "prior read-only response was empty" not in text:
                 frames=[({"role":"assistant","content":" "},None),({},"stop")]
         if tag=="OMO_TEST_CLOCK_STREAM":

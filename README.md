@@ -4,7 +4,13 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.8.1](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.1)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.1/dsh-omo-0.8.1.tgz) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**已发布版本 [0.8.2](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.2)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.2/dsh-omo-0.8.2.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+
+## 0.8.2 成果交接与检索
+
+- 只读子代理在正式回答后收到后台作业成功通知，若最后一句只确认原结论，OMO 会复用同次委派的正文。正常结束却只承诺提交时，可在原会话补交一次。失败、取消和拒绝不会触发自动补交。
+- 在 DSH 支持上下文裁剪时，合并同一条 PowerShell 输出中重复的受限语言诊断。长 JSON 搜索结果保留命中位置，可重复同一查询查看原始行。原始事件仍保留在 DSH 中。
+- 追加本地资料时，ULW 优先并行提取新增内容和核对覆盖范围。输入 `/omo stats` 查看各分支用量、耗时和补交情况。输入 `/omo status` 核对会话查询入口及范围。
 
 ## 0.8.1 编排优化
 
@@ -60,7 +66,7 @@ Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimod
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.1/dsh-omo-0.8.1.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.2/dsh-omo-0.8.2.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open
@@ -79,19 +85,63 @@ dsh --profile $profileName --no-open
 
 辅助角色按需唤醒。Explore 查本地代码，Librarian 查外部资料，Oracle 评估方案，Multimodal-Looker 看图，Metis 分析需求，Momus 审查草稿。按分类委派时由 Sisyphus-Junior 执行。辅助角色默认不出现在主智能体列表里。
 
+## 常用指令
+
+在 DSH **主会话的消息输入框**里发送，每次一条。任务开始前用 `/omo status` 检查能用哪些工具，完成后用 `/omo stats` 看这次任务花了多少时间和 Token。
+
+### 查询状态与用量
+
+| 指令 | 返回内容 |
+| --- | --- |
+| `/omo` | 只显示当前主角色标识，如 `sisyphus`。显示 `off` 表示当前会话已关闭 OMO |
+| `/omo status` | 显示当前角色、原生搜索入口、MCP 来源与可用工具、OMO 提供和复用的 DSH 技能 |
+| `/omo stats` | 显示当前会话最近一次 OMO 请求的耗时、峰值并发、主代理与子代理各自的 Token 用量、有效回报、自动补交和重复读取次数等 |
+
+统计只保存在本机内存中。新会话或重载插件后若看到「本会话暂无 OMO 运行统计」，先用 OMO 完成一项任务，再在同一会话查询。详见[如何读懂统计结果](docs/configuration.md#如何读懂统计结果)。
+
+### 切换主角色与停止接续
+
+等当前任务结束后再切换角色。切换只影响当前会话，不改变新会话的默认角色。
+
+| 指令 | 用途 |
+| --- | --- |
+| `/omo sisyphus` | 开启或切回西西弗斯，协调分工、汇总结果 |
+| `/omo hephaestus` | 切换到赫淮斯托斯，实施并验证代码改动 |
+| `/omo prometheus` | 切换到普罗米修斯，进入 DSH 原生计划模式 |
+| `/omo atlas` | 切换到阿特拉斯，按当前会话已批准的计划执行。切换本身不会启动任务 |
+| `/stop-continuation` | 保留当前角色，停止 OMO 自动接续。只处理 OMO 启动的团队和目标 |
+| `/omo off` | 关闭当前会话的 OMO，恢复 DSH 原生模型。可用 `/omo sisyphus` 重新开启 |
+
+### 指定子代理与分类
+
+启用 OMO 后，用 `/omo-wake 角色标识 任务` 点名辅助智能体，或用 `/omo-task 分类标识 任务` 让 Sisyphus-Junior 按分类执行。也可以在消息开头用 `@角色`。在 DSH「任务管理」中查看子会话和结果。
+
 | 你想做的事 | 在会话里输入 |
 | --- | --- |
-| 检索文档 | `@librarian 查找这个库的迁移指南，给出来源` |
+| 查本地代码 | `@explore 找出登录接口的调用链和相关测试` |
+| 查外部资料 | `@librarian 查找这个库的迁移指南，给出来源` |
 | 指定评审人 | `/omo-wake oracle 评审这个改动的兼容性风险` |
-| 按分类分派 | `/omo-task quick 修正拼写并验证相关测试` |
+| 按快速响应分类分派 | `/omo-task quick 修正拼写并验证相关测试` |
+| 按写作分类分派 | `/omo-task writing 根据 notes.md 整理一份 report.md` |
 | 并行调查 | `ulw 分别核对本地调用链、上游接口和回归测试，汇总修改建议` |
-| 持续跟进 | `/goal 修复失败的测试并逐项报告结果` |
-| 停止插件自动接续 | `/stop-continuation` |
-| 退出当前会话的 OMO | `/omo off` 或在选择器里选择「关闭 OMO」 |
+
+内置分类标识为 `visual-engineering`、`ultrabrain`、`deep`、`artistry`、`quick`、`unspecified-low`、`unspecified-high` 和 `writing`。自定义角色或分类使用新建时填写的标识。
 
 **ULW 并行规则**　`ulw` 或 `ultrawork` 触发后，主智能体按任务拆分工作。进入执行阶段后至少需要两个不同的原生子会话，可以有更多，也可以多个子会话使用同一角色。并发、递归深度和权限由 DSH 控制。无法满足下限时会报告原因。每个子会话单独消耗模型用量。
 
-**计划与目标**　批准 Plan 后恢复规划前的执行角色、模型和推理等级。要求修改、手动退出和 `@plan` 咨询都不会授权执行。Atlas 只接受当前会话的有效审批。目标的暂停、恢复和轮次由 DSH 的 `/goal` 管理。详见[运行机制](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/architecture.md)。
+### 工作流与 DSH 原生指令
+
+| 在会话里输入 | 用途 |
+| --- | --- |
+| `/handoff 整理目前进展和待验证项` | 整理交接摘要，方便在新会话接着做 |
+| `/refactor 拆分登录模块并保留现有接口` | 分析重构范围、实施改动并验证 |
+| `/remove-ai-slops` | 检查并清理当前分支的冗余代码，可能修改文件 |
+| `/hyperplan 设计数据迁移方案` | 通过团队交叉评审制定方案，需要启用团队模式且 DSH 提供团队工具 |
+| `/plan 规划登录模块重构`、`/plan off` | DSH 原生计划模式。前者启动规划，后者退出规划。退出不代表批准 |
+| `/goal 修复失败的测试并逐项报告结果` | 手动创建 DSH 原生目标，即使关闭了 OMO 的「自动创建 Goal」也可使用 |
+| `/goal`、`/goal pause`、`/goal resume`、`/goal clear` | 分别查看、暂停、恢复、清除当前目标 |
+
+批准 Plan 后恢复规划前的执行角色、模型和推理等级。要求修改、手动退出和 `@plan` 咨询都不会授权执行。Atlas 只接受当前会话的有效审批。详见[使用 DSH 原生计划与目标](docs/configuration.md#使用-dsh-原生计划与目标)。
 
 ## 模型、分类和提示词
 
@@ -104,7 +154,7 @@ dsh --profile $profileName --no-open
 
 启用后，支持 MCP 管理器的 DSH 会注册缺失的 `websearch`、`context7` 和 `grep_app`。优先沿用已配置的同名服务及已识别的别名。LSP 和 Playwright 按需启动，需要相应的本地依赖。默认提供 11 项技能及 `git-master` 兼容别名，通过 DSH 技能服务按需加载。仅扫描文件目录的工具可能看不到这些注册项。
 
-- **检索返回 401**　先用 `/omo status` 确认失败的是搜索工具还是聊天模型。检查 DSH 对应服务的提供商和凭据。搜索失败的请求不会被自动转发到另一家服务。限流或网络故障的处理见[配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md)。
+- **检索返回 401**　先从失败记录确认报错的是搜索工具还是聊天模型。用 `/omo status` 核对搜索入口和 MCP 来源，再检查对应服务的提供商和凭据。搜索失败的请求不会被自动转发到另一家服务。限流或网络故障的处理见[配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md)。
 - **关闭与卸载**　取消固定只隐藏入口。关闭 OMO 只影响当前会话。全局停用请在 DSH 插件管理中禁用并重载。已有 MCP、凭据、技能文件和会话记录保留。
 - **从旧版升级**　自 0.7.15 起，文件计划和 `/ulw-execute` 已退出执行流程。旧文件保持原样。将需要继续执行的内容交给 DSH Plan 重新审批，并检查自定义提示词中的旧命令。插件配置遵循 DSH 标准，无需创建 OmO 目录。
 

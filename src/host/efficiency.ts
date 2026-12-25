@@ -5,11 +5,50 @@ type Usage = {
   outputTokens?: number;
   cacheReadTokens?: number;
 };
-const totals = () => ({ input: 0, output: 0, cache: 0 });
-type Totals = ReturnType<typeof totals>;
-function format(t: Totals) {
-  return "输入 " + t.input + "，输出 " + t.output + "，缓存读取 " + t.cache;
+const totals = (): Usage => ({});
+function format(t: Usage) {
+  if (!Object.keys(t).length) return "未上报";
+  return (
+    "输入 " +
+    (t.inputTokens ?? "未上报") +
+    "，输出 " +
+    (t.outputTokens ?? "未上报") +
+    "，缓存读取 " +
+    (t.cacheReadTokens ?? "未上报")
+  );
 }
+function add(t: Usage, u: Usage) {
+  for (const key of [
+    "inputTokens",
+    "outputTokens",
+    "cacheReadTokens",
+  ] as const) {
+    const value = u[key];
+    if (value !== undefined && Number.isFinite(value))
+      t[key] = (t[key] ?? 0) + value;
+  }
+}
+const lane = (number: number, role: string) => ({
+  label:
+    "#" +
+    number +
+    " " +
+    (/^[a-z][a-z0-9-]{0,31}$/.test(role) ? role : "子代理"),
+  since: 0,
+  elapsed: 0,
+  active: false,
+  usage: totals(),
+  again: totals(),
+  runs: 0,
+  retries: 0,
+  restored: false,
+  chars: 0,
+  errors: 0,
+  removed: 0,
+  timedOut: 0,
+  first: undefined as Quality | undefined,
+});
+type Lane = ReturnType<typeof lane>;
 
 // Lifetime is the current DSH request. No prompt text, commands or paths in
 // the statistics output. Replayed events must not count as new inference.
@@ -32,9 +71,59 @@ export class Efficiency {
   private reused = 0;
   private compacted = 0;
   private trimmed = 0;
-  start(count: number) {
+  private lanes = new Map<string, Lane>();
+  private retried = new Map<string, number>();
+  private retries = 0;
+  private emptyRetries = 0;
+  private restores = 0;
+  private removed = 0;
+  private waited = 0;
+  private waiting?: number;
+  private calls = 0;
+  waitingForChild(start: boolean) {
+    if (start) {
+      if (!this.calls++) this.waiting = Date.now();
+    } else if (this.calls && !--this.calls && this.waiting !== undefined) {
+      this.waited += Date.now() - this.waiting;
+      this.waiting = undefined;
+    }
+  }
+  start(count: number, id?: string, role = "", recovery = false) {
     this.first ??= Date.now();
     this.high = Math.max(this.high, count);
+    if (!id) return;
+    const l = this.lanes.get(id) ?? lane(this.lanes.size + 1, role);
+    l.since = Date.now();
+    l.active = true;
+    l.runs++;
+    if (recovery) this.fixes++;
+    this.lanes.set(id, l);
+  }
+  restore(id: string) {
+    this.restores++;
+    const l = this.lanes.get(id);
+    if (l) l.restored = true;
+  }
+  retry(id: string, seq: number, code?: string) {
+    if (!Number.isFinite(seq) || (this.retried.get(id) ?? -1) >= seq) return;
+    this.retried.set(id, seq);
+    this.retries++;
+    if (code === "EMPTY_RESPONSE") this.emptyRetries++;
+    const l = this.lanes.get(id);
+    if (l) l.retries++;
+  }
+  shrink(id: string, removed: number) {
+    this.removed += removed;
+    const l = this.lanes.get(id);
+    if (l) l.removed += removed;
+  }
+  result(id: string, chars: number, error: boolean, timeout: boolean) {
+    const l = this.lanes.get(id);
+    if (l) {
+      l.chars += chars;
+      if (error) l.errors++;
+      if (timeout) l.timedOut++;
+    }
   }
   finish(id: string, status: Quality, running: number, writer: boolean) {
     if (!running) this.waveEnded ??= Date.now();
@@ -43,10 +132,13 @@ export class Efficiency {
       this.post = 0;
     }
     this.final.set(id, status);
+    const l = this.lanes.get(id);
+    if (l && l.active) {
+      l.elapsed += Date.now() - l.since;
+      l.active = false;
+      l.first ??= status;
+    }
     if (status === "missing") this.missing++;
-  }
-  recovery() {
-    this.fixes++;
   }
   reuse(skill: boolean, count: number) {
     if (skill) this.reused++;
@@ -60,9 +152,12 @@ export class Efficiency {
       return;
     this.seq.set(id, seq);
     const t = parent ? this.usage.parent : this.usage.children;
-    t.input += usage.inputTokens ?? 0;
-    t.output += usage.outputTokens ?? 0;
-    t.cache += usage.cacheReadTokens ?? 0;
+    add(t, usage);
+    const l = this.lanes.get(id);
+    if (l) {
+      add(l.usage, usage);
+      if (l.runs > 1) add(l.again, usage);
+    }
   }
   tool(name: string, args: Record<string, unknown>, ok: boolean) {
     this.tools++;
@@ -91,6 +186,20 @@ export class Efficiency {
     const delivered = [...this.final.values()].filter(
       (x) => x === "delivered",
     ).length;
+    const lanes = [...this.lanes];
+    const elapsed = (l: Lane) =>
+      l.elapsed + (l.active ? Date.now() - l.since : 0);
+    const slowest = lanes.reduce<Lane | undefined>(
+      (prev, [, l]) => (!prev || elapsed(l) > elapsed(prev) ? l : prev),
+      undefined,
+    );
+    const status = {
+      delivered: "已交付",
+      missing: "缺交",
+      partial: "部分",
+      failed: "失败或取消",
+      blocked: "受阻",
+    };
     return [
       "OMO · 最近一次请求（本机内存统计）",
       "总耗时 " +
@@ -126,6 +235,53 @@ export class Efficiency {
         "，后续工具 " +
         this.post +
         " 次",
+      "首次交付 " +
+        lanes.filter(([, l]) => l.first === "delivered").length +
+        "/" +
+        lanes.length +
+        "，成果复用 " +
+        this.restores +
+        "，宿主重试 " +
+        this.retries +
+        "（空响应 " +
+        this.emptyRetries +
+        "），诊断压缩 " +
+        this.removed +
+        " 字符",
+      "前台委派等待 " +
+        seconds(
+          0,
+          this.waited +
+            (this.waiting === undefined ? 0 : Math.max(0, now - this.waiting)),
+        ) +
+        (slowest ? "，最慢分支 " + slowest.label : ""),
+      ...lanes.map(
+        ([id, l]) =>
+          l.label +
+          " · " +
+          (l.active ? "运行中" : status[this.final.get(id)!]) +
+          " · " +
+          seconds(0, elapsed(l)) +
+          " · " +
+          format(l.usage) +
+          " · 工具回报 " +
+          l.chars +
+          " 字符，压缩 " +
+          l.removed +
+          "，异常 " +
+          l.errors +
+          "，超时 " +
+          l.timedOut +
+          "，宿主重试 " +
+          l.retries +
+          (l.restored ? "，复用正文" : "") +
+          (l.runs > 1
+            ? "，续接 " +
+              (l.runs - 1) +
+              " 次（含在本行用量中）" +
+              format(l.again)
+            : ""),
+      ),
     ].join("\n");
   }
 }

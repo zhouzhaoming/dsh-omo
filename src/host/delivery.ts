@@ -1,8 +1,16 @@
 // Short, turn-local decisions. Only the actual user message creates a request.
 // Native delivery (including background children) remains authoritative.
-import { quality, canRecover, type Quality } from "./child-result.ts";
+import {
+  quality,
+  canRecover,
+  ReportBuffer,
+  formalText,
+  type Quality,
+} from "./child-result.ts";
 import { ReceiptEchoes } from "./reuse.ts";
 import { Efficiency } from "./efficiency.ts";
+import { Diagnostics } from "./diagnostics.ts";
+import { Evidence } from "./evidence.ts";
 import { offline } from "./ulw.ts";
 import type { WorkspaceFS } from "./files.ts";
 
@@ -287,6 +295,8 @@ export function testCommand(name: string, command: unknown) {
 export class Delivery {
   readonly intent: Intent;
   readonly metrics = new Efficiency();
+  readonly diagnostics = new Diagnostics();
+  readonly preserveOutput: boolean;
   readonly echoes = new ReceiptEchoes();
   readonly allowExternalRender: boolean;
   readonly running = new Set<string>();
@@ -359,8 +369,25 @@ export class Delivery {
       ". Use this receipt. Readback alone does not establish accuracy. Verify missing outputs, links, unsupported claims and affected sections only. Resume the original owner for a focused fix, then recheck changed items. If no gap remains, answer now without extra tools. Never reread all sources or reproduce the document."
     );
   }
-  constructor(task: string) {
+  readonly evidenceLog: Evidence;
+  readonly scopeKey: string;
+  constructor(task: string, previous?: Delivery, scopeKey = "") {
+    this.scopeKey = scopeKey;
+    this.evidenceLog = new Evidence(
+      task,
+      previous?.scopeKey === scopeKey ? previous.evidenceLog : undefined,
+    );
     this.intent = deliveryIntent(task);
+    if (
+      this.evidenceLog.supplement &&
+      previous?.scopeKey === scopeKey &&
+      previous.intent.offlineOnly
+    )
+      this.intent.offlineOnly = true;
+    this.preserveOutput =
+      /原样输出|完整(?:输出|日志|原文)|逐字|不要(?:压缩|省略)|verbatim|full (?:output|logs?)/i.test(
+        task,
+      );
     // Require a separate, affirmative instruction. Quoted material or a
     // request to export Word alone does not authorize an external renderer.
     const instruction = task.replace(/\x60\x60\x60[^]*?\x60\x60\x60/g, "");
@@ -373,12 +400,45 @@ export class Delivery {
         instruction,
       );
   }
-  start(id: string) {
+  private reports = new Map<string, ReportBuffer>();
+  private restored = new Map<string, { closing: string; answer: string }>();
+  start(id: string, role = "", category?: string, recovery = false) {
+    this.diagnostics.begin(
+      id,
+      !this.preserveOutput && !category && canRecover(role),
+    );
+    this.restored.delete(id);
+    if (canRecover(role) && !category && !recovery)
+      this.reports.set(id, new ReportBuffer());
+    else this.reports.delete(id);
     this.running.add(id);
     this.echoes.reset(id);
     this.sent.delete(id);
     this.denied.delete(id);
-    this.metrics.start(this.running.size);
+    this.metrics.start(this.running.size, id, category ?? role, recovery);
+  }
+  record(id: string, e: Parameters<ReportBuffer["record"]>[0]) {
+    this.reports.get(id)?.record(e);
+  }
+  resolve(id: string, reason: string, blocks: unknown): unknown {
+    if (reason !== "completed" || this.sent.has(id) || this.denied.has(id))
+      return blocks;
+    const restored = this.restored.get(id);
+    if (restored?.closing === formalText(blocks).trim()) return restored.answer;
+    return this.reports.get(id)?.lookup(blocks) ?? blocks;
+  }
+  notification(id: string, content: { type: string; text?: string }[]) {
+    const visible = this.echoes.settle(id, content);
+    if (visible.length < 2) return visible;
+    const closing = visible.at(-1);
+    const restored = this.restored.get(id);
+    if (
+      !restored ||
+      closing?.type !== "text" ||
+      closing.text?.trim() !== restored.closing
+    )
+      return visible;
+    return [...visible.slice(0, -1), { type: "text", text: restored.answer }];
   }
   deliveredMessage(id: string, body: unknown) {
     if (this.running.has(id) && usableResult("completed", body))
@@ -395,11 +455,21 @@ export class Delivery {
   }
   end(worker: Worker, reason: string, blocks: unknown) {
     if (!this.running.delete(worker.id)) return;
-    let status = quality(reason, blocks);
+    const final = this.resolve(worker.id, reason, blocks);
+    if (typeof final === "string" && final !== blocks) {
+      this.restored.set(worker.id, {
+        closing: formalText(blocks).trim(),
+        answer: final,
+      });
+      this.metrics.restore(worker.id);
+    }
+    this.reports.delete(worker.id);
+    let status = quality(reason, final);
     if (status === "missing" && this.sent.has(worker.id)) status = "delivered";
     if (status === "missing" && this.denied.has(worker.id)) status = "blocked";
     const valid = status === "delivered" || status === "partial";
     this.results.push({ ...worker, valid, quality: status });
+    this.evidenceLog.finish(worker.id, worker.category ?? worker.role, status);
     this.metrics.finish(
       worker.id,
       status,
@@ -426,7 +496,6 @@ export class Delivery {
   claimRecovery(id: string) {
     if (!this.missing().includes(id)) return false;
     this.recovered.add(id);
-    this.metrics.recovery();
     return true;
   }
   private get writer() {
