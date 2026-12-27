@@ -4,6 +4,7 @@ import {
   quality,
   canRecover,
   ReportBuffer,
+  ChildTransport,
   formalText,
   type Quality,
 } from "./child-result.ts";
@@ -11,6 +12,7 @@ import { ReceiptEchoes } from "./reuse.ts";
 import { Handoffs } from "./handoffs.ts";
 import { RequestLimits } from "./request-limits.ts";
 import { Efficiency } from "./efficiency.ts";
+import { Verification } from "./verification.ts";
 import { Diagnostics } from "./diagnostics.ts";
 import { Evidence } from "./evidence.ts";
 import { offline } from "./ulw.ts";
@@ -318,6 +320,14 @@ export function testCommand(name: string, command: unknown) {
 // Never derive a child identity or instructions from tool result prose.
 export class Delivery {
   readonly limits: RequestLimits;
+  readonly verification: Verification;
+  private executionBlocked = new Set<string>();
+  sandboxBlocked(id: string, cwd: string) {
+    this.failedSandboxWorkspaces.add(cwd);
+    this.executionBlocked.add(id);
+    this.verification.block();
+    this.metrics.blocked("执行环境不可用");
+  }
   // Scoped to one original request and its active descendants only.
   readonly failedSandboxWorkspaces = new Set<string>();
   readonly lifetime = new AbortController();
@@ -337,6 +347,7 @@ export class Delivery {
   }
   readonly intent: Intent;
   readonly metrics = new Efficiency();
+  readonly transport = new ChildTransport();
   readonly diagnostics = new Diagnostics();
   readonly preserveOutput: boolean;
   readonly echoes = new ReceiptEchoes();
@@ -443,6 +454,7 @@ export class Delivery {
   readonly scopeKey: string;
   constructor(task: string, previous?: Delivery, scopeKey = "") {
     this.limits = new RequestLimits(task);
+    this.verification = new Verification(task);
     this.scopeKey = scopeKey;
     this.evidenceLog = new Evidence(
       task,
@@ -537,6 +549,16 @@ export class Delivery {
     }
     this.reports.delete(worker.id);
     let status = quality(reason, final);
+    if (this.executionBlocked.has(worker.id)) {
+      if (status === "missing") status = "blocked";
+      else if (
+        status === "delivered" &&
+        /(?:未实跑|未执行|无法执行|未运行|blocked|not run|could not run|unable to execute)/i.test(
+          formalText(final),
+        )
+      )
+        status = "partial";
+    }
     if (status === "delivered" && !this.denied.has(worker.id)) {
       this.receipts.add(worker.category ?? worker.role);
       this.handoffs.publish(worker.id, final);
@@ -584,6 +606,7 @@ export class Delivery {
     checkRevision?: number,
     owner?: string,
     after?: unknown,
+    readBody?: string,
   ) {
     this.metrics.tool(name, args, ok);
     if (ok && changedTools.has(name)) {
@@ -604,6 +627,10 @@ export class Delivery {
             : name === "write"
               ? args.content
               : undefined;
+        this.verification.changed(
+          f,
+          typeof body === "string" ? body : undefined,
+        );
         if (/\.m(?:d|arkdown)$/i.test(f) && typeof body === "string") {
           this.issues.set(f, [
             ...markdownIssues(body),
@@ -624,6 +651,11 @@ export class Delivery {
     if (ok && name === "read" && typeof args.file_path === "string") {
       const file = args.file_path;
       this.observed.add(file);
+      this.verification.read(
+        file,
+        readBody ?? "",
+        args.offset === undefined && args.limit === undefined,
+      );
       if (
         this.output.has(file) &&
         args.offset === undefined &&
@@ -639,10 +671,18 @@ export class Delivery {
       if (ok) this.checksFailed.delete(command);
       else this.checksFailed.add(command);
       this.failed = !!this.checksFailed.size;
+      this.verification.checked(!this.failed);
     }
   }
   get version() {
     return this.revision;
+  }
+  // Verification is independent of the right to dispatch another worker.
+  review(canWrite: boolean, owner?: string) {
+    if (this.running.size) return "";
+    const verify = this.verification.advice(owner);
+    if (verify) this.reviewOffered = true;
+    return [this.advice(canWrite, true), verify].filter(Boolean).join("\n");
   }
   advice(canWrite: boolean, stopping = false) {
     if (

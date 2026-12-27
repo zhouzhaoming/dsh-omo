@@ -44,3 +44,12 @@ export function checkPlanningWrite(name: string) {
     return;
   return "Prometheus 仅可进行只读调研与规划，请通过 DSH 的 exit_plan_mode 提交审批。";
 }
+
+// A waiting Atlas may only report that an existing Goal is blocked.
+// Keep update_goal discoverable, then validate its action at dispatch.
+export function pendingPlanTool(name: string) {
+  return (
+    canRead(name) ||
+    ["ask_user_question", "ask_user", "get_goal", "update_goal"].includes(name)
+  );
+}

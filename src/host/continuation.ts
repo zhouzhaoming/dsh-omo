@@ -8,6 +8,7 @@ interface State {
   signature?: string;
   repeats: number;
   hold: boolean;
+  suspended?: boolean;
 }
 // DSH keeps the original todo/write projection across compaction. Protect that
 // list until the first deliberate edit or turn boundary. Never replay a write.
@@ -22,6 +23,11 @@ function bootstrapOnly(items: TodoItem[]) {
 }
 export class Continuations {
   private states = new Map<string, State>();
+  // Suppress synthetic reminders only. The agent can still use allowed tools.
+  suspend(id: string) {
+    const state = this.states.get(id);
+    if (state) state.suspended = true;
+  }
   held(id: string) {
     return this.states.get(id)?.hold === true;
   }
@@ -46,6 +52,7 @@ export class Continuations {
         signature: old?.signature,
         repeats: old?.repeats ?? 0,
         hold: old?.hold ?? false,
+        suspended: old?.suspended,
         protected:
           old?.protected &&
           JSON.stringify(old.todos) === JSON.stringify(data.todos),
@@ -72,7 +79,7 @@ export class Continuations {
   }
   next(id: string, maxStagnation: number) {
     const state = this.states.get(id);
-    if (!state || state.hold) return;
+    if (!state || state.hold || state.suspended) return;
     const todo = state.todos.filter((item) => item.status !== "completed");
     if (!todo.length) return;
     const signature = JSON.stringify(todo);

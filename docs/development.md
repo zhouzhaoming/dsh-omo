@@ -2,6 +2,16 @@
 
 [返回首页](../README.md) · [运行机制](architecture.md) · [配置指南](configuration.md)
 
+## 0.8.24 多智能体协作验收
+
+[九个版本的桌面验收](desktop-collaboration-0.8.24.md)记录 142 次任务的结果、问题、修复与限制。[可复查的数据及样例](desktop-collaboration-results-0.8.24.json)保留每次输入、实际角色、耗时、用量、失败分支和判分。完整回归、变更模型后的对照与最后一次定向回归分别统计。
+
+## 0.8.15 四个主智能体
+
+真实模型的分工和交付质量见[桌面协作实测](desktop-collaboration-0.8.15.md)和[20 组任务、输入与用量](desktop-collaboration-results-0.8.15.json)。实测通过 DSH 桌面发送任务，保留首次结果和收到反馈后的修订记录。
+
+见[四个主智能体的逐组验收和复现步骤](primary-agent-audit-0.8.15.md)及[脱敏结果](primary-agent-results-0.8.15.json)。关闭自动工作模式后，对每个角色分别核对 10 组边界、30 组中文命令行任务和 10 组 Web 操作。测试使用回环模型，验证宿主执行路径。上游角色文件的直接探测使用 `--primary`，与 DSH 行为验收分开统计。
+
 ## 0.8.14 OpenCode 参考用例
 
 见[本机结果与逐项清单](opencode-test-audit-0.8.14.md)和[复现命令](opencode-test-audit-0.8.14.md#复现)。`npm test` 包含 OmO 与 OpenCode 核心的行为对照，直接跑原版测试另需 Bun 和固定版本的 OmO 测试文件。

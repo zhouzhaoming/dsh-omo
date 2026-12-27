@@ -6,17 +6,24 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { resolver } from "./build-upstream.mjs";
-import files from "../tests/opencode-files.json" with { type: "json" };
+import shared from "../tests/opencode-files.json" with { type: "json" };
+import primary from "../tests/opencode-primary-files.json" with { type: "json" };
 
 if (!process.argv[2] || process.env.OMO_UPSTREAM_SOURCE)
   throw Error(
     "Supply an OmO checkout, and unset OMO_UPSTREAM_SOURCE to test DSH's vendored code.",
   );
 const mode = process.argv[3] ?? "--probe";
-if (!["--probe", "--portable"].includes(mode) || process.argv.length > 4)
+if (
+  !["--probe", "--portable", "--primary"].includes(mode) ||
+  process.argv.length > 4
+)
   throw Error(
-    "Usage: node scripts/test-opencode.mjs <checkout> [--probe|--portable]",
+    "Usage: node scripts/test-opencode.mjs <checkout> [--probe|--portable|--primary]",
   );
+// Include host-only hooks in the role probe. A missing dependency must
+// remain visible even when the corresponding DSH behavior has its own test.
+const files = mode === "--primary" ? primary : shared;
 const src = "packages/omo-opencode/src";
 // These suites also exercise the OpenCode host, omitted providers, or an
 // OS-specific symlink fixture. Keep them visible in the full diagnostic run.
@@ -40,9 +47,7 @@ const env = {
   TMP: run,
   OMO_HOME: join(run, ".omo"),
 };
-const results = [];
-for (const [file, { sha, tests }] of Object.entries(files)) {
-  if (mode === "--portable" && hostSpecific.has(file)) continue;
+function upstreamTest(file, sha) {
   const text = readFileSync(
     join(process.argv[2], src, file),
     "utf8",
@@ -52,13 +57,44 @@ for (const [file, { sha, tests }] of Object.entries(files)) {
     .update(text)
     .digest("hex");
   if (id !== sha) throw Error("Upstream test revision mismatch: " + file);
+  return text;
+}
+const results = [];
+for (const [file, { sha, tests }] of Object.entries(files)) {
+  if (mode === "--portable" && hostSpecific.has(file)) continue;
+  const text = upstreamTest(file, sha);
   const dynamic = file === "shared/logger.test.ts";
   const target = join(
     run,
     file.replaceAll("/", "-").replace(/\.ts$/, dynamic ? ".ts" : ".mjs"),
   );
   const local = resolve("src/upstream/vendor", src, file);
+  // This test launches a second Bun process by a path relative to the test.
+  // Bundle its fixture against the same DSH sources before counting any tests.
+  const child =
+    file === "hooks/prometheus-md-only/guarded-executor.test.ts"
+      ? upstreamTest(
+          "hooks/prometheus-md-only/fixtures/guarded-hashline.ts",
+          "73c7e1f073325faca5f0d4cd0b77af93675de017",
+        )
+      : undefined;
   try {
+    if (child) {
+      await build({
+        stdin: {
+          contents: child,
+          resolveDir: join(dirname(local), "fixtures"),
+          loader: "ts",
+        },
+        outfile: join(run, "fixtures/guarded-hashline.ts"),
+        bundle: true,
+        platform: "node",
+        format: "esm",
+        plugins: [resolver],
+        external: ["zod"],
+        logLevel: "silent",
+      });
+    }
     // The logger test uses a query string to get an isolated module per test.
     // esbuild cannot inline a dynamic import that includes a runtime nonce.
     if (dynamic) {

@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Bundle,[switch]$Default, [switch]$SwitchModels, [switch]$PresetIsolation, [switch]$Editor, [switch]$PrimaryRoles, [switch]$Templates, [switch]$NativeModes, [switch]$GoalSwitch, [switch]$Writer, [switch]$Reconnect)
+param([Parameter(Mandatory)][string]$Bundle,[switch]$Default, [switch]$SwitchModels, [switch]$PresetIsolation, [switch]$Editor, [switch]$PrimaryRoles, [switch]$Templates, [switch]$NativeModes, [switch]$GoalSwitch, [switch]$Writer, [switch]$Reconnect,
+  [ValidateSet('sisyphus','hephaestus','prometheus','atlas')][string]$Journey)
 $ErrorActionPreference='Stop'
 $Bundle=(Get-Item -LiteralPath $Bundle).FullName
 $oldTemp=$env:TEMP
@@ -36,10 +37,18 @@ try{
     $arguments=@()
   }
   $arguments+=@('--profile','keyboard','--patch',('"'+$PSScriptRoot+'/native-fixture.yml"'))
-  if($SwitchModels -or $PresetIsolation -or $PrimaryRoles -or $Templates -or $NativeModes -or $GoalSwitch -or $Writer){
+  if($Journey -or $SwitchModels -or $PresetIsolation -or $PrimaryRoles -or $Templates -or $NativeModes -or $GoalSwitch -or $Writer){
     if(Test-OmoPort 18733){throw 'Loopback model port occupied'}
     $fixture=Start-Process -FilePath (Get-Command $python).Source -ArgumentList '-u',('"' + $PSScriptRoot + '/fixture.py"') @startOptions -PassThru -RedirectStandardOutput "$dir/fixture.jsonl" -RedirectStandardError "$dir/fixture.err"
-    if($NativeModes -or $GoalSwitch){
+    if($Journey){
+      . "$PSScriptRoot/primary-profile.ps1"
+      # DSH Web creates its default workspace below documentsDirectory.
+      $webWork=New-Item -ItemType Directory -Path "$dir/work/deepseek-harness/default-workspace" -Force
+      Initialize-OmoPrimaryWork -Work $webWork.FullName
+      Set-OmoPrimaryPatch -Path "$dir/journey.yml" -Role sisyphus
+      Set-Content "$dir/role.txt" -Value $Journey
+      $arguments+=@('--patch',('"'+$dir+'/journey.yml"'))
+    }elseif($NativeModes -or $GoalSwitch){
       @(
         '- id: goal'
         '  config: {defaultMaxGoalRounds: 2}'
@@ -87,12 +96,17 @@ try{
     }
   }
   . $startWeb
-  if($NativeModes){& $python "$PSScriptRoot/ui-plan-goal.py"}
+  if($Journey){& $python "$PSScriptRoot/ui-primary-jobs.py" $Journey}
+  elseif($NativeModes){& $python "$PSScriptRoot/ui-plan-goal.py"}
   elseif($GoalSwitch){& $python "$PSScriptRoot/ui-plan-goal.py" --goal-switch}
   elseif($Writer){& $python "$PSScriptRoot/ui-writing.py"}
   elseif($Reconnect){& $python "$PSScriptRoot/ui-reconnect.py"}
   elseif($Templates){& $python "$PSScriptRoot/ui-templates.py"}elseif($PrimaryRoles){& $python "$PSScriptRoot/ui-switch.py" --primary}elseif($Editor){& $python "$PSScriptRoot/ui-editor.py"}elseif($PresetIsolation){& $python "$PSScriptRoot/ui-isolation.py"}elseif($SwitchModels){& $python "$PSScriptRoot/ui-switch.py"}elseif($Default){& $python "$PSScriptRoot/ui-keyboard.py"}else{& $python "$PSScriptRoot/ui-modes.py"}
   if($LASTEXITCODE){throw 'Web role test failed'}
+  if($Journey){
+    node "$PSScriptRoot/check-primaryjobs.mjs" $dir
+    if($LASTEXITCODE){throw 'Web primary trace verification failed'}
+  }
   if($NativeModes){
     Stop-Process -Id $server.Id
     if(!$server.WaitForExit(5000)){throw 'Test host did not stop'}

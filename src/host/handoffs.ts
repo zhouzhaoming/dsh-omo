@@ -217,6 +217,28 @@ export class Handoffs {
       return;
     return describe(entry);
   }
+  // A reference in prose is not permission to share a result. Fail before
+  // starting a worker, without expanding the reference or reading its body.
+  checkMentions(prompt: string, inputs?: InputRef[], recipient?: string) {
+    if (this.closed || !prompt.includes(this.prefix)) return;
+    const supplied = new Set(
+      Array.isArray(inputs) ? inputs.map((item) => item?.ref) : [],
+    );
+    const prior = recipient && this.byChild.get(recipient);
+    const missing = new Set<string>();
+    for (const [ref] of prompt.matchAll(/R[a-f0-9]{11}-[1-9]\d?(?!\d)/g)) {
+      if (!ref.startsWith(this.prefix) || supplied.has(ref)) continue;
+      if (prior && !prior.stale && prior.dependencies.includes(ref)) continue;
+      missing.add(ref);
+    }
+    if (!missing.size) return;
+    this.refused++;
+    throw Error(
+      "任务正文提到了尚未共享的成果编号 " +
+        [...missing].join(", ") +
+        "。未启动子代理。请用 inputs 显式选择 handoff 的 ref、revision 和必要的 items，或删除编号，只传递自行核准的摘要。不要让子代理搜索编号或重复调研。",
+    );
+  }
   // Validate the entire selection before activating the consumer. Unknown or
   // out-of-scope references have the same failure, with no content in errors.
   select(

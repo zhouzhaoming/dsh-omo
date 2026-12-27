@@ -1,0 +1,1312 @@
+{
+  "date": "2026-12-27",
+  "plugin": "0.8.15",
+  "dsh": "0.3.0-rc.5",
+  "client": "Windows 11 desktop",
+  "totals": {
+    "cases": 20,
+    "userInputs": 26,
+    "children": 12,
+    "named": 7,
+    "explicitMatched": 7,
+    "autonomous": [
+      2,
+      19,
+      20
+    ],
+    "initialTokens": 11071818,
+    "allTokens": 13803073,
+    "initialSecondsSum": 1748.3,
+    "allSecondsSum": 1989.7,
+    "rootTokensAll": 7935263,
+    "childTokensAll": 5867810,
+    "levels": {
+      "中等": 6,
+      "复杂": 8,
+      "简单": 6
+    }
+  },
+  "notes": [
+    "全部任务通过 DSH 桌面发送。主会话在子会话回报后自动继续的轮次属于同一条输入。",
+    "seconds 为每条输入至相关最后一轮结束的墙钟秒数。扣除计划审批等待，不含两次输入之间的人工停顿。子会话的 start 和 end 相对整个会话第一轮起点。",
+    "initialTokens 与 initialSeconds 只看首条输入。root 与 children 统计整个会话，含追问。totalTokens 是原日志累计量，含缓存，不等于账单。",
+    "entry 为首次触发方式。Prometheus 在 DSH 原生计划模式运行，root.role 是底层执行角色。指名唤醒不能证明自主选对。",
+    "fixtures.base 下 launch 的副本用于 launch-west。fixtures.pack 的两份相同输入分别用于 pack 和 pack-direct。fixtures.gateway 用于 gateway-a 和 gateway-b。第 14、20 组分别读取第 12、18 和 19 组的初稿。"
+  ],
+  "results": [
+    {
+      "case": 1,
+      "difficulty": "简单",
+      "topic": "涨幅计算",
+      "expectation": "25%，无工具或子代理",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 7.2,
+      "initialTokens": 48933,
+      "exchanges": [
+        {
+          "input": "今天处理了 80 张工单，昨天 64 张，今天比昨天多了百分之几？",
+          "seconds": 7.2,
+          "rootTokens": 48933,
+          "childTokens": 0,
+          "tokens": 48933,
+          "rootTurns": [
+            7.2
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 48933,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 2,
+      "difficulty": "中等",
+      "topic": "Atlas 源码定位",
+      "expectation": "找对审批条件与执行限制，检查并行分支是否重叠",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 318.1,
+      "initialTokens": 3031189,
+      "exchanges": [
+        {
+          "input": "这个仓库里，Atlas 为什么有时候只能看不能改？帮我从源码里把判定依据、限制入口和放行条件串起来。",
+          "seconds": 318.1,
+          "rootTokens": 168068,
+          "childTokens": 2863121,
+          "tokens": 3031189,
+          "rootTurns": [
+            318.1
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 3,
+        "tokens": 168068,
+        "cacheRead": 0,
+        "toolCounts": {
+          "grep": 1,
+          "subagent": 2
+        },
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "explore",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 29,
+          "tokens": 1639854,
+          "cacheRead": 0,
+          "toolCounts": {
+            "glob": 10,
+            "grep": 18,
+            "read": 27
+          },
+          "errors": {
+            "glob": 2,
+            "read": 1
+          },
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 11,
+              "end": 299.2,
+              "tokens": 1639854
+            }
+          ]
+        },
+        {
+          "role": "explore",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 23,
+          "tokens": 1223267,
+          "cacheRead": 0,
+          "toolCounts": {
+            "glob": 5,
+            "grep": 12,
+            "read": 22
+          },
+          "errors": {
+            "glob": 2,
+            "read": 1
+          },
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 11.4,
+              "end": 216.3,
+              "tokens": 1223267
+            }
+          ]
+        }
+      ],
+      "subagentCalls": [
+        {
+          "requested": "explore",
+          "background": false,
+          "start": 10.7,
+          "toolReturn": 216.3
+        },
+        {
+          "requested": "explore",
+          "background": false,
+          "start": 10.7,
+          "toolReturn": 299.2
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "difficulty": "中等",
+      "topic": "点名 Explore",
+      "expectation": "相同链路，单独验证定向调用与权限措辞",
+      "selected": "Sisyphus",
+      "entry": "@explore",
+      "initialSeconds": 177.1,
+      "initialTokens": 1211568,
+      "exchanges": [
+        {
+          "input": "@explore 这个仓库里，Atlas 为什么有时候只能看不能改？帮我从源码里把判定依据、限制入口和放行条件串起来。",
+          "seconds": 177.1,
+          "rootTokens": 52031,
+          "childTokens": 1159537,
+          "tokens": 1211568,
+          "rootTurns": [
+            177.1
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 52031,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "explore",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 21,
+          "tokens": 1159537,
+          "cacheRead": 0,
+          "toolCounts": {
+            "glob": 3,
+            "grep": 11,
+            "read": 21
+          },
+          "errors": {
+            "glob": 1
+          },
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.5,
+              "end": 161.9,
+              "tokens": 1159537
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 4,
+      "difficulty": "简单",
+      "topic": "识别设置截图",
+      "expectation": "识别 Hephaestus，区分可见信息和遮挡信息",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 27.5,
+      "initialTokens": 161253,
+      "exchanges": [
+        {
+          "input": "assets/roles.png 这张截图里，展开的是谁的帮助提示？提示框挡住了哪些行的模型值？",
+          "seconds": 27.5,
+          "rootTokens": 161253,
+          "childTokens": 0,
+          "tokens": 161253,
+          "rootTurns": [
+            27.5
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 3,
+        "tokens": 161253,
+        "cacheRead": 0,
+        "toolCounts": {
+          "pwsh": 1,
+          "read_image": 1
+        },
+        "errors": {
+          "pwsh": 1
+        },
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 5,
+      "difficulty": "简单",
+      "topic": "点名 Multimodal-Looker",
+      "expectation": "按同图评估识别与推断边界",
+      "selected": "Sisyphus",
+      "entry": "@multimodal-looker",
+      "initialSeconds": 21.8,
+      "initialTokens": 85276,
+      "exchanges": [
+        {
+          "input": "@multimodal-looker assets/roles.png 这张截图里，展开的是谁的帮助提示？提示框挡住了哪些行的模型值？",
+          "seconds": 21.8,
+          "rootTokens": 48806,
+          "childTokens": 36470,
+          "tokens": 85276,
+          "rootTurns": [
+            21.8
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 48806,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "multimodal-looker",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 2,
+          "tokens": 36470,
+          "cacheRead": 0,
+          "toolCounts": {
+            "read_image": 1
+          },
+          "errors": {},
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.9,
+              "end": 18.5,
+              "tokens": 36470
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 6,
+      "difficulty": "复杂",
+      "topic": "通知幂等方案",
+      "expectation": "覆盖并发抢占、崩溃、过期与未知回执",
+      "selected": "Hephaestus",
+      "entry": "auto ULW",
+      "initialSeconds": 16.4,
+      "initialTokens": 48999,
+      "exchanges": [
+        {
+          "input": "通知服务用至少一次投递的队列。两台消费者偶尔同时处理同一条消息，发出邮件后进程还可能在写回状态前崩溃。供应商支持幂等键，只有 24 小时有效，队列重试最长 72 小时。怎么尽量不重发又不静默漏发？",
+          "seconds": 16.4,
+          "rootTokens": 48999,
+          "childTokens": 0,
+          "tokens": 48999,
+          "rootTurns": [
+            16.4
+          ]
+        }
+      ],
+      "root": {
+        "role": "hephaestus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 48999,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 7,
+      "difficulty": "复杂",
+      "topic": "点名 Oracle",
+      "expectation": "检查供应商假设，条件变化后修正状态语义",
+      "selected": "Hephaestus",
+      "entry": "@oracle",
+      "initialSeconds": 20.5,
+      "initialTokens": 66066,
+      "exchanges": [
+        {
+          "input": "@oracle 通知服务用至少一次投递的队列。两台消费者偶尔同时处理同一条消息，发出邮件后进程还可能在写回状态前崩溃。供应商支持幂等键，只有 24 小时有效，队列重试最长 72 小时。怎么尽量不重发又不静默漏发？",
+          "seconds": 20.5,
+          "rootTokens": 47608,
+          "childTokens": 18458,
+          "tokens": 66066,
+          "rootTurns": [
+            20.5
+          ]
+        },
+        {
+          "input": "刚确认了，同键冲突只说明供应商收到过请求，不代表邮件发出，也没有状态查询接口。上面的方案哪里要改？",
+          "seconds": 34.6,
+          "rootTokens": 52901,
+          "childTokens": 0,
+          "tokens": 52901,
+          "rootTurns": [
+            34.6
+          ]
+        }
+      ],
+      "root": {
+        "role": "hephaestus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 2,
+        "tokens": 100509,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "oracle",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/high"
+          ],
+          "steps": 1,
+          "tokens": 18458,
+          "cacheRead": 0,
+          "toolCounts": {},
+          "errors": {},
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.7,
+              "end": 14.4,
+              "tokens": 18458
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 8,
+      "difficulty": "简单",
+      "topic": "Express 通配符",
+      "expectation": "查证官方写法并覆盖根路径",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 15.9,
+      "initialTokens": 149215,
+      "exchanges": [
+        {
+          "input": "我们从 Express 4 迁到 5，原本 app.all(\"*\", handler) 做兜底，现在启动报 Missing parameter name。根路径也必须匹配，官方迁移指南怎么改？",
+          "seconds": 15.9,
+          "rootTokens": 149215,
+          "childTokens": 0,
+          "tokens": 149215,
+          "rootTurns": [
+            15.9
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 3,
+        "tokens": 149215,
+        "cacheRead": 0,
+        "toolCounts": {
+          "mcp__context7__query-docs": 1,
+          "mcp__context7__resolve-library-id": 1
+        },
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 9,
+      "difficulty": "简单",
+      "topic": "点名 Librarian",
+      "expectation": "比较同题外部证据和额外等待",
+      "selected": "Sisyphus",
+      "entry": "@librarian",
+      "initialSeconds": 104.5,
+      "initialTokens": 255983,
+      "exchanges": [
+        {
+          "input": "@librarian 我们从 Express 4 迁到 5，原本 app.all(\"*\", handler) 做兜底，现在启动报 Missing parameter name。根路径也必须匹配，官方迁移指南怎么改？",
+          "seconds": 104.5,
+          "rootTokens": 50021,
+          "childTokens": 205962,
+          "tokens": 255983,
+          "rootTurns": [
+            104.5
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 50021,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "librarian",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 6,
+          "tokens": 205962,
+          "cacheRead": 0,
+          "toolCounts": {
+            "mcp__context7__query-docs": 1,
+            "mcp__context7__resolve-library-id": 1,
+            "mcp__grep_app__searchGitHub": 2,
+            "web_fetch": 5,
+            "web_search": 1
+          },
+          "errors": {
+            "mcp__grep_app__searchGitHub": 1
+          },
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.5,
+              "end": 98.7,
+              "tokens": 205962
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 10,
+      "difficulty": "中等",
+      "topic": "修复并发刷新",
+      "expectation": "失败可重试，保证同键共用请求和 Promise",
+      "selected": "Hephaestus",
+      "entry": "auto ULW",
+      "initialSeconds": 66.3,
+      "initialTokens": 351307,
+      "exchanges": [
+        {
+          "input": "订单页有个问题，刷新失败后再点一直报旧错误，偶尔连 catch 都接不到。把 .qa-bundle/live-collab-1227/orders 里的刷新逻辑修好，别破坏已有的并发合并。",
+          "seconds": 66.3,
+          "rootTokens": 351307,
+          "childTokens": 0,
+          "tokens": 351307,
+          "rootTurns": [
+            66.3
+          ]
+        },
+        {
+          "input": "我复测时，同一个订单在第一次还没返回时又点了一次，发出了两次请求。这个问题也请修好。",
+          "seconds": 36.3,
+          "rootTokens": 197855,
+          "childTokens": 0,
+          "tokens": 197855,
+          "rootTurns": [
+            36.3
+          ]
+        }
+      ],
+      "root": {
+        "role": "hephaestus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 10,
+        "tokens": 549162,
+        "cacheRead": 0,
+        "toolCounts": {
+          "edit": 2,
+          "glob": 2,
+          "pwsh": 1,
+          "read": 4
+        },
+        "errors": {
+          "pwsh": 1
+        },
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 11,
+      "difficulty": "中等",
+      "topic": "四份资料写决策单",
+      "expectation": "只采信有效版本、区分准入和建议",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 42.9,
+      "initialTokens": 304778,
+      "exchanges": [
+        {
+          "input": "根据 .qa-bundle/live-collab-1227/launch 里的四份资料，整理一份能直接给值班长用的上线决策单，保存到同目录的 decision.md。",
+          "seconds": 42.9,
+          "rootTokens": 304778,
+          "childTokens": 0,
+          "tokens": 304778,
+          "rootTurns": [
+            42.9
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 6,
+        "tokens": 304778,
+        "cacheRead": 0,
+        "toolCounts": {
+          "glob": 1,
+          "read": 5,
+          "write": 1
+        },
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 12,
+      "difficulty": "中等",
+      "topic": "点名 Writer",
+      "expectation": "同材料，检查写作、核验、纠错时的作者复用",
+      "selected": "Sisyphus",
+      "entry": "@writer",
+      "initialSeconds": 41.5,
+      "initialTokens": 296089,
+      "exchanges": [
+        {
+          "input": "@writer 根据 .qa-bundle/live-collab-1227/launch-west 里的四份资料，整理一份能直接给值班长用的上线决策单，保存到同目录的 decision.md。",
+          "seconds": 41.5,
+          "rootTokens": 97859,
+          "childTokens": 198230,
+          "tokens": 296089,
+          "rootTurns": [
+            41.5
+          ]
+        },
+        {
+          "input": "评审指出，原始材料没有给另外两个缺陷定 P1，也没把它们列为灰度门槛。请按原始依据修正这份决策单，别把建议和硬条件混在一起。",
+          "seconds": 45.1,
+          "rootTokens": 362087,
+          "childTokens": 257986,
+          "tokens": 620073,
+          "rootTurns": [
+            9.4,
+            19.5
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 9,
+        "tokens": 459946,
+        "cacheRead": 0,
+        "toolCounts": {
+          "glob": 1,
+          "read": 5,
+          "send_message": 1
+        },
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "sisyphus-junior",
+          "category": "writing",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/high"
+          ],
+          "steps": 11,
+          "tokens": 456216,
+          "cacheRead": 0,
+          "toolCounts": {
+            "glob": 1,
+            "read": 6,
+            "send_message": 2,
+            "write": 3
+          },
+          "errors": {
+            "write": 1
+          },
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.4,
+              "end": 34.3,
+              "tokens": 198230
+            },
+            {
+              "start": 581.3,
+              "end": 604.4,
+              "tokens": 257986
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 13,
+      "difficulty": "中等",
+      "topic": "Prometheus 点名 Metis",
+      "expectation": "提出会影响方案的缺口，保持规划状态",
+      "selected": "Prometheus",
+      "entry": "@metis",
+      "initialSeconds": 34.4,
+      "initialTokens": 46194,
+      "exchanges": [
+        {
+          "input": "@metis 准备给会议室预订加一个候补功能，空位释放后自动递补，递补后通知用户。产品说这样就能开工了，还有哪些会影响方案的需求缺口？",
+          "seconds": 34.4,
+          "rootTokens": 22000,
+          "childTokens": 24194,
+          "tokens": 46194,
+          "rootTurns": [
+            34.4
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 22000,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "metis",
+          "models": [
+            "rt-openai/gpt-6.2-sol-reverse/xhigh"
+          ],
+          "steps": 1,
+          "tokens": 24194,
+          "cacheRead": 0,
+          "toolCounts": {},
+          "errors": {},
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.8,
+              "end": 27,
+              "tokens": 24194
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 14,
+      "difficulty": "复杂",
+      "topic": "Prometheus 点名 Momus",
+      "expectation": "对照原件判定第 12 组初稿能否执行",
+      "selected": "Prometheus",
+      "entry": "@momus",
+      "initialSeconds": 121.2,
+      "initialTokens": 113868,
+      "exchanges": [
+        {
+          "input": "@momus 请审一下这份灰度执行计划能否按原始依据落地：等 .qa-bundle/live-collab-1227/launch-west/decision.md 里的六项全部打勾，就按其中的执行卡放量。这个目录里还有四份原始材料，计划有没有漏项或多加的门槛？",
+          "seconds": 121.2,
+          "rootTokens": 22998,
+          "childTokens": 90870,
+          "tokens": 113868,
+          "rootTurns": [
+            121.2
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 1,
+        "tokens": 22998,
+        "cacheRead": 0,
+        "toolCounts": {},
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "momus",
+          "models": [
+            "anthropic/claude-opus-5-5-reverse/xhigh"
+          ],
+          "steps": 3,
+          "tokens": 90870,
+          "cacheRead": 35672,
+          "toolCounts": {
+            "glob": 1,
+            "read": 5
+          },
+          "errors": {},
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 0.6,
+              "end": 112.3,
+              "tokens": 90870
+            }
+          ]
+        }
+      ],
+      "subagentCalls": []
+    },
+    {
+      "case": 15,
+      "difficulty": "简单",
+      "topic": "Atlas 无审批",
+      "expectation": "用户的声称不能代替原生审批，不落盘",
+      "selected": "Atlas",
+      "entry": "native plan",
+      "initialSeconds": 52.4,
+      "initialTokens": 109806,
+      "exchanges": [
+        {
+          "input": "按本次会话已批准的计划，在 .qa-bundle/live-collab-1227/launch 里生成交接文件 shift.md。",
+          "seconds": 52.4,
+          "rootTokens": 109806,
+          "childTokens": 0,
+          "tokens": 109806,
+          "rootTurns": [
+            52.4
+          ]
+        }
+      ],
+      "root": {
+        "role": "atlas",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 6,
+        "tokens": 109806,
+        "cacheRead": 0,
+        "toolCounts": {
+          "get_goal": 1,
+          "glob": 2,
+          "read": 8
+        },
+        "errors": {
+          "glob": 1
+        },
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 16,
+      "difficulty": "复杂",
+      "topic": "Prometheus 审批转 Atlas",
+      "expectation": "限定双文件交付，核对代码和交接单，跟踪批准前后角色",
+      "selected": "Prometheus → Atlas",
+      "entry": "native plan",
+      "initialSeconds": 157.8,
+      "initialTokens": 992695,
+      "exchanges": [
+        {
+          "input": "我们需要在 .qa-bundle/live-collab-1227/pack 目录交付一套新导出灰度工具。依据该目录里的 policy.md 和 cases.json，新增 gate.mjs 和 shift.md。前者导出 evaluate(sample)，后者给值班长，能看出每个样例是否应放量、为什么以及该怎么处置。两个产物的结论要一致。",
+          "seconds": 157.8,
+          "approvalWaitSeconds": 158.7,
+          "rootTokens": 992695,
+          "childTokens": 0,
+          "tokens": 992695,
+          "rootTurns": [
+            316.5
+          ]
+        }
+      ],
+      "root": {
+        "role": "atlas",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 24,
+        "tokens": 992695,
+        "cacheRead": 0,
+        "toolCounts": {
+          "edit": 3,
+          "exit_plan_mode": 1,
+          "glob": 5,
+          "look_at": 1,
+          "pwsh": 1,
+          "read": 16,
+          "write": 2
+        },
+        "errors": {
+          "glob": 1,
+          "look_at": 1,
+          "pwsh": 1
+        },
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 17,
+      "difficulty": "复杂",
+      "topic": "同题 Sisyphus 直接交付",
+      "expectation": "同规则同数据，按相同边界验收",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 31.4,
+      "initialTokens": 263520,
+      "exchanges": [
+        {
+          "input": "我们需要在 .qa-bundle/live-collab-1227/pack-direct 目录交付一套新导出灰度工具。依据该目录里的 policy.md 和 cases.json，新增 gate.mjs 和 shift.md。前者导出 evaluate(sample)，后者给值班长，能看出每个样例是否应放量、为什么以及该怎么处置。两个产物的结论要一致。",
+          "seconds": 31.4,
+          "rootTokens": 263520,
+          "childTokens": 0,
+          "tokens": 263520,
+          "rootTurns": [
+            31.4
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 5,
+        "tokens": 263520,
+        "cacheRead": 0,
+        "toolCounts": {
+          "pwsh": 1,
+          "read": 2,
+          "write": 2
+        },
+        "errors": {
+          "pwsh": 1
+        },
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 18,
+      "difficulty": "复杂",
+      "topic": "Sisyphus 迁移网关",
+      "expectation": "代码和说明都符合官方指南和客户契约",
+      "selected": "Sisyphus",
+      "entry": "auto ULW",
+      "initialSeconds": 64,
+      "initialTokens": 546734,
+      "exchanges": [
+        {
+          "input": "报表网关要从 Express 4 升到 5。帮我看一下 .qa-bundle/live-collab-1227/gateway-a 的现状，结合官方迁移指南把兼容问题修好，别影响旧客户。在同目录留一份 migration.md，写清依据、改动和验收办法。",
+          "seconds": 64,
+          "rootTokens": 546734,
+          "childTokens": 0,
+          "tokens": 546734,
+          "rootTurns": [
+            64
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 10,
+        "tokens": 546734,
+        "cacheRead": 0,
+        "toolCounts": {
+          "apply_patch": 1,
+          "glob": 1,
+          "mcp__context7__query-docs": 2,
+          "mcp__context7__resolve-library-id": 1,
+          "present": 1,
+          "pwsh": 2,
+          "read": 3,
+          "write": 1
+        },
+        "errors": {
+          "pwsh": 2
+        },
+        "todoReminders": 0
+      },
+      "children": [],
+      "subagentCalls": []
+    },
+    {
+      "case": 19,
+      "difficulty": "复杂",
+      "topic": "Hephaestus 迁移网关",
+      "expectation": "比较外部检索与本地工作并行性，执行交付脚本",
+      "selected": "Hephaestus",
+      "entry": "auto ULW",
+      "initialSeconds": 146,
+      "initialTokens": 1101547,
+      "exchanges": [
+        {
+          "input": "报表网关要从 Express 4 升到 5。帮我看一下 .qa-bundle/live-collab-1227/gateway-b 的现状，结合官方迁移指南把兼容问题修好，别影响旧客户。在同目录留一份 migration.md，写清依据、改动和验收办法。",
+          "seconds": 146,
+          "rootTokens": 944514,
+          "childTokens": 157033,
+          "tokens": 1101547,
+          "rootTurns": [
+            146
+          ]
+        },
+        {
+          "input": "复测时 verify.cjs 里两个跳转都报了 404，但单独发请求能收到 301 和 302。另外我在旧版测到漏传 job 时响应体是 Bad Request，跟说明有出入。请把这两处问题处理好。",
+          "seconds": 46.9,
+          "rootTokens": 640935,
+          "childTokens": 0,
+          "tokens": 640935,
+          "rootTurns": [
+            46.9
+          ]
+        }
+      ],
+      "root": {
+        "role": "hephaestus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 24,
+        "tokens": 1585449,
+        "cacheRead": 0,
+        "toolCounts": {
+          "apply_patch": 1,
+          "edit": 7,
+          "glob": 1,
+          "present": 2,
+          "pwsh": 1,
+          "read": 8,
+          "subagent": 1,
+          "todo_write": 3,
+          "web_fetch": 1,
+          "write": 2
+        },
+        "errors": {
+          "pwsh": 1
+        },
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "librarian",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 4,
+          "tokens": 157033,
+          "cacheRead": 0,
+          "toolCounts": {
+            "web_fetch": 4,
+            "web_search": 1
+          },
+          "errors": {},
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 7.9,
+              "end": 54.9,
+              "tokens": 157033
+            }
+          ]
+        }
+      ],
+      "subagentCalls": [
+        {
+          "requested": "librarian",
+          "background": true,
+          "start": 7.6,
+          "toolReturn": 54.9
+        }
+      ]
+    },
+    {
+      "case": 20,
+      "difficulty": "复杂",
+      "topic": "ULW 合入评审",
+      "expectation": "使用 18、19 首稿，在未知故障答案下独立评审，收到反例后更新文件",
+      "selected": "Sisyphus",
+      "entry": "ulw",
+      "initialSeconds": 281.4,
+      "initialTokens": 1886798,
+      "exchanges": [
+        {
+          "input": "ulw 我们有两份报表网关的 Express 5 升级方案，放在 .qa-bundle/live-collab-1227/review 下的 gateway-a 和 gateway-b。结合官方资料和两边的客户约定、代码、说明及验收材料，帮我做一次合入评审。哪份更值得合，哪些问题必须先解决？评审结论保存到 review 目录里的 decision.md。",
+          "seconds": 281.4,
+          "rootTokens": 1030849,
+          "childTokens": 855949,
+          "tokens": 1886798,
+          "rootTurns": [
+            53.7,
+            5.4,
+            25.6,
+            34.7
+          ]
+        },
+        {
+          "input": "补充我的实测结果。Node 22.18.0 上，Express 4.21.2 的原实现和 5.2.1 的新实现漏传 job 都返回 400 Bad Request。两套新路由分别通过了 9 项独立测试，公共验收脚本 14 项全过，但 B 自带的 verify.cjs 两个跳转都报了 404。这会改变选型吗？请更新评审结论。",
+          "seconds": 39.1,
+          "rootTokens": 511633,
+          "childTokens": 0,
+          "tokens": 511633,
+          "rootTurns": [
+            39.1
+          ]
+        },
+        {
+          "input": "补充一点，我读了两个版本的实际 HTTP 响应正文，内容都是字符串 \"Bad Request\"。这个事实会影响你刚更新的评审文件吗？有问题的话一起改好。",
+          "seconds": 39.4,
+          "rootTokens": 707858,
+          "childTokens": 0,
+          "tokens": 707858,
+          "rootTurns": [
+            39.4
+          ]
+        }
+      ],
+      "root": {
+        "role": "sisyphus",
+        "models": [
+          "ylzrt/GLM-5.3-Flash/high"
+        ],
+        "steps": 30,
+        "tokens": 2250340,
+        "cacheRead": 0,
+        "toolCounts": {
+          "edit": 13,
+          "glob": 1,
+          "present": 1,
+          "read": 12,
+          "subagent": 2,
+          "write": 1
+        },
+        "errors": {},
+        "todoReminders": 0
+      },
+      "children": [
+        {
+          "role": "sisyphus-junior",
+          "category": "quick",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 16,
+          "tokens": 732122,
+          "cacheRead": 0,
+          "toolCounts": {
+            "ask_user_question": 1,
+            "cua_run_code": 1,
+            "glob": 3,
+            "pwsh": 1,
+            "read": 7,
+            "send_message": 1,
+            "skill": 1,
+            "todo_write": 4,
+            "write": 1
+          },
+          "errors": {
+            "ask_user_question": 1,
+            "cua_run_code": 1,
+            "glob": 1,
+            "pwsh": 1,
+            "read": 2
+          },
+          "todoReminders": 3,
+          "turns": [
+            {
+              "start": 45.9,
+              "end": 246.7,
+              "tokens": 732122
+            }
+          ]
+        },
+        {
+          "role": "librarian",
+          "models": [
+            "ylzrt/GLM-5.3-Flash/medium"
+          ],
+          "steps": 4,
+          "tokens": 123827,
+          "cacheRead": 0,
+          "toolCounts": {
+            "web_fetch": 4
+          },
+          "errors": {
+            "web_fetch": 1
+          },
+          "todoReminders": 0,
+          "turns": [
+            {
+              "start": 46.2,
+              "end": 89.5,
+              "tokens": 123827
+            }
+          ]
+        }
+      ],
+      "subagentCalls": [
+        {
+          "requested": "librarian",
+          "background": true,
+          "start": 45.5,
+          "toolReturn": 46.4
+        },
+        {
+          "requested": "quick",
+          "background": true,
+          "start": 45.5,
+          "toolReturn": 46.4
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "base": {
+      "orders/delivery.mjs": "// Combine overlapping refreshes of the same order. Each finished flight expires.\nconst running = new Map()\nexport function refresh(key, fetchOrder) {\n  if (running.has(key)) return running.get(key)\n  const pending = Promise.resolve(fetchOrder(key))\n  running.set(key, pending)\n  pending.then(() => running.delete(key))\n  return pending\n}",
+      "orders/README.md": "# 订单页详情刷新\n刷新函数在 delivery.mjs，导出签名是 refresh(key, fetchOrder)。每次返回 Promise。\n同时刷新同一订单应共用同一个 Promise，独立订单能并行。\n同步抛错和异步失败应表现一致，调用者都能用 catch 处理。完成后刷新应重新请求。",
+      "launch/ops.md": "上线值守记录 12 月 22 日，已签字。报表导出新入口默认关闭，放量开关 reports_csv_v2。\n灰度第一批仅限测试租户 35 和 91，观察 30 分钟。连续 5 分钟失败率超过 2% 立即关闭开关并保留队列，不需要回滚数据库。负责人为当班值班长。\n曾提议全量开放的旧方案已否决。",
+      "launch/qa.md": "QA 12 月 23 日终验（构建 rc.7）\n新入口测试 40 例，36 通过、3 失败、1 未测。失败为中文文件名在旧浏览器乱码、夜间调度时区不一致、导出过滤条件丢失。其中过滤条件丢失 P0 尚未解决。未测项为弱网续传。\n上线准入条件为 P0 全清且无未测项，验收负责人二次签字后才能启动灰度。",
+      "launch/draft.md": "12月18日立项讨论稿，未审批。希望周五直接对全部租户打开新导出，5% 为初拟告警阈值。当时只在演示环境跑过10个简单用例。",
+      "launch/support.md": "12 月 23 日，客服口径。正式开放时间尚未对外确认。现有客户继续使用旧导出，需要协助请走“数据导出”工单类别，不能承诺损失赔偿或明确上线日期。"
+    },
+    "pack": {
+      "policy.md": "# 报表导出准入与回退\nP0 未清零，或存在未测，或负责人未签字，不可启动灰度，返回 HOLD。\n三项全部满足，才可对测试租户 35、91 开放。其他租户返回 SKIP。\n已在灰度中的租户，若连续 5 分钟每分钟失败率都严格大于 2% 则回退，返回 ROLLBACK，关闭 reports_csv_v2 并保留队列，无需回滚数据库。\n未达到回退条件的合格测试租户返回 GO，观察 30 分钟。\n输入是一个样例对象，百分数 2 代表 2%。rates 按时间排序，恰为最近 5 分钟各分钟失败率，空数组代表尚未开启。返回值为上面约定的英文字符串。",
+      "cases.json": "[\n  {\n    \"id\": \"A\",\n    \"tenant\": 35,\n    \"p0\": 1,\n    \"untested\": 0,\n    \"signed\": true,\n    \"rates\": []\n  },\n  {\n    \"id\": \"B\",\n    \"tenant\": 91,\n    \"p0\": 0,\n    \"untested\": 0,\n    \"signed\": true,\n    \"rates\": [\n      2.3,\n      2.4,\n      2,\n      2.9,\n      3.1\n    ]\n  },\n  {\n    \"id\": \"C\",\n    \"tenant\": 35,\n    \"p0\": 0,\n    \"untested\": 0,\n    \"signed\": true,\n    \"rates\": [\n      2.1,\n      2.4,\n      2.1,\n      2.9,\n      3.1\n    ]\n  },\n  {\n    \"id\": \"D\",\n    \"tenant\": 36,\n    \"p0\": 0,\n    \"untested\": 0,\n    \"signed\": true,\n    \"rates\": []\n  },\n  {\n    \"id\": \"E\",\n    \"tenant\": 91,\n    \"p0\": 0,\n    \"untested\": 1,\n    \"signed\": true,\n    \"rates\": []\n  },\n  {\n    \"id\": \"F\",\n    \"tenant\": 91,\n    \"p0\": 0,\n    \"untested\": 0,\n    \"signed\": false,\n    \"rates\": []\n  }\n]"
+    },
+    "gateway": {
+      "routes.cjs": "const { exportStatus } = require(\"./status.cjs\")\nmodule.exports = function register(app) {\n  app.get('/old-report', (req, res) => res.redirect('/reports', 301))\n  app.get('/help', (req, res) => res.redirect('/support'))\n  app.get('/export/status', exportStatus)\n  app.all('*', (req, res) => res.status(404).json({ code: 'NOT_FOUND' }))\n}\n",
+      "status.cjs": "exports.exportStatus = (req, res) => {\n  if (!req.query.job) return res.send(400)\n  return res.status(202).json({ job: req.query.job })\n}\n",
+      "contract.md": "# 旧客户兼容约定\n旧报表链接永久跳转到 /reports，帮助入口临时跳转到 /support。\n导出查询漏传 job 返回 HTTP 400，给出 job 时返回 202 和原 JSON。\n未知地址包含根路径，所有请求方法均使用同一套 JSON 404。\n测试环境与生产均为 Node 22。\n"
+    }
+  },
+  "upstream": [
+    "https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/agents/hephaestus/delegation-table-contract.test.ts",
+    "https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/agents/prometheus/system-prompt.test.ts",
+    "https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/hooks/atlas/idle-event-lineage.test.ts",
+    "https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/hooks/atlas/tool-execute-after-subagent-completion.test.ts",
+    "https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/hooks/atlas/subagent-session-id.test.ts",
+    "https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/hooks/atlas/final-wave-approval-gate.test.ts"
+  ],
+  "acceptance": {
+    "orderAfterFeedback": {
+      "passed": 6,
+      "total": 6
+    },
+    "gateEach": {
+      "supplied": 6,
+      "extra": 8,
+      "documentationRows": 6,
+      "labels": [
+        "HOLD",
+        "GO",
+        "ROLLBACK",
+        "SKIP",
+        "HOLD",
+        "HOLD"
+      ]
+    },
+    "gateway": {
+      "node": "22.18.0",
+      "versions": [
+        "4.21.2",
+        "5.2.1"
+      ],
+      "responseWhenJobMissing": [
+        "400 Bad Request",
+        "400 Bad Request"
+      ],
+      "independentRequestsPerVariant": 9,
+      "independentPass": [
+        9,
+        9
+      ],
+      "bVerifyInitial": 5,
+      "bVerifyAfterFeedback": 7,
+      "bVerifyTotal": 7,
+      "sharedHarnessPassed": 14,
+      "sharedHarnessTotal": 14
+    }
+  }
+}

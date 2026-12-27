@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
   [string]$Bundle = (Get-Location).Path,
-  [ValidateSet('monitor','routing','catalog','teams','skills','inputs','workflow','gateway','supervision','pruning','registry','atlas','reviews','adapters','board','hashline','rules','metadata','slash','lifetime','summaries','visual','analysis','ulw','comments','orphan','modes','wave','livepresets','presets','skillmcp','search')][string]$Suite='monitor',
+  [ValidateSet('monitor','routing','catalog','teams','skills','inputs','workflow','gateway','supervision','pruning','registry','atlas','reviews','adapters','board','hashline','rules','metadata','slash','lifetime','summaries','visual','analysis','ulw','comments','orphan','modes','wave','livepresets','presets','skillmcp','search','primary','primaryjobs')][string]$Suite='monitor',
+  [ValidateSet('sisyphus','hephaestus','prometheus','atlas')][string]$PrimaryRole='sisyphus',
   [string[]]$Only
 )
 $ErrorActionPreference='Stop'
@@ -17,6 +18,13 @@ try {
   $env:DSH_HOME=$dir
   $env:DSH_OMO_SMOKE_KEY='local-only-no-token'
   New-Item -Path $work -ItemType Directory -Force | Out-Null
+  if($Suite -eq 'primaryjobs'){
+    . "$PSScriptRoot/primary-profile.ps1"
+    $jobs=(Get-Content "$PSScriptRoot/primary-cases.json" -Raw | ConvertFrom-Json -AsHashtable).cli
+    Initialize-OmoPrimaryWork -Work $work
+    Set-OmoPrimaryPatch -Path $patch -Role $PrimaryRole
+    Set-Content "$dir/role.txt" -Value $PrimaryRole
+  }
   if (Get-NetTCPConnection -LocalPort 18733 -State Listen -ErrorAction SilentlyContinue) {throw 'Fixture port in use.'}
   $fixture=Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList '-u',('"' + $PSScriptRoot + '\fixture.py"') -WindowStyle Hidden -PassThru -RedirectStandardOutput "$dir\fixture.jsonl" -RedirectStandardError "$dir\fixture.err"
   Write-Output $dir
@@ -128,6 +136,14 @@ book.save("source.xlsx")
       'OKAY','REJECT','OTHER','MISSING','FORGE'
     }elseif($Suite -eq 'atlas'){
       'TITLE','TITLEOFF','TITLEUSER','ENV','NOENV','FORGE','LIB','LIBOFF','OTHER'
+    }elseif($Suite -eq 'primaryjobs'){
+      $jobs.Keys
+    }elseif($Suite -eq 'primary'){
+      foreach($role in 'SISYPHUS','HEPHAESTUS','PROMETHEUS','ATLAS'){
+        foreach($action in 'BASIC','READ','WRITE','LOCAL','REMOTE','CATEGORY','PLAN','DISABLED','REOPEN','BOARD'){
+          "${role}_$action"
+        }
+      }
     }elseif($Suite -eq 'registry'){
       'FULL','ONE','THREE','FILTER','LIMITED','GOAL','HOOK','NATIVE','OFF'
     }elseif($Suite -eq 'pruning'){
@@ -277,6 +293,30 @@ book.save("source.xlsx")
           if($case -ne 'NOADAPTER'){'            promptTool: prompt-lookup'}
           '            cdpServers: {"http://127.0.0.1:18730": context7}'
           if($case -eq 'EXCLUDED'){'- id: tool-skill';'  config: {excludedSkills: [qa-query]}'}
+        )|Set-Content -LiteralPath $patch -Encoding utf8
+      }elseif($Suite -eq 'primaryjobs'){
+        $message=$jobs[$case]
+        if(!$message){throw "Unknown primary job $case"}
+      }elseif($Suite -eq 'primary'){
+        $role=$case.Split('_')[0].ToLowerInvariant()
+        $message="OMO_TEST_DSH_LEAD_$case"
+        Set-Content -LiteralPath "$work\input.txt" -Value 'PRIMARY_INPUT_OK'
+        @(
+          '- id: dsh-omo'
+          '  config:'
+          '    auto: false'
+          "    defaultRole: $role"
+          if($case.EndsWith('_BOARD')){'    taskSystem: true'}
+          '    roles:'
+          '      sisyphus: {promptAppend: QA_LEAD_SISYPHUS, model: {provider: omo-fixture, model: omo-think, reasoningEffort: high}}'
+          '      hephaestus: {promptAppend: QA_LEAD_HEPHAESTUS, model: {provider: omo-fixture, model: omo-think, reasoningEffort: low}}'
+          '      prometheus: {promptAppend: QA_LEAD_PROMETHEUS, model: {provider: omo-fixture, model: gpt-5.5-omo-test, reasoningEffort: medium}}'
+          '      atlas: {promptAppend: QA_LEAD_ATLAS, model: {provider: omo-fixture, model: gpt-5.5-omo-test, reasoningEffort: high}}'
+          '      explore: {model: {provider: omo-fixture, model: omo-fixture}}'
+          '      librarian: {model: {provider: omo-fixture, model: omo-fixture}}'
+          '      oracle: {disabled: true}'
+          '    categories:'
+          '      quick: {model: {provider: omo-fixture, model: omo-fixture}}'
         )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'modes'){
         $message=if($case -eq 'ULW'){"ulw OMO_TEST_MODE_$case"}else{"OMO_TEST_MODE_$case"}
@@ -916,6 +956,13 @@ book.save("source.xlsx")
       $events=$lines|ForEach-Object {if ($_.StartsWith('{')){ConvertFrom-Json -InputObject $_}}
       $end=($events|Where-Object type -EQ 'final'|Select-Object -Last 1).reason.kind
       Write-Output "$case $end ($exit)"
+      if($Suite -eq 'primary' -and $case.EndsWith('_REOPEN')){
+        $id=($events|Where-Object type -EQ 'session'|Select-Object -First 1).sessionId
+        if(!$id){throw 'Missing primary session ID'}
+        $restored=$message.Replace('_REOPEN','_RESTORED')
+        dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never $restored 2> "$dir\reopen-$case.err" | Out-Null
+        if($LASTEXITCODE){throw "Cannot reopen $case"}
+      }
       if($Suite -eq 'wave' -and $case -eq 'LENGTH'){
         $id=($events | Where-Object type -EQ 'session' | Select-Object -First 1).sessionId
         if(!$id){throw 'Missing answer-length session ID'}

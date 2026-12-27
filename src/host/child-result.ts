@@ -10,6 +10,60 @@ export type NativeResult = {
   output?: unknown;
   reason?: unknown;
 };
+// One user request owns this state. A role and its aliases share a route.
+// Only a native transport failure after actual retries, before the first
+// answer, can suppress a fresh dispatch. Never cancel an in-flight task.
+export class ChildTransport {
+  private running = new Map<string, { key: string; retries: Set<number> }>();
+  private exhausted = new Set<string>();
+
+  route(
+    parent: string,
+    role: string,
+    category: string | undefined,
+    model?: { provider: string; model: string; reasoningEffort?: unknown },
+  ) {
+    if (!model?.provider || !model.model) return;
+    const key = JSON.stringify([
+      parent, role, category, model.provider, model.model, model.reasoningEffort,
+    ]);
+    if (this.exhausted.has(key))
+      throw Error(
+        "该子代理的模型线路在多次重试后仍未返回首条回复。本次请求不重复启动同一路线。请使用已有证据，说明缺口，不得宣称该子代理已完成。",
+      );
+    return key;
+  }
+
+  start(id: string, key?: string) {
+    if (key) this.running.set(id, { key, retries: new Set() });
+  }
+
+  forget(id: string) {
+    this.running.delete(id);
+  }
+
+  observe(id: string, event: { type: string; seq: number; data: any }) {
+    const run = this.running.get(id);
+    if (!run) return;
+    if (event.type === "llm/retry" && event.data.failure?.code === "TRANSPORT")
+      run.retries.add(event.seq);
+    if (event.type === "assistant/message") {
+      this.exhausted.delete(run.key);
+      this.forget(id);
+    }
+    if (event.type === "turn/end") {
+      const reason = event.data.reason;
+      if (
+        reason?.kind === "error" &&
+        reason.error?.code === "TRANSPORT" &&
+        run.retries.size >= 2
+      )
+        this.exhausted.add(run.key);
+      this.forget(id);
+    }
+  }
+}
+
 export function formalText(value: unknown): string {
   if (typeof value === "string") return value;
   if (!value || typeof value !== "object") return "";

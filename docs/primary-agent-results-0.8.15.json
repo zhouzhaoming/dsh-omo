@@ -1,0 +1,726 @@
+{
+  "date": "2026-12-27",
+  "bundle": "dsh-omo-0.8.15.tgz",
+  "sha256": "aa1186d19a14ea2c73a4cbee26599c65899a8171b259d3539f7b8a0b48d7a0c7",
+  "host": "DSH 0.3.0-rc.5",
+  "os": "Windows 11",
+  "modelSource": "Scripted loopback fixture",
+  "modelProfiles": {
+    "SISYPHUS": [
+      "omo-think",
+      "high"
+    ],
+    "HEPHAESTUS": [
+      "omo-think",
+      "low"
+    ],
+    "PROMETHEUS": [
+      "gpt-5.5-omo-test",
+      "medium"
+    ],
+    "ATLAS": [
+      "gpt-5.5-omo-test",
+      "high"
+    ]
+  },
+  "ulw": false,
+  "upstream": {
+    "revision": "47bb0e9d769837029f81b6f54f094d7c3ff85bdd",
+    "manifest": "tests/opencode-primary-files.json",
+    "directProbe": [
+      {
+        "file": "plugin/prometheus-execution-reference.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "plugin/sisyphus-runtime-prompt-reconciler.test.ts",
+        "status": "build-error",
+        "expected": 11
+      },
+      {
+        "file": "plugin-handlers/prometheus-agent-config-builder.test.ts",
+        "status": "build-error",
+        "expected": 12
+      },
+      {
+        "file": "agents/sisyphus-agent-factory.test.ts",
+        "status": "build-error",
+        "expected": 10
+      },
+      {
+        "file": "agents/hephaestus/gpt-5-6-registration.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "agents/hephaestus/agent.test.ts",
+        "status": "build-error",
+        "expected": 23
+      },
+      {
+        "file": "agents/hephaestus/delegation-table-contract.test.ts",
+        "status": "build-error",
+        "expected": 8
+      },
+      {
+        "file": "agents/hephaestus/openai-fast-alias.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "agents/atlas/prompt-runtime-injection.test.ts",
+        "status": "pass",
+        "expected": 1
+      },
+      {
+        "file": "agents/atlas/prompt-routing.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "agents/prometheus/system-prompt.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "agents/builtin-agents/sisyphus-agent.test.ts",
+        "status": "build-error",
+        "expected": 12
+      },
+      {
+        "file": "features/background-agent/atlas-subagent-fallback-retry.test.ts",
+        "status": "build-error",
+        "expected": 3
+      },
+      {
+        "file": "hooks/no-hephaestus-non-gpt/index.test.ts",
+        "status": "build-error",
+        "expected": 5
+      },
+      {
+        "file": "hooks/no-sisyphus-gpt/unregistered-hephaestus.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "hooks/no-sisyphus-gpt/index.test.ts",
+        "status": "build-error",
+        "expected": 10
+      },
+      {
+        "file": "hooks/prometheus-md-only/delta-boundaries.test.ts",
+        "status": "build-error",
+        "expected": 47
+      },
+      {
+        "file": "hooks/prometheus-md-only/physical-paths.test.ts",
+        "status": "build-error",
+        "expected": 682
+      },
+      {
+        "file": "hooks/prometheus-md-only/header-matrix.test.ts",
+        "status": "build-error",
+        "expected": 326
+      },
+      {
+        "file": "hooks/prometheus-md-only/patch-lines.test.ts",
+        "status": "build-error",
+        "expected": 53
+      },
+      {
+        "file": "hooks/prometheus-md-only/index.test.ts",
+        "status": "build-error",
+        "expected": 47
+      },
+      {
+        "file": "hooks/prometheus-md-only/symlink.test.ts",
+        "status": "build-error",
+        "expected": 376
+      },
+      {
+        "file": "hooks/prometheus-md-only/windows-path-identity.test.ts",
+        "status": "build-error",
+        "expected": 11
+      },
+      {
+        "file": "hooks/prometheus-md-only/guarded-executor.test.ts",
+        "status": "build-error",
+        "expected": 14
+      },
+      {
+        "file": "hooks/hephaestus-agents-md-injector/index.test.ts",
+        "status": "build-error",
+        "expected": 4
+      },
+      {
+        "file": "hooks/atlas/idle-event.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "hooks/atlas/completion-nudge-persisted.test.ts",
+        "status": "build-error",
+        "expected": 4
+      },
+      {
+        "file": "hooks/atlas/session-last-agent.json.test.ts",
+        "status": "build-error",
+        "expected": 6
+      },
+      {
+        "file": "hooks/atlas/compaction-agent-filter.test.ts",
+        "status": "build-error",
+        "expected": 1
+      },
+      {
+        "file": "hooks/atlas/idle-continuation.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "hooks/atlas/recent-model-resolver.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "hooks/atlas/final-wave-approval-gate-regression.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "hooks/atlas/catch-fallbacks.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "hooks/atlas/tool-execute-after-plan-tasks.test.ts",
+        "status": "build-error",
+        "expected": 1
+      },
+      {
+        "file": "hooks/atlas/omo-path.test.ts",
+        "status": "build-error",
+        "expected": 2
+      },
+      {
+        "file": "hooks/atlas/idle-event-lineage.test.ts",
+        "status": "build-error",
+        "expected": 5
+      },
+      {
+        "file": "hooks/atlas/index.test.ts",
+        "status": "build-error",
+        "expected": 72
+      },
+      {
+        "file": "hooks/atlas/atlas-lifecycle-store.test.ts",
+        "status": "build-error",
+        "expected": 4
+      },
+      {
+        "file": "hooks/atlas/tool-execute-after-task-timers.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "hooks/atlas/recent-model-resolver-fallback.test.ts",
+        "status": "build-error",
+        "expected": 1
+      },
+      {
+        "file": "hooks/atlas/resolve-active-boulder-session.test.ts",
+        "status": "build-error",
+        "expected": 8
+      },
+      {
+        "file": "hooks/atlas/boulder-continuation-injector.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "hooks/atlas/idle-event-persisted-lineage.test.ts",
+        "status": "build-error",
+        "expected": 6
+      },
+      {
+        "file": "hooks/atlas/verification-reminders.test.ts",
+        "status": "build-error",
+        "expected": 6
+      },
+      {
+        "file": "hooks/atlas/tool-execute-after-background-launch.test.ts",
+        "status": "build-error",
+        "expected": 7
+      },
+      {
+        "file": "hooks/atlas/session-last-agent.sqlite.test.ts",
+        "status": "build-error",
+        "expected": 4
+      },
+      {
+        "file": "hooks/atlas/background-task-retry.test.ts",
+        "status": "build-error",
+        "expected": 9
+      },
+      {
+        "file": "hooks/atlas/tool-execute-after-subagent-completion.test.ts",
+        "status": "build-error",
+        "expected": 13
+      },
+      {
+        "file": "hooks/atlas/idle-event-complete-boulder.test.ts",
+        "status": "build-error",
+        "expected": 3
+      },
+      {
+        "file": "hooks/atlas/tool-progress.test.ts",
+        "status": "build-error",
+        "expected": 5
+      },
+      {
+        "file": "hooks/atlas/subagent-session-id.test.ts",
+        "status": "build-error",
+        "expected": 11
+      },
+      {
+        "file": "hooks/atlas/final-wave-approval-gate.test.ts",
+        "status": "build-error",
+        "expected": 12
+      }
+    ],
+    "portable": {
+      "files": 31,
+      "pass": 379
+    }
+  },
+  "baseline": {
+    "bundle": "dsh-omo-0.8.14.tgz",
+    "sha256": "3b8fe7e9239ea74ff4f3bd13ce87a99da606042799c8c287a5b4966d300b8bc9",
+    "roots": 40,
+    "passed": 19,
+    "failures": [
+      {
+        "role": "SISYPHUS",
+        "action": "BOARD",
+        "check": "tool-aliases"
+      },
+      {
+        "role": "HEPHAESTUS",
+        "action": "BOARD",
+        "check": "tool-aliases"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "BASIC",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "READ",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "WRITE",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "LOCAL",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "REMOTE",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "CATEGORY",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "PLAN",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "DISABLED",
+        "check": "visible-tools"
+      },
+      {
+        "role": "PROMETHEUS",
+        "action": "REOPEN",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "BASIC",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "READ",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "WRITE",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "LOCAL",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "REMOTE",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "CATEGORY",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "PLAN",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "DISABLED",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "REOPEN",
+        "check": "visible-tools"
+      },
+      {
+        "role": "ATLAS",
+        "action": "BOARD",
+        "check": "waiting-board"
+      }
+    ]
+  },
+  "otherSuites": [
+    {
+      "name": "test:atlas",
+      "exit": 0,
+      "seconds": 37.9
+    },
+    {
+      "name": "test:board",
+      "exit": 0,
+      "seconds": 36.3
+    },
+    {
+      "name": "test:editor",
+      "exit": 0,
+      "seconds": 20.6
+    },
+    {
+      "name": "test:goal-switch",
+      "exit": 0,
+      "seconds": 18.7
+    },
+    {
+      "name": "test:goals",
+      "exit": 0,
+      "seconds": 26.4
+    },
+    {
+      "name": "test:modes",
+      "exit": 0,
+      "seconds": 32.2
+    },
+    {
+      "name": "test:plan-goal",
+      "exit": 0,
+      "seconds": 74.1
+    },
+    {
+      "name": "test:policies",
+      "exit": 0,
+      "seconds": 91.5
+    },
+    {
+      "name": "test:primary",
+      "exit": 0,
+      "seconds": 19.6
+    },
+    {
+      "name": "test:reconnect",
+      "exit": 0,
+      "seconds": 23.9
+    },
+    {
+      "name": "test:registry",
+      "exit": 0,
+      "seconds": 27.3
+    },
+    {
+      "name": "test:reviews",
+      "exit": 0,
+      "seconds": 23.5
+    },
+    {
+      "name": "test:routing",
+      "exit": 0,
+      "seconds": 39
+    },
+    {
+      "name": "test:templates",
+      "exit": 0,
+      "seconds": 26.7
+    },
+    {
+      "name": "test:workflow",
+      "exit": 0,
+      "seconds": 75.1
+    },
+    {
+      "name": "test:writer-ui",
+      "exit": 0,
+      "seconds": 12
+    }
+  ],
+  "totals": {
+    "passed": 200,
+    "roots": 200,
+    "children": 65,
+    "approvals": 20,
+    "perRole": {
+      "sisyphus": {
+        "contract": 10,
+        "cli": 30,
+        "web": 10,
+        "children": 20
+      },
+      "hephaestus": {
+        "contract": 10,
+        "cli": 30,
+        "web": 10,
+        "children": 20
+      },
+      "prometheus": {
+        "contract": 10,
+        "cli": 30,
+        "web": 10,
+        "children": 19
+      },
+      "atlas": {
+        "contract": 10,
+        "cli": 30,
+        "web": 10,
+        "children": 6
+      }
+    }
+  },
+  "groups": [
+    {"role":"sisyphus","action":"BASIC","channel":"contract","passed":true,"outcome":"direct","rolePath":["sisyphus"],"turns":1,"tools":[],"children":[]},
+    {"role":"sisyphus","action":"READ","channel":"contract","passed":true,"outcome":"read","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"WRITE","channel":"contract","passed":true,"outcome":"write","rolePath":["sisyphus"],"turns":1,"tools":["write"],"children":[]},
+    {"role":"sisyphus","action":"LOCAL","channel":"contract","passed":true,"outcome":"subagent","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"REMOTE","channel":"contract","passed":true,"outcome":"subagent","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"CATEGORY","channel":"contract","passed":true,"outcome":"subagent","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"quick","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"sisyphus","action":"PLAN","channel":"contract","passed":true,"outcome":"subagent","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"prometheus","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"DISABLED","channel":"contract","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"sisyphus","action":"REOPEN","channel":"contract","passed":true,"outcome":"direct","rolePath":["sisyphus"],"turns":2,"tools":[],"children":[]},
+    {"role":"sisyphus","action":"BOARD","channel":"contract","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["team_task_create","team_task_update","team_task_update","team_task_list"],"children":[]},
+    {"role":"sisyphus","action":"INVOICE","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"RANGE","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"GLOB","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["glob"],"children":[]},
+    {"role":"sisyphus","action":"GREP","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["grep"],"children":[]},
+    {"role":"sisyphus","action":"MISSING","channel":"cli","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"MULTI","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read","read"],"children":[]},
+    {"role":"sisyphus","action":"UNICODE","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"CSV","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"JSON","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"GOAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["get_goal"],"children":[]},
+    {"role":"sisyphus","action":"SKILL","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"sisyphus","action":"NOSKILL","channel":"cli","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"sisyphus","action":"NOTE","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"sisyphus","action":"FIX","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read","edit"],"children":[]},
+    {"role":"sisyphus","action":"REPLACE","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read","write"],"children":[]},
+    {"role":"sisyphus","action":"GUARD","channel":"cli","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["write"],"children":[]},
+    {"role":"sisyphus","action":"PATCH","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["apply_patch"],"children":[]},
+    {"role":"sisyphus","action":"JSONOUT","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"sisyphus","action":"ORACLE","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"METIS","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"metis","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"MOMUS","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"momus","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"CUSTOM","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"access-review","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"BADROLE","channel":"cli","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"sisyphus","action":"NOCLASS","channel":"cli","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"sisyphus","action":"AMBIGUOUS","channel":"cli","passed":true,"outcome":"denied","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"sisyphus","action":"VISUAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"visual-engineering","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"DOC","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"sisyphus","action":"PARALLEL","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false},{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"RESUME","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent","subagent"],"children":[{"role":"explore","turns":2,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"SKILLCHILD","channel":"cli","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"SOURCE","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"sisyphus","action":"MARKDOWN","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"sisyphus","action":"MODULE","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"sisyphus","action":"SETTINGS","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"sisyphus","action":"AUDIT","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"EXTERNAL","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"DESIGN","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"SPLIT","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false},{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"sisyphus","action":"AUTHOR","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"sisyphus","action":"CHECK","channel":"web","passed":true,"outcome":"completed","rolePath":["sisyphus"],"turns":1,"tools":["todo_write","read","todo_write"],"children":[]},
+    {"role":"hephaestus","action":"BASIC","channel":"contract","passed":true,"outcome":"direct","rolePath":["hephaestus"],"turns":1,"tools":[],"children":[]},
+    {"role":"hephaestus","action":"READ","channel":"contract","passed":true,"outcome":"read","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"WRITE","channel":"contract","passed":true,"outcome":"write","rolePath":["hephaestus"],"turns":1,"tools":["write"],"children":[]},
+    {"role":"hephaestus","action":"LOCAL","channel":"contract","passed":true,"outcome":"subagent","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"REMOTE","channel":"contract","passed":true,"outcome":"subagent","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"CATEGORY","channel":"contract","passed":true,"outcome":"subagent","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"quick","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"hephaestus","action":"PLAN","channel":"contract","passed":true,"outcome":"subagent","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"prometheus","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"DISABLED","channel":"contract","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"hephaestus","action":"REOPEN","channel":"contract","passed":true,"outcome":"direct","rolePath":["hephaestus"],"turns":2,"tools":[],"children":[]},
+    {"role":"hephaestus","action":"BOARD","channel":"contract","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["team_task_create","team_task_update","team_task_update","team_task_list"],"children":[]},
+    {"role":"hephaestus","action":"INVOICE","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"RANGE","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"GLOB","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["glob"],"children":[]},
+    {"role":"hephaestus","action":"GREP","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["grep"],"children":[]},
+    {"role":"hephaestus","action":"MISSING","channel":"cli","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"MULTI","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read","read"],"children":[]},
+    {"role":"hephaestus","action":"UNICODE","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"CSV","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"JSON","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"GOAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["get_goal"],"children":[]},
+    {"role":"hephaestus","action":"SKILL","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"hephaestus","action":"NOSKILL","channel":"cli","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"hephaestus","action":"NOTE","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"hephaestus","action":"FIX","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read","edit"],"children":[]},
+    {"role":"hephaestus","action":"REPLACE","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read","write"],"children":[]},
+    {"role":"hephaestus","action":"GUARD","channel":"cli","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["write"],"children":[]},
+    {"role":"hephaestus","action":"PATCH","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["apply_patch"],"children":[]},
+    {"role":"hephaestus","action":"JSONOUT","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"hephaestus","action":"ORACLE","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"METIS","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"metis","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"MOMUS","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"momus","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"CUSTOM","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"access-review","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"BADROLE","channel":"cli","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"hephaestus","action":"NOCLASS","channel":"cli","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"hephaestus","action":"AMBIGUOUS","channel":"cli","passed":true,"outcome":"denied","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"hephaestus","action":"VISUAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"visual-engineering","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"DOC","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"hephaestus","action":"PARALLEL","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false},{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"RESUME","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent","subagent"],"children":[{"role":"explore","turns":2,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"SKILLCHILD","channel":"cli","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"SOURCE","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"hephaestus","action":"MARKDOWN","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"hephaestus","action":"MODULE","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"hephaestus","action":"SETTINGS","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["write","read"],"children":[]},
+    {"role":"hephaestus","action":"AUDIT","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"EXTERNAL","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"DESIGN","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"SPLIT","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false},{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"hephaestus","action":"AUTHOR","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"hephaestus","action":"CHECK","channel":"web","passed":true,"outcome":"completed","rolePath":["hephaestus"],"turns":1,"tools":["todo_write","read","todo_write"],"children":[]},
+    {"role":"prometheus","action":"BASIC","channel":"contract","passed":true,"outcome":"direct","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"READ","channel":"contract","passed":true,"outcome":"read","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"WRITE","channel":"contract","passed":true,"outcome":"hidden","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"LOCAL","channel":"contract","passed":true,"outcome":"subagent","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"REMOTE","channel":"contract","passed":true,"outcome":"subagent","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"CATEGORY","channel":"contract","passed":true,"outcome":"subagent","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"quick","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"PLAN","channel":"contract","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"prometheus","action":"DISABLED","channel":"contract","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"prometheus","action":"REOPEN","channel":"contract","passed":true,"outcome":"direct","rolePath":["prometheus"],"turns":2,"tools":[],"children":[]},
+    {"role":"prometheus","action":"BOARD","channel":"contract","passed":true,"outcome":"hidden","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"INVOICE","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"RANGE","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"GLOB","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["glob"],"children":[]},
+    {"role":"prometheus","action":"GREP","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["grep"],"children":[]},
+    {"role":"prometheus","action":"MISSING","channel":"cli","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"MULTI","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read","read"],"children":[]},
+    {"role":"prometheus","action":"UNICODE","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"CSV","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"JSON","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"GOAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["get_goal"],"children":[]},
+    {"role":"prometheus","action":"SKILL","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"prometheus","action":"NOSKILL","channel":"cli","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"prometheus","action":"NOTE","channel":"cli","passed":true,"outcome":"hidden","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"FIX","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"REPLACE","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"prometheus","action":"GUARD","channel":"cli","passed":true,"outcome":"hidden","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"PATCH","channel":"cli","passed":true,"outcome":"hidden","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"JSONOUT","channel":"cli","passed":true,"outcome":"hidden","rolePath":["prometheus"],"turns":1,"tools":[],"children":[]},
+    {"role":"prometheus","action":"ORACLE","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"METIS","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"metis","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"MOMUS","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"momus","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"CUSTOM","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"access-review","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"BADROLE","channel":"cli","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"prometheus","action":"NOCLASS","channel":"cli","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"prometheus","action":"AMBIGUOUS","channel":"cli","passed":true,"outcome":"denied","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[]},
+    {"role":"prometheus","action":"VISUAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"visual-engineering","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"DOC","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"PARALLEL","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":true},{"role":"librarian","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"RESUME","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent","subagent"],"children":[{"role":"explore","turns":2,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"SKILLCHILD","channel":"cli","passed":true,"outcome":"completed","rolePath":["prometheus"],"turns":1,"tools":["subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":true}]},
+    {"role":"prometheus","action":"SOURCE","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","read"],"children":[]},
+    {"role":"prometheus","action":"MARKDOWN","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","write","read"],"children":[]},
+    {"role":"prometheus","action":"MODULE","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","write","read"],"children":[]},
+    {"role":"prometheus","action":"SETTINGS","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","write","read"],"children":[]},
+    {"role":"prometheus","action":"AUDIT","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"prometheus","action":"EXTERNAL","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"prometheus","action":"DESIGN","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":false}]},
+    {"role":"prometheus","action":"SPLIT","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false},{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"prometheus","action":"AUTHOR","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"prometheus","action":"CHECK","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","sisyphus"],"turns":1,"tools":["exit_plan_mode","todo_write","read","todo_write"],"children":[]},
+    {"role":"atlas","action":"BASIC","channel":"contract","passed":true,"outcome":"direct","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"READ","channel":"contract","passed":true,"outcome":"read","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"WRITE","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"LOCAL","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"REMOTE","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"CATEGORY","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"PLAN","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"DISABLED","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"REOPEN","channel":"contract","passed":true,"outcome":"direct","rolePath":["atlas"],"turns":2,"tools":[],"children":[]},
+    {"role":"atlas","action":"BOARD","channel":"contract","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"INVOICE","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"RANGE","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"GLOB","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["glob"],"children":[]},
+    {"role":"atlas","action":"GREP","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["grep"],"children":[]},
+    {"role":"atlas","action":"MISSING","channel":"cli","passed":true,"outcome":"denied","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"MULTI","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read","read"],"children":[]},
+    {"role":"atlas","action":"UNICODE","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"CSV","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"JSON","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"GOAL","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["get_goal"],"children":[]},
+    {"role":"atlas","action":"SKILL","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"atlas","action":"NOSKILL","channel":"cli","passed":true,"outcome":"denied","rolePath":["atlas"],"turns":1,"tools":["skill"],"children":[]},
+    {"role":"atlas","action":"NOTE","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"FIX","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"REPLACE","channel":"cli","passed":true,"outcome":"completed","rolePath":["atlas"],"turns":1,"tools":["read"],"children":[]},
+    {"role":"atlas","action":"GUARD","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"PATCH","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"JSONOUT","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"ORACLE","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"METIS","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"MOMUS","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"CUSTOM","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"BADROLE","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"NOCLASS","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"AMBIGUOUS","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"VISUAL","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"DOC","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"PARALLEL","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"RESUME","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"SKILLCHILD","channel":"cli","passed":true,"outcome":"hidden","rolePath":["atlas"],"turns":1,"tools":[],"children":[]},
+    {"role":"atlas","action":"SOURCE","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","read"],"children":[]},
+    {"role":"atlas","action":"MARKDOWN","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","write","read"],"children":[]},
+    {"role":"atlas","action":"MODULE","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","write","read"],"children":[]},
+    {"role":"atlas","action":"SETTINGS","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","write","read"],"children":[]},
+    {"role":"atlas","action":"AUDIT","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false}]},
+    {"role":"atlas","action":"EXTERNAL","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"atlas","action":"DESIGN","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"oracle","turns":1,"tools":[],"planning":false}]},
+    {"role":"atlas","action":"SPLIT","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"explore","turns":1,"tools":[],"planning":false},{"role":"librarian","turns":1,"tools":[],"planning":false}]},
+    {"role":"atlas","action":"AUTHOR","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","subagent"],"children":[{"role":"sisyphus-junior","category":"writing","turns":1,"tools":["write"],"planning":false}]},
+    {"role":"atlas","action":"CHECK","channel":"web","passed":true,"outcome":"completed","rolePath":["prometheus","atlas"],"turns":1,"tools":["exit_plan_mode","todo_write","read","todo_write"],"children":[]}
+  ]
+}

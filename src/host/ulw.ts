@@ -180,9 +180,11 @@ export class UlwRound {
     prompt: string,
     signal: AbortSignal,
     launch: () => Promise<T>,
+    backgroundRun?: (child: T) => Promise<unknown> | undefined,
   ) {
     signal.throwIfAborted();
-    if (!this.slots) throw Error("当前 DSH 子代理名额已满，请直接处理可独立完成的工作。");
+    if (!this.slots)
+      throw Error("当前 DSH 子代理名额已满，请直接处理可独立完成的工作。");
     const key = prompt.trim().replace(/\s+/g, " ");
     if (!key || this.seen.has(key))
       throw Error(
@@ -204,19 +206,29 @@ export class UlwRound {
         signal.addEventListener("abort", cancel, { once: true });
       });
     } else this.active++;
-    try {
-      // The slot may have been passed on just before this task was cancelled.
-      if (signal.aborted) this.seen.delete(key);
-      signal.throwIfAborted();
-      const child = await launch();
-      this.children.push(receipt(role, title, child, category));
-      return child;
-    } finally {
+    const release = () => {
       const next = this.waiting.values().next().value;
       if (next) {
         this.waiting.delete(next);
         next();
       } else this.active--;
+    };
+    let pending: Promise<unknown> | undefined;
+    try {
+      if (signal.aborted) this.seen.delete(key);
+      signal.throwIfAborted();
+      const child = await launch();
+      // A native activation is not an empty answer. Its settlement is delivered
+      // to the parent by DSH, never by summarizeUlw. Keep our slot until then.
+      if (backgroundRun && child.output === undefined) {
+        pending = backgroundRun(child);
+      } else {
+        this.children.push(receipt(role, title, child, category));
+      }
+      return child;
+    } finally {
+      if (pending) void pending.then(release, release);
+      else release(); // Includes activations which already settled.
     }
   }
 }

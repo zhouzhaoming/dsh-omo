@@ -58,6 +58,13 @@ export class Efficiency {
   private first?: number;
   private waveEnded?: number;
   private handoff?: number;
+  private firstResult?: number;
+  private modified?: number;
+  private invalidated = 0;
+  private blockers = new Set<string>();
+  blocked(reason: string) {
+    this.blockers.add(reason);
+  }
   private high = 0;
   private usage = { parent: totals(), children: totals() };
   private seq = new Map<string, number>();
@@ -131,6 +138,8 @@ export class Efficiency {
   }
   finish(id: string, status: Quality, running: number, writer: boolean) {
     if (!running) this.waveEnded ??= Date.now();
+    if (status === "delivered" || status === "partial")
+      this.firstResult ??= Date.now();
     if (writer) {
       this.handoff = Date.now();
       this.post = 0;
@@ -177,6 +186,8 @@ export class Efficiency {
     }
   }
   invalidate(path?: string) {
+    this.modified = Date.now();
+    if (path && this.readings.has(path)) this.invalidated++;
     if (path) this.readings.delete(path);
     else this.readings.clear();
   }
@@ -212,6 +223,14 @@ export class Efficiency {
         seconds(this.first, this.waveEnded) +
         "，峰值并发 " +
         this.high,
+      "首份子回报 " +
+        (this.firstResult ? seconds(this.started, this.firstResult) : "—") +
+        "，最近文件变更 " +
+        (this.modified ? seconds(this.started, this.modified) : "—") +
+        "，读取失效 " +
+        this.invalidated +
+        "，受阻 " +
+        ([...this.blockers].join("、") || "无"),
       "主代理 Token · " + format(this.usage.parent),
       "子代理 Token · " + format(this.usage.children),
       "有效回报 " +

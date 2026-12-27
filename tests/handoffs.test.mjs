@@ -76,6 +76,37 @@ const pick = (result, ...items) => ({
   items,
 });
 
+test("handoff mentions never auto-share, leak text or relaunch a consumer without inputs", () => {
+  const store = new Handoffs();
+  const a = publish(store, "a", "Only the parent sees this line");
+  const b = publish(store, "b", "Unselected result");
+  const prompt = "核对 " + a.ref + " 与 " + b.ref;
+  const request = [{ ref: a.ref, revision: a.revision }];
+  assert.throws(
+    () => store.checkMentions(prompt, request),
+    (err) =>
+      err.message.includes(b.ref) &&
+      !err.message.includes(a.ref) &&
+      !err.message.includes("Unselected result"),
+  );
+  assert.throws(() => store.checkMentions(prompt), /inputs/);
+  store.checkMentions("A self-contained summary");
+  store.checkMentions(a.ref, request);
+  const part = store.select(request, ok);
+  publish(store, "writer", "selected", part);
+  store.checkMentions(a.ref, undefined, "writer");
+  assert.throws(
+    () => store.checkMentions(b.ref, undefined, "writer"),
+    /inputs/,
+  );
+  publish(store, "a", "New revision");
+  assert.throws(
+    () => store.checkMentions(a.ref, undefined, "writer"),
+    /inputs/,
+  );
+  new Handoffs().checkMentions(a.ref);
+});
+
 test("four long reports can be handed to one writer by section without replay or truncation", () => {
   const store = new Handoffs();
   const reports = [1, 2, 3, 4].map((n) =>

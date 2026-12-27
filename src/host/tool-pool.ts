@@ -4,6 +4,7 @@ export function scopedTools<T extends { name: string }>(
   register: (tool: T) => () => void,
   limit: number | undefined,
   trim: (tools: Record<string, T>, max: number) => void,
+  blocked?: (name: string) => boolean,
 ) {
   const candidates = new Map<string, T>();
   const active = new Map<string, () => void>();
@@ -23,6 +24,8 @@ export function scopedTools<T extends { name: string }>(
   };
   return {
     add(tool: T) {
+      // Hidden tools must not consume a slot before the project limit is applied.
+      if (blocked?.(tool.name)) return () => {};
       const key = tool.name === "subagent" ? "task" : tool.name;
       if (candidates.has(key)) throw Error("Duplicate OMO tool: " + tool.name);
       candidates.set(key, tool);

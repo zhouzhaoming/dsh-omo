@@ -4,7 +4,13 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.8.14](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.14)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.14/dsh-omo-0.8.14.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**已发布版本 [0.8.24](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.24)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.24/dsh-omo-0.8.24.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+
+## 0.8.24 更新
+
+ULW 优先采用有用的并行分工。Explore 和 Librarian 长时间重复查询同一批来源时，先交回证据和缺口，可按需续查。点名调用失败时明确报告。若子代理在首条回复前发生传输错误且 DSH 多次重试仍失败，同一请求不会换个工具名再次启动相同角色和模型。新请求可正常重试。读图标明被遮挡的内容。总结可靠性方案时，分别核实防重复、实际送达和待核对状态。评审区分原始规则、独立基准与待审稿。写作复核结论和行动清单，区分准入条件与放行后的操作步骤，代码交付核对并发状态、测试入口及异步时序。沿用 DSH 的审批、任务树和模型级别。
+
+**主智能体权限**　Prometheus 规划期间隐藏写入工具。Atlas 等待审批时隐藏执行和委派工具，获批后恢复。四个主智能体均可用普通输入单独验证，不需要开启 ULW。
 
 ## 0.8.14 更新
 
@@ -84,7 +90,7 @@ Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimod
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.14/dsh-omo-0.8.14.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.24/dsh-omo-0.8.24.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open

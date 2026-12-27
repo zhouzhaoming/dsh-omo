@@ -6,6 +6,7 @@ import time
 from threading import Lock
 import re
 from pathlib import Path
+from primary_jobs import dispatch, match_job, member_task
 from base64 import b64decode
 
 DEFAULTS = json.loads((Path(__file__).resolve().parents[1] / 'src/upstream/defaults.json').read_text(encoding='utf-8'))
@@ -145,6 +146,9 @@ class Endpoint(BaseHTTPRequestHandler):
         text = '\n'.join(str(m.get('content','')) for m in users)
         request = re.findall(r'OMO_TEST_[A-Z0-9_]+', text)
         tag = request[-1] if request else None
+        job = match_job(users, body_text) if not tag else None
+        if job:
+            tag = 'OMO_TEST_DSH_JOB_' + job[1]
         specialist=re.search(r'Fixture owner: (explore|oracle|metis|librarian)',text)
         if specialist:
             if tag=="OMO_TEST_ULW_FAILED" and specialist[1]=="oracle":
@@ -156,6 +160,8 @@ class Endpoint(BaseHTTPRequestHandler):
         tool_answer = str(last.get('content', '')) if last.get('role') == 'tool' else ''
         tool = None
         trigger_index = max((i for i,m in enumerate(messages) if m.get('role')=='user' and tag and tag in body_text(m)),default=-1)
+        if job:
+            trigger_index = max(i for i,m in enumerate(messages) if m.get('role')=='user' and job[2] in body_text(m))
         invoked = any(m.get('role')=='assistant' and m.get('tool_calls') for m in messages[trigger_index+1:])
         calls = [c.get('function',{}).get('name') for m in messages[trigger_index+1:] for c in m.get('tool_calls',[])]
         # Native DSH may append a handoff notice after a child result. Read
@@ -175,6 +181,34 @@ class Endpoint(BaseHTTPRequestHandler):
                 tool=('glob',{'pattern':'*.txt'})
         def child(role, case):
             return ('subagent',dict(subagent_type=role,description='Test '+role,prompt='OMO_TEST_'+case,run_in_background=False))
+        lead = re.fullmatch(r'OMO_TEST_DSH_LEAD_([A-Z]+)_([A-Z]+)', tag or '')
+        if lead and not calls and tools:
+            role, action = lead.groups()
+            if action == 'READ' and 'read' in tools:
+                tool = ('read', {'file_path': 'input.txt'})
+            if action == 'WRITE' and 'write' in tools:
+                tool = ('write', {'file_path': role + '.ts', 'content': 'export const checked = true;'})
+            if action in ('LOCAL', 'REMOTE', 'PLAN', 'DISABLED', 'CATEGORY') and 'subagent' in tools:
+                target = {'LOCAL': 'explore', 'REMOTE': 'librarian', 'PLAN': 'plan', 'DISABLED': 'oracle'}
+                task = dict(description='Check ' + action, prompt='OMO_TEST_DSH_MEMBER_' + role + '_' + action,
+                            run_in_background=False)
+                if action == 'CATEGORY':
+                    task['category'] = 'quick'
+                else:
+                    task['subagent_type'] = target[action]
+                tool = ('subagent', task)
+        if lead and lead[2] == 'BOARD' and 'team_task_create' in tools:
+            steps = [
+                ('team_task_create', {'subject': 'Verify ' + lead[1], 'description': 'Review isolated input'}),
+                ('team_task_update', dict(task_id='task-1', expected_revision=1, action='claim')),
+                ('team_task_update', dict(task_id='task-1', expected_revision=2, action='complete')),
+                ('team_task_list', {'status': 'completed'}),
+            ]
+            if len(calls) < len(steps):
+                tool = steps[len(calls)]
+        member = re.fullmatch(r'OMO_TEST_DSH_MEMBER_([A-Z]+)_CATEGORY', tag or '')
+        if member and not calls and 'write' in tools:
+            tool = ('write', {'file_path': member[1] + '-child.ts', 'content': 'export const fromChild = true;'})
         if tag=='OMO_TEST_DELIVERY_LOCAL' and '<Document_Delivery>' in system:
             if not calls: tool=('write',dict(file_path='V2.md',content='# Combined\nQA_CHILD_ONLY'))
             if calls==['write']: tool=('read',dict(file_path='V2.md'))
@@ -948,6 +982,10 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 if case=="BACKGROUND":
                     args["load_skills"].append("qa-other")
                 tool=("subagent",args)
+        if job and tools:
+            tool = dispatch(job, calls, tools, system, receipts, "Check the saved document and key sources once" in text)
+        if (tag or "").startswith("OMO_TEST_DSH_JOBKID_"):
+            tool = member_task(tag, calls, tools)
         native = {}
         if tag and tag.startswith('OMO_TEST_DSH_'):
             all_text = '\n'.join(body_text(m) for m in messages)
@@ -965,6 +1003,12 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                           inline_review='Review the draft supplied in this conversation.' in system,
                           consult='read-only research for a DSH plan' in system,
                           ulw_waves=all_text.count('ULW · This user turn only'))
+        if lead or job or (tag or '').startswith('OMO_TEST_DSH_MEMBER_'):
+            native['role_markers'] = re.findall(r'QA_LEAD_[A-Z]+', system)
+            native['board_aliases'] = all(x in system for x in (
+                'TaskCreate/task_create means team_task_create', 'TaskUpdate/task_update means team_task_update'))
+            native['ulw_transport'] = 'DSH ULW transport:' in system
+            native['read_verified'] = 'PRIMARY_INPUT_OK' in tool_answer
         log_record(json.dumps({'tag':tag, 'model': body.get('model'), 'effort':body.get('reasoning_effort'),
                           **native,
                           'mode_retired':sum(body_text(m).count("OMO disabled. Retire all earlier") for m in messages) if tag and tag.startswith("OMO_TEST_MODE_") else 0,
@@ -1084,7 +1128,9 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
         self.send_header('Content-Type', 'text/event-stream')
         self.end_headers()
         base = {'id': 'chatcmpl-omo-fixture', 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': body.get('model', 'omo-fixture')}
-        frames = [({'role': 'assistant', 'content': 'OMO_SMOKE'}, None), ({}, 'stop')]
+        # Title generation also receives the user request, with no tool list.
+        reply = 'OMO_FINISHED_' + job[1] if job and tools else 'OMO_SMOKE'
+        frames = [({'role': 'assistant', 'content': reply}, None), ({}, 'stop')]
         if tag and re.fullmatch(r'OMO_TEST_EVIDENCE_[1-4]',tag):
             evidence='## Excluded\nUNSELECTED_EVIDENCE_'+tag[-1]+'\n## Public\nClaim '+tag[-1]+' https://source.example/'+tag[-1]
             frames=[({'role':'assistant','reasoning_content':'QA_PRIVATE_BLOCK'},None),({'content':evidence},None),({},'stop')]

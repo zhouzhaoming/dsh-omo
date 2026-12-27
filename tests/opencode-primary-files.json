@@ -1,0 +1,210 @@
+{
+  "plugin/prometheus-execution-reference.test.ts": {
+    "sha": "00609dc0a3074ff19281865e571688cf82017d2c",
+    "tests": 7
+  },
+  "plugin/sisyphus-runtime-prompt-reconciler.test.ts": {
+    "sha": "b2e10931b5ab1e8fef3174fd32e5aa5e7b5bdf92",
+    "tests": 11
+  },
+  "plugin-handlers/prometheus-agent-config-builder.test.ts": {
+    "sha": "ee678e4f067627009f12dad1307edda86cb5d5d2",
+    "tests": 12
+  },
+  "agents/sisyphus-agent-factory.test.ts": {
+    "sha": "075ae8a6d97105904e0268eeb7f028a70db0b050",
+    "tests": 10
+  },
+  "agents/hephaestus/gpt-5-6-registration.test.ts": {
+    "sha": "7563e44a79ccb31e5161f9c03b18e549639d4c83",
+    "tests": 7
+  },
+  "agents/hephaestus/agent.test.ts": {
+    "sha": "28db2885fee9079ea37d4c16e856a0b3b6025c3e",
+    "tests": 23
+  },
+  "agents/hephaestus/delegation-table-contract.test.ts": {
+    "sha": "db113f3b8c9fe537f87a0e286816db60dec4356c",
+    "tests": 8
+  },
+  "agents/hephaestus/openai-fast-alias.test.ts": {
+    "sha": "266772c4dcbcf4b1fa907e34d9ee12f34943a523",
+    "tests": 2
+  },
+  "agents/atlas/prompt-runtime-injection.test.ts": {
+    "sha": "edc98997f9594308b07789aaf5e22bc80908f0da",
+    "tests": 1
+  },
+  "agents/atlas/prompt-routing.test.ts": {
+    "sha": "ecea9d4a4ce3782b20d8d89b301821db219ec0a3",
+    "tests": 7
+  },
+  "agents/prometheus/system-prompt.test.ts": {
+    "sha": "a63c3d34f9171cc4692054b4858328570f4e2bbe",
+    "tests": 2
+  },
+  "agents/builtin-agents/sisyphus-agent.test.ts": {
+    "sha": "abb7338d33991c844847e26e837101a1d0c1c1ab",
+    "tests": 12
+  },
+  "features/background-agent/atlas-subagent-fallback-retry.test.ts": {
+    "sha": "029924ef9e4433d02fb65705933b8424d6f48a73",
+    "tests": 3
+  },
+  "hooks/no-hephaestus-non-gpt/index.test.ts": {
+    "sha": "26349366af82dedb3eb2cd43ff6e567965a0edc7",
+    "tests": 5
+  },
+  "hooks/no-sisyphus-gpt/unregistered-hephaestus.test.ts": {
+    "sha": "37c372dd1c225460a6987010ce5268761b6e6b42",
+    "tests": 2
+  },
+  "hooks/no-sisyphus-gpt/index.test.ts": {
+    "sha": "24fb9574a1bcf115d0bd8d29603420813c2405a7",
+    "tests": 10
+  },
+  "hooks/prometheus-md-only/delta-boundaries.test.ts": {
+    "sha": "2f5b7f23d365e97880a6559cbb3556f90fff0c60",
+    "tests": 47
+  },
+  "hooks/prometheus-md-only/physical-paths.test.ts": {
+    "sha": "9f072d3b9cca5e3053b3ff9d19f4c19cc4e1e4d8",
+    "tests": 682
+  },
+  "hooks/prometheus-md-only/header-matrix.test.ts": {
+    "sha": "f851eedd4959f35e8c204bcd90df00e9a1dd2b71",
+    "tests": 326
+  },
+  "hooks/prometheus-md-only/patch-lines.test.ts": {
+    "sha": "707c3fd72d430ffce29e3ed6d4ddf78a45f4b6c0",
+    "tests": 53
+  },
+  "hooks/prometheus-md-only/index.test.ts": {
+    "sha": "518c92aae79af239e26e33267e1a64a1cc523503",
+    "tests": 47
+  },
+  "hooks/prometheus-md-only/symlink.test.ts": {
+    "sha": "14a13ff643446b449e2ea8e747fba4f8c979c94b",
+    "tests": 376
+  },
+  "hooks/prometheus-md-only/windows-path-identity.test.ts": {
+    "sha": "b608d7db98b62ce2c19f185b75647184833dce85",
+    "tests": 11
+  },
+  "hooks/prometheus-md-only/guarded-executor.test.ts": {
+    "sha": "35debbb0639140bd9290fa1536454a5469c092c7",
+    "tests": 14
+  },
+  "hooks/hephaestus-agents-md-injector/index.test.ts": {
+    "sha": "a96a132098d2c0daa45d0b503f398a717e8c3392",
+    "tests": 4
+  },
+  "hooks/atlas/idle-event.test.ts": {
+    "sha": "159d5321bd4faf9344d049ca71792b7b1d5d77e3",
+    "tests": 7
+  },
+  "hooks/atlas/completion-nudge-persisted.test.ts": {
+    "sha": "4c866cb009a83a5fee1c6d68a57cc6f6fae80512",
+    "tests": 4
+  },
+  "hooks/atlas/session-last-agent.json.test.ts": {
+    "sha": "eb8acd634f053ed27f7372b410b67fb8f758e2a4",
+    "tests": 6
+  },
+  "hooks/atlas/compaction-agent-filter.test.ts": {
+    "sha": "57a854e09e31c153a83667d5d803014f2e62652a",
+    "tests": 1
+  },
+  "hooks/atlas/idle-continuation.test.ts": {
+    "sha": "42707ffc512eef0d72071504172b989227f12a15",
+    "tests": 2
+  },
+  "hooks/atlas/recent-model-resolver.test.ts": {
+    "sha": "12b6c5e7588d399186ea951b39a5c37f9e61d9c0",
+    "tests": 2
+  },
+  "hooks/atlas/final-wave-approval-gate-regression.test.ts": {
+    "sha": "53757ed0cfeb4400c3c074e07ade7b9cbde0f400",
+    "tests": 2
+  },
+  "hooks/atlas/catch-fallbacks.test.ts": {
+    "sha": "040d5fbf4c08bcc66e6d421ba246c2535fe3fac8",
+    "tests": 2
+  },
+  "hooks/atlas/tool-execute-after-plan-tasks.test.ts": {
+    "sha": "b7c1040ceaececadeb9eb938007d79a0de33d21b",
+    "tests": 1
+  },
+  "hooks/atlas/omo-path.test.ts": {
+    "sha": "95bd14bd3f5c4d6a972c7b1e6a092cb72b3aa451",
+    "tests": 2
+  },
+  "hooks/atlas/idle-event-lineage.test.ts": {
+    "sha": "bffe5e74ccbc102e44610b77cfb0bf3cda1a534e",
+    "tests": 5
+  },
+  "hooks/atlas/index.test.ts": {
+    "sha": "affab4d3154818963d67c4eed3be7965784c23ad",
+    "tests": 72
+  },
+  "hooks/atlas/atlas-lifecycle-store.test.ts": {
+    "sha": "d01df5d23c37f482fc4519efb84d0ec6ac634832",
+    "tests": 4
+  },
+  "hooks/atlas/tool-execute-after-task-timers.test.ts": {
+    "sha": "4fce915c8a3e1b9e69b95449781557907f0a1e97",
+    "tests": 7
+  },
+  "hooks/atlas/recent-model-resolver-fallback.test.ts": {
+    "sha": "0da15b37cefa2e03bf0331a5bfd0f1aa4b7b8119",
+    "tests": 1
+  },
+  "hooks/atlas/resolve-active-boulder-session.test.ts": {
+    "sha": "6f5fe1a306393e2e78e0324c90c875ea3e0bf1d7",
+    "tests": 8
+  },
+  "hooks/atlas/boulder-continuation-injector.test.ts": {
+    "sha": "ad93b731365aef237f506ee088298c05315379db",
+    "tests": 7
+  },
+  "hooks/atlas/idle-event-persisted-lineage.test.ts": {
+    "sha": "d7bf889f373099819217f71287910ec58416e1a7",
+    "tests": 6
+  },
+  "hooks/atlas/verification-reminders.test.ts": {
+    "sha": "212a6bd1e9f9bd8a0c1a62e4eac2766e5a460826",
+    "tests": 6
+  },
+  "hooks/atlas/tool-execute-after-background-launch.test.ts": {
+    "sha": "6c783978da1661a403a0e00ed5445b2c78a43430",
+    "tests": 7
+  },
+  "hooks/atlas/session-last-agent.sqlite.test.ts": {
+    "sha": "5c54ce6e7fe43dcc482d0317176b883b3d6b63dc",
+    "tests": 4
+  },
+  "hooks/atlas/background-task-retry.test.ts": {
+    "sha": "10f73854fa5d65a8022c330624c6b2a41238579c",
+    "tests": 9
+  },
+  "hooks/atlas/tool-execute-after-subagent-completion.test.ts": {
+    "sha": "6cf69d6998e9d3a166bc89e590e30b08fc6cc707",
+    "tests": 13
+  },
+  "hooks/atlas/idle-event-complete-boulder.test.ts": {
+    "sha": "52cd3292dc100446c22b049bc2abfbc1a848e7a9",
+    "tests": 3
+  },
+  "hooks/atlas/tool-progress.test.ts": {
+    "sha": "75bfb0752a28b5f3b662b39e1c356a956b813e1c",
+    "tests": 5
+  },
+  "hooks/atlas/subagent-session-id.test.ts": {
+    "sha": "3b8c687571fcea21409d3ef8a730f13a1e80f67f",
+    "tests": 11
+  },
+  "hooks/atlas/final-wave-approval-gate.test.ts": {
+    "sha": "f1ac97ad81ac9cbf57c79f368ef8a3de135f1f0e",
+    "tests": 12
+  }
+}
