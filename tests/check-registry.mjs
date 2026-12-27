@@ -10,8 +10,7 @@ const rows = fs
   .trim()
   .split(/\r?\n/)
   .map(JSON.parse);
-const out = {},
-  ulw = new Map();
+const out = {};
 for (const f of fs
   .readdirSync(dir, { recursive: true })
   .filter((f) => basename(f) === "session.v4.jsonl.zstd")) {
@@ -22,17 +21,7 @@ for (const f of fs
     .map(JSON.parse);
   assert.equal(header.cwd, join(home, "work"));
   const get = (t) => ev.filter((e) => e.type === t).map((e) => e.data);
-  if (header.parentSession) {
-    const role = JSON.stringify(get("user/message")).match(
-      /ULW read-only assignment: (explore|oracle)/,
-    )?.[1];
-    assert.ok(role);
-    assert.equal(get("turn/end").at(-1).reason.kind, "completed");
-    const roles = ulw.get(header.parentSession) ?? [];
-    roles.push(role);
-    ulw.set(header.parentSession, roles);
-    continue;
-  }
+  assert.ok(!header.parentSession, "A direct goal does not require child sessions");
   const tag = JSON.stringify(get("user/message")).match(
     /OMO_TEST_REGISTRY_[A-Z]+/,
   )?.[0];
@@ -63,8 +52,8 @@ for (const f of fs
   assert.ok(!out[key]);
   if (key === "NATIVE") {
     const results = get("tool/result").map((item) => item.message);
-    assert.equal(results[1].isError, true);
-    assert.match(results[1].content[0].text, /ULW 需要至少两个不同的子会话/);
+    assert.equal(results.length, 2);
+    assert.ok(results.every((item) => !item.isError));
     assert.equal(results.at(-1).isError, false);
   }
   out[key] = {
@@ -92,19 +81,12 @@ for (const [k, r] of Object.entries(out)) {
   assert.equal(r.fork, k === "OFF", k);
   assert.deepEqual(
     r.calls,
-    k === "NATIVE" ? ["get_goal", "update_goal", "get_goal", "update_goal"] : [],
+    k === "NATIVE" ? ["get_goal", "update_goal"] : [],
     k,
   );
   if (k === "NATIVE") assert.equal(r.goalChanges.at(-1), "complete");
   else assert.deepEqual(r.goalChanges, [], k);
 }
-assert.equal(ulw.size, 3);
-for (const key of ["NATIVE", "HOOK", "GOAL"])
-  assert.deepEqual(
-    ulw.get(out[key].session)?.sort(),
-    ["explore", "oracle"],
-    key,
-  );
 assert.deepEqual(out.NATIVE.plugin, ["look_at", "omo_mcp", "subagent"]);
 assert.deepEqual(out.OFF.plugin, ["subagent"]);
 assert.deepEqual(out.ONE.plugin, ["subagent"]);

@@ -19,12 +19,19 @@ with sync_playwright() as pw:
     txt(page, "继续").click()
     picker = page.locator(".omo-composer").first
     expect(picker).to_have_value("sisyphus")
+    expect(picker).to_have_attribute("aria-busy", "false")
     assert not picker.locator("option[value=writer]").count()
     box = discover(page)
     box.press_sequentially("@writer", delay=90)
+    expect(box).to_have_text("@writer")
     menu = page.get_by_text("Writing · 写作", exact=False).first
-    expect(menu).to_be_visible()
+    expect(menu).to_be_visible(timeout=12000)
+    expect(picker).to_have_attribute("aria-busy", "false")
     menu.click()
+    expect(menu).to_have_count(0)
+    # Claiming @writer resolves asynchronously in the native composer.
+    expect(box).to_have_attribute("data-phase", "claimed", timeout=12000)
+    expect(box.locator('[data-composer-command="omo-wake"]')).to_have_text("@writer")
     page.keyboard.insert_text("OMO_TEST_DSH_WRITER_MENU 编写 guide.md")
     page.keyboard.press("Enter")
     for _ in range(180):

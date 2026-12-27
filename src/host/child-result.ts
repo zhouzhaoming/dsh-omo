@@ -24,7 +24,7 @@ export function formalText(value: unknown): string {
 // Restrict these to entire status messages. "No matches", versions, paths,
 // refutations and other short but useful answers must survive.
 const progressWords =
-  /所有|全部|本次|本轮|候选|资料|信息|证据|调研|取证|分析|调查|检索|搜索|工作|任务|数据|收集|核查|核对|均|已经|都|完成|完毕|结束|齐全|准备就绪|好|了|我|将|会|接下来|这就|马上|正在|现在|准备|即将|稍后|请稍等|后|直接|开始|向|给出|给到|给|把|并|再|汇总|整理|发送|发回|提交|报告|反馈|发给|返回|输出|汇报|回传|交付|递交|提供|已|最终|详细|完整|结构化|结果|结论|内容|发现|材料|主代理|主智能体|主模型|父代理|负责人|lead|parent|如下|的|进行|[，,。.：:！!…\s]/giu;
+  /所有|全部|本次|本轮|候选|资料|信息|证据|调研|取证|分析|调查|检索|搜索|工作|任务|数据|收集|核查|核对|复核|校验|查验|查阅|均|已经|都|完成|完毕|结束|齐全|准备就绪|好|了|我|将|会|接下来|这就|马上|正在|现在|准备|即将|稍后|请稍等|后|直接|开始|向|给出|给到|给|把|并|再|汇总|整理|发送|发回|提交|报告|反馈|发给|返回|输出|汇报|回传|交付|递交|提供|已|最终|详细|完整|结构化|结果|结论|内容|发现|材料|主代理|主智能体|主模型|父代理|负责人|lead|parent|如下|的|进行|[，,。.：:！!…\s]/giu;
 const englishPromise =
   /^(?:(?:all )?(?:research|analysis|investigation|search) (?:is )?(?:done|complete[d]?)[.!,: ]+)?(?:i(?:'ll| will| am)|let me|now|preparing to|ready to)\s+(?:now )?(?:send|return|prepare|summari[sz]e|report|submit|compile|provide|share)\b(?:\s+(?:my|the|a|final|structured|detailed|report|results?|findings?|summary|back|to|lead|parent|agent|now|and|send|them|it))*[.!:…]*$/i;
 // Only standalone acknowledgements. A postscript with new evidence, a correction,
@@ -47,12 +47,28 @@ function acknowledgement(text: string) {
   );
 }
 
+// Some agents stop immediately before returning the promised report. Match
+// only status-only statements, never strip an evidence-bearing prefix.
+function emptyPromise(text: string) {
+  if (text.length > 240) return false;
+  const ready =
+    /^(?:数据|资料|文档|信息|取证|提取|核对)(?:均|已经|已|均已)?(?:读取|提取|收集|整理|核查)?(?:完整|完毕|完成|齐全|就绪)[。，,！\s]+/;
+  const isolation =
+    /^[一二两三四五六七八九十\d]+(?:个|份)文件均(?:已)?只读(?:解析|读取|检查)[，,](?:未触碰|未访问|未读取|未改动)[\w/、,， -]{1,90}[。！\s]+/;
+  if (!ready.test(text)) return false;
+  const rest = text.replace(ready, "").replace(isolation, "").trim();
+  return /^(?:正在|准备|即将|稍后|现在|随后|将|我会)?(?:将|把)?(?:结果|取证结果|结论|材料|证据)(?:如下)?(?:并|马上|即将|将)?(?:发回|发给|发送给|返回给|提交给|报告给|交给|汇报给)(?:主代理|父代理|负责人|主智能体|lead|parent)(?:，(?:随后|稍后)(?:报告|汇报))?[。!！：:\s]*$/i.test(
+    rest,
+  );
+}
+
 export function quality(reason: string, blocks: unknown): Quality {
   if (reason !== "completed") return "failed";
   const text = formalText(blocks).trim();
   if (!text) return "missing";
   if (
     acknowledgement(text) ||
+    emptyPromise(text) ||
     /^(?:我?已(?:经)?(?:掌握(?:全部|所有)?(?:所需)?(?:数据|材料|信息)|(?:完整)?(?:读取|检查|核对|分析)(?:完|了)?(?:全部|所有)?\s*\d+\s*(?:个|份)?(?:文件|文档|来源|记录))[，。 ]*)?(?:我)?(?:正在|准备|马上|即将)(?:整理(?:结果)?并)?(?:将|把)?(?:其|结果|清单|报告|整理结果)(?:发送|发|提交|汇报|交付)给(?:负责人|主代理|主智能体|lead)[。.:：！!\s]*$/i.test(
       text,
     )
@@ -163,11 +179,13 @@ export function publicResult(
   result: NativeResult,
   sent = false,
   denied = false,
+  handoff?: object,
 ) {
   const text = formalText(result.output);
   const status = quality(result.stopReason, text);
   return JSON.stringify({
     stopReason: result.stopReason,
+    ...(handoff ? { handoff } : {}),
     output:
       typeof result.output === "string"
         ? text
@@ -191,7 +209,15 @@ export function resultQuality(value: NativeResult & { delivery?: string }) {
 }
 export function childGuide(role: string, category?: string) {
   if (category === "writing")
-    return "Own this file end-to-end. Read only relevant source sections, reconcile conflicts, save once, check the final revision and key claims. Return path, sources, checks and gaps only. Never send both a duplicate message and a full report. Do not silently upload files or diagrams to conversion services.";
+    return "Own this file end-to-end. Read only relevant source sections, reconcile conflicts, save once, check the final revision and key claims. Cite each material finding with its actual source URL, version or file location where available. Label unverified claims and omissions. Return path, sources, checks and gaps only. Never send both a duplicate message and a full report. Do not silently upload files or diagrams to conversion services.";
   if (!canRecover(role)) return "";
-  return "Deliver findings in the final answer itself, never just promise to send them to lead. Prefer a compact evidence summary (about 500–1000 characters unless more is required). Keep exact numbers, dates, source URLs or file/section locations, conflicts, limits and explicit no-match scope. No raw logs, tool transcripts or duplicate messages.";
+  return [
+    "Deliver findings in the final answer itself, never just promise to send them to lead. Prefer a compact evidence summary (about 500–1000 characters unless more is required). For separable findings use one ## heading per self-contained item, keeping exact numbers, dates, source URLs or file/section locations, conflicts, limits and explicit no-match scope together. No raw logs, tool transcripts or duplicate messages.",
+    role === "explore" &&
+      "Use a supplied file path directly. If a directory name is uncertain, list the specified parent once. A business label might differ from the actual folder name. Avoid broad workspace searches, unrelated sources, or redownloading material. Read your scope only. Cite basenames next to their symbols for a call chain.",
+    role === "librarian" &&
+      "Stop when primary evidence covers your assigned question. Reuse fetched pages. A failed mirror does not invalidate an authoritative source. If independent sources keep failing without new evidence, return the verified subset, URLs and precise gaps. Do not widen the assignment or bypass a denial.",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

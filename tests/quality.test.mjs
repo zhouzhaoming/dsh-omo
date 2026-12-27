@@ -47,6 +47,10 @@ test("classifies field incidents without rejecting short answers or copying priv
     "所有分析完成。汇总结构化报告发送给 lead。",
     "资料分析完成。向 lead 提交最终报告。",
     "I will now send the final report to the lead.",
+    "数据已读取完整。两个文件均只读解析，未触碰 alpha/beta/gamma。结果如下并发回主代理：",
+    "提取已完成。正在将结果发送给负责人，随后报告。",
+    "复核完成，向 lead 回传结果：",
+    "已完成校验。现在向主代理汇报：",
   ]) {
     const secret = { type: "reasoning", text: "PRIVATE", metadata: "HIDDEN" };
     const result = publicResult({
@@ -61,6 +65,10 @@ test("classifies field incidents without rejecting short answers or copying priv
     "v1.0.2",
     "已查 docs，共 0 个匹配",
     "结果如下：\nExample.ts:41",
+    "复核完成，向 lead 回传结果：拒绝改址时返回 409。",
+    "复核完成，未发现冲突。",
+    "数据已读取完整。结果如下并发回主代理：\n仓库 A 已验收 20 件。",
+    "提取已完成。第2行缺失，正在将结果发送给负责人，随后报告。",
     "The report is at docs/releases.md",
     "返回 0",
     "已汇总。版本为 1.2。",
@@ -165,7 +173,6 @@ test("dependency workers receive only the requested formal evidence and need not
       if (index === 2) dependent.resolve(data);
       return link(index, index === 0 ? "file.md#verified" : "other scope");
     },
-    true,
   );
   const evidence = await dependent.promise;
   assert.match(evidence, /file.md#verified/);
@@ -173,17 +180,21 @@ test("dependency workers receive only the requested formal evidence and need not
   gate.resolve();
   assert.ok((await run).every((x) => x.status === "fulfilled"));
 });
-test("reject cyclic, forward and undersized ULW plans before creating children; never forward incomplete evidence", async () => {
+test("reject cyclic and forward dependencies before creating children; never forward incomplete evidence", async () => {
   for (const edges of [
     [[], [1]],
     [[], [-1]],
-    [[], [0]],
     [[], [], [3]],
   ])
     await assert.rejects(
-      runBatch(edges, signal, () => assert.fail("must not spawn"), true),
-      /after|ULW/,
+      runBatch(edges, signal, () => assert.fail("must not spawn")),
+      /after/,
     );
+  const chain = await runBatch([[], [0]], signal, async (i, evidence) => {
+    if (i) assert.match(evidence, /verified/);
+    return link(i, "verified");
+  });
+  assert.ok(chain.every((r) => r.status === "fulfilled"));
   for (const text of ["部分完成", "权限不足", ""]) {
     const calls = [];
     const outcomes = await runBatch(

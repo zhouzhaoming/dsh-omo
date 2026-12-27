@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Assignments } from "../src/host/assignments.ts";
 import { historySources, localAddition } from "../src/host/evidence.ts";
-import { backupJobs, ulwDirective, UlwRound } from "../src/host/ulw.ts";
+import { ulwDirective } from "../src/host/ulw.ts";
 import { readSessions } from "../src/host/session-query.ts";
 
 const task = "我补一个消息来源：重要事项汇总";
@@ -17,15 +17,9 @@ test("incremental evidence is workspace-scoped, offline stays offline, code edit
   assert.equal(localAddition("不要追加资料"), false);
 });
 const settings = { roles: {}, categories: {} };
-test("four named histories get four distinct local assignments, no automatic cross-profile access", () => {
+test("four named histories retain their separate source boundaries, no automatic cross-profile access", () => {
   const query =
     "总结最近7个工作日的工作内容：每日日志/202612.md、本机OpenCode会话、本机Codex会话、本机DeepSeekHarness会话";
-  const jobs = backupJobs(settings, query);
-  assert.deepEqual(
-    jobs.map((x) => x.title),
-    ["工作日志取材", "OpenCode取材", "Codex取材", "DSH取材"],
-  );
-  assert.ok(jobs.every((x) => x.role === "explore"));
   assert.match(
     ulwDirective(settings, query, { limit: 2, running: 0 }),
     /工作日志, OpenCode, Codex, DSH/,
@@ -198,7 +192,7 @@ test("the activity cursor survives large pages and every matching session appear
   assert.equal(ids.length, rows.length);
   assert.equal(new Set(ids).size, rows.length);
 });
-test("additional local source: complementary scope only for a single tool request", () => {
+test("additional local source retains scope without an automatic second worker", () => {
   assert.equal(localAddition(task), true);
   for (const other of [
     "加一个按钮",
@@ -208,18 +202,9 @@ test("additional local source: complementary scope only for a single tool reques
     "add a web source",
   ])
     assert.equal(localAddition(other), false, other);
-  assert.deepEqual(
-    backupJobs(settings, task).map((j) => j.role),
-    ["explore", "explore"],
-  );
-  const w = new UlwRound(task, 1, { limit: 2, running: 0 });
-  const call = { type: "tool-call", name: "subagent", id: "a" };
-  w.observeBatch([call, { ...call, id: "b" }]);
-  assert.equal(w.supplementalCheck("a", settings), undefined);
-  w.observeBatch([call]);
-  assert.equal(w.supplementalCheck("b", settings), undefined);
-  assert.match(w.supplementalCheck("a", settings).prompt, /missing dates/);
-  assert.equal(w.supplementalCheck("a", settings), undefined);
+  const guide = ulwDirective(settings, task, { limit: 1, running: 0 });
+  assert.match(guide, /Supplement the previous result only/);
+  assert.match(guide, /Re-read only changes or conflicts/);
 });
 test("delta inherits only typed references, disabled mode, unrelated requests and other sessions do not inherit", () => {
   const a = new Assignments();

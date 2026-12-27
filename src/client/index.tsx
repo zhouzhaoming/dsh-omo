@@ -112,10 +112,12 @@ function ModelField({
   catalog,
   value,
   onChange,
+  disabled = false,
 }: {
   catalog: Catalog;
   value?: ModelSelection | null;
   onChange: (value?: ModelSelection) => void;
+  disabled?: boolean;
 }) {
   const groups = catalog.groups ?? [];
   const current = groups
@@ -126,6 +128,7 @@ function ModelField({
     <div className="omo-model">
       <select
         aria-label="模型"
+        disabled={disabled}
         className="omo-select"
         value={key}
         onChange={(e) => {
@@ -162,6 +165,7 @@ function ModelField({
       {value && current?.reasoning?.efforts?.length ? (
         <select
           aria-label="推理等级"
+          disabled={disabled}
           className="omo-select"
           value={value.reasoningEffort ?? ""}
           onChange={(e) =>
@@ -224,7 +228,13 @@ function Panel({ ctx }: { ctx: Context }) {
     );
     const row = view.namespaces.find((item) => item.ns === "dsh-omo");
     if (!row) throw Error("未找到 OMO 的 DSH 原生配置条目");
-    setDescriptor({ ...row, value: { ...blank, ...row.value } });
+    // A settings event and the save callback can refresh concurrently.
+    // Never replace the current model/effort with an older response.
+    setDescriptor((current) =>
+      current && current.revision > row.revision
+        ? current
+        : { ...row, value: { ...blank, ...row.value } },
+    );
     return row;
   }, [ctx]);
   React.useEffect(() => {
@@ -426,6 +436,7 @@ function Panel({ ctx }: { ctx: Context }) {
         <ModelField
           catalog={catalog}
           value={item?.model}
+          disabled={busy}
           onChange={(m) => changeModel(kind, id, m)}
         />
         {editable && (
@@ -721,6 +732,7 @@ function Panel({ ctx }: { ctx: Context }) {
                   <ModelField
                     catalog={catalog}
                     value={editor.draft.model}
+                    disabled={busy}
                     onChange={(model) => {
                       const { kind, id, draft, creating } = editor;
                       const prompt =
@@ -944,7 +956,7 @@ function Panel({ ctx }: { ctx: Context }) {
                 <strong>自动工作模式</strong>
                 <div className="omo-muted">
                   新 OMO 会话默认启用
-                  Ultrawork。按任务并行分工，至少启动两个原生子代理，分别计入模型用量。
+                  Ultrawork。强烈建议优先使用 DSH 原生子代理，按任务需要分工，独立工作尽量并行。简单任务可直接完成，子代理分别计入模型用量。
                 </div>
               </div>
               <input

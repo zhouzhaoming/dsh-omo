@@ -2,6 +2,41 @@
 
 [返回首页](../README.md) · [运行机制](architecture.md) · [配置指南](configuration.md)
 
+## 0.8.14 OpenCode 参考用例
+
+见[本机结果与逐项清单](opencode-test-audit-0.8.14.md)和[复现命令](opencode-test-audit-0.8.14.md#复现)。`npm test` 包含 OmO 与 OpenCode 核心的行为对照，直接跑原版测试另需 Bun 和固定版本的 OmO 测试文件。
+
+运行 `node scripts/test-opencode.mjs <上游工作树> --portable` 检查可复用文件。换成 `--probe` 会连同宿主专用文件一起执行，并保留真实失败码。更新上游版本时一并复查 `tests/opencode-files.json` 中每个文件的 Git blob 和用例数量。
+
+## 复测 0.8.12 分工、空回执、工具失败与定向交接
+
+这里验证的是本地构建。README 顶部的公开安装包跟随 GitHub Release。复现本次[桌面实测](desktop-real-checks.md)时，使用下面命令产生的本地归档。历史章节里的包名仅用于复现对应的旧版本。
+
+使用 Node.js 26 和 PowerShell 7。在仓库根目录依次运行。原生测试使用独立的 DSH 配置与本地模拟模型，复用同一个回环端口。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+npm run build
+npm run check
+npm test
+npm run test:records
+npm pack --ignore-scripts --silent
+npm run test:package
+$bundle = (Resolve-Path ./dsh-omo-0.8.12.tgz).Path
+npm run test:wave -- -Bundle $bundle
+npm run test:analysis -- -Bundle $bundle
+npm run test:ulw -- -Bundle $bundle
+npm run test:writing -- -Bundle $bundle
+npm run test:registry -- -Bundle $bundle
+```
+
+波次测试里的 OWNER 在自动模式下点名 Explore，核对唯一子会话在空回执后原地补交。ULW 套件检查直接回答、单人委派、并行与串行、无可用权限和会话续接。LENGTH 让模型持续发起草稿测量，核对答复结束前的两次命令，并在同一会话下一轮执行独立命令。OFFICE 尝试在只读离线任务中写入脚本并核对文件和拒绝记录。原生文档读回由 analysis 套件另行核对。
+
+- [交接测试](../tests/handoffs.test.mjs) 用四份长报告、接口修订和分区合计验证按需选择、原始链接、访问范围、失效传播、重复委派和体积上限。短小样本与长样本分开检查。
+- [续接测试](../tests/resume-watch.test.mjs) 在不依赖真实模型的条件下模拟结束回调丢失、异步顺序变化、歧义通知、超时和取消。原生结束事件与收件箱通知是两条不同的路径。
+- [隔离编排断言](../tests/check-wave.mjs) 的 SHARE 从四名 Librarian 各选第二节，检查 Writing 的实际入参和文件。REVISION 使用同一对会话修订接口，确认旧结论被拒、调用方取得新版。检查原生会话记录，不以 CLI 正常退出替代断言。
+
 ## 复测 0.8.1 编排优化
 
 以下测试使用本地模拟模型。每组在独立的 `DSH_HOME` 下执行，使用相同的本地端口，需串行运行。测试入口使用完整路径，避免进入临时工作目录后找不到包。
@@ -88,7 +123,7 @@ npm run test:plan-goal -- -Bundle $bundle
 | `test:templates`、`test:reconnect` | 变量保存及运行时替换、连接丢失、切换失败、有限重试和手动恢复 |
 | `test:plan-goal` | 原生 Plan 审批和重审、模型恢复、Atlas 子会话、Goal 续行及进程重启 |
 | `test:search`、`test:presets`、`test:skills` | 搜索入口、MCP 服务复用、预置技能和权限 |
-| `test:ulw`、`test:wave` | 最小子会话数、并行批次、多角色分工和续接 |
+| `test:ulw`、`test:wave` | 直接回答、按需委派、并行批次、多角色分工和续接 |
 
 单轮命令行测试（`test:wave`、`test:ulw`、`test:modes`）显式设置 `goal: false`。如果模拟模型返回结果时仍有活动目标，DSH 可能在进程退出时启动下一轮，导致该轮中断。需要持续推进时可保留默认开关，让执行方通过 `update_goal` 完成目标。`test:registry`、`test:goals` 和 `test:goal-switch` 单独验证目标生命周期。
 

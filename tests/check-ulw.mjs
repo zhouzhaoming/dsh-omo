@@ -7,26 +7,20 @@ assert.match(basename(home), /^dsh-omo-qa-ulw-[a-f0-9]{8}$/);
 const sessions = join(home, "sessions"),
   parents = {},
   children = [];
-const requests = fs
-  .readFileSync(join(home, "fixture.jsonl"), "utf8")
-  .trim()
-  .split(/\r?\n/)
-  .map(JSON.parse);
-const two = [
-  "PAIR",
-  "ONLINE",
-  "MIRROR",
-  "NEGATIVE",
-  "SERIAL",
-  "CUSTOM",
-  "AUTO",
-  "DUP",
-  "BACKUP",
-  "MODELS",
-  "FAILED",
-];
-const none = ["OFF", "NORMAL", "NOHOOK", "NOKEY", "PLANNER", "CODE"];
-const blocked = ["FEW", "DENY", "LIMIT"];
+const planned = {
+  PAIR: ["explore", "oracle"],
+  ONLINE: ["librarian"],
+  MIRROR: ["librarian", "oracle"],
+  NEGATIVE: ["explore"],
+  SERIAL: ["explore", "oracle"],
+  DOUBLE: ["explore", "metis"],
+  MODELS: ["explore", "oracle"],
+  FAILED: ["explore", "oracle"],
+  FEW: ["explore"],
+  BACKUP: ["metis"],
+};
+const direct = ["CUSTOM", "AUTO", "DUP", "DENY", "LIMIT"];
+const inactive = ["OFF", "NORMAL", "NOHOOK", "NOKEY", "PLANNER", "CODE"];
 for (const f of fs
   .readdirSync(sessions, { recursive: true })
   .filter((f) => basename(f) === "session.v4.jsonl.zstd")) {
@@ -44,12 +38,12 @@ for (const f of fs
     headers = get("request/header");
   if (h.parentSession) {
     const role = JSON.stringify(users).match(
-      /ULW read-only assignment: (explore|oracle|metis|librarian)/,
+      /Fixture owner: (explore|oracle|metis|librarian)/,
     )?.[1];
     assert.ok(role);
     assert.equal(h.delegationDepth, 1);
     const label = get("subagent/descriptor")[0].label;
-    assert.match(label, / · ULW · /);
+    assert.ok(label.endsWith("Review " + role));
     assert.deepEqual(turns, [
       key === "FAILED" && role === "oracle" ? "error" : "completed",
     ]);
@@ -88,43 +82,40 @@ for (const f of fs
         .slice(1)
         .map((s) => {
           const { role, session_id, stopReason, findings } = JSON.parse(s);
-          if (stopReason === "completed") assert.equal(findings, "OMO_SMOKE");
+          assert.equal(findings, undefined, "do not copy an existing tool result");
           return { role, id: session_id, reason: stopReason };
         }),
     );
     parents[key] = { id: h.id, turns, summaries, links };
-    if (blocked.includes(key)) {
-      // An unexecuted first response may trigger the minimum-work fallback.
-      assert.equal(headers.length, key === "FEW" ? 1 : 0);
-      assert.deepEqual(turns, ["error"]);
-      assert.match(
-        get("turn/end")[0].reason.error.message,
-        /至少需要两个原生子代理/,
-      );
-    } else {
-      assert.deepEqual(
-        turns,
-        Array(key === "DOUBLE" ? 3 : 1).fill("completed"),
-      );
-      if (two.includes(key))
-        assert.ok(
-          requests.some((r) => r.tag === "OMO_TEST_ULW_" + key && r.ulw_pair),
-        );
+    assert.deepEqual(
+      turns,
+      Array(key === "DOUBLE" ? 3 : 1).fill("completed"),
+      key,
+    );
+    const activation = users.filter((u) =>
+      u.source?.kind === "dsh-omo" &&
+      u.content[0]?.text?.includes("ULW · This user turn only."),
+    );
+    assert.equal(activation.length, inactive.includes(key) ? 0 : key === "DOUBLE" ? 2 : 1, key);
+    assert.doesNotMatch(JSON.stringify(users), /at least TWO distinct|at least two sessions|至少需要两个原生/);
+    if (!planned[key]) {
+      assert.equal(get("tool/call").length, 0, key);
+      assert.equal(headers.length, 1, key);
     }
   }
 }
 assert.deepEqual(
   Object.keys(parents).sort(),
-  [...two, ...none, ...blocked, "DOUBLE"].sort(),
+  [...Object.keys(planned), ...direct, ...inactive].sort(),
 );
 assert.equal(new Set(children.map((c) => c.id)).size, children.length);
 for (const [key, p] of Object.entries(parents)) {
   const kids = children
     .filter((c) => c.parent === p.id)
     .sort((a, b) => a.start - b.start);
-  const count = key === "DOUBLE" ? 4 : two.includes(key) ? 2 : 0;
+  const count = planned[key]?.length ?? 0;
   assert.equal(kids.length, count, key);
-  assert.equal(p.summaries.length, count / 2, key);
+  assert.equal(p.summaries.length, key === "DOUBLE" ? 2 : Number(count > 0), key);
   assert.deepEqual(
     p.links.map((l) => l.id).sort(),
     kids.map((k) => k.id).sort(),
@@ -135,27 +126,20 @@ for (const [key, p] of Object.entries(parents)) {
     assert.equal(item.reason, c.turns[0]);
   }
   if (key === "DOUBLE")
-    assert.deepEqual(kids.map((c) => c.key).sort(), [
-      "AGAIN",
-      "AGAIN",
-      "DOUBLE",
-      "DOUBLE",
-    ]);
-  for (let i = 0; i < count; i += 2)
-    assert.deepEqual(
-      p.links.slice(i, i + 2).map((l) => l.role),
-      ["ONLINE", "MIRROR"].includes(key)
-        ? ["librarian", "oracle"]
-        : ["explore", key === "BACKUP" ? "metis" : "oracle"],
-    );
+    assert.deepEqual(kids.map((c) => c.key), ["DOUBLE", "AGAIN"]);
+  assert.deepEqual(
+    p.links.map((l) => l.role).sort(),
+    [...(planned[key] ?? [])].sort(),
+    key,
+  );
   if (key === "PAIR") assert.ok(kids[1].start < kids[0].end);
   if (key === "SERIAL") assert.ok(kids[1].start >= kids[0].end);
 }
-assert.equal(children.length, 26);
+assert.equal(children.length, Object.values(planned).flat().length);
 fs.writeFileSync(
   join(home, "ulw.json"),
   JSON.stringify({ parents, children }, null, 2) + "\n",
 );
 console.log(
-  "Verified ULW minimum in 21 DSH sessions and 26 direct native child sessions",
+  `Verified optional ULW delegation in ${Object.keys(parents).length} DSH sessions and ${children.length} direct children`,
 );

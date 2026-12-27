@@ -36,7 +36,8 @@ export function expansions(
     .replace(/\x60[^\x60]*\x60/g, "");
   const words = s.keywords ?? [];
   const keyword = words.some((word) => matches(clean, word));
-  const allowed = s.enabledExpansions?.length ? s.enabledExpansions : undefined;
+  // Omitted means unrestricted. An explicit [] disables even automatic ULW.
+  const allowed = s.enabledExpansions ?? undefined;
   const manual = detect(
     raw,
     role,
@@ -44,6 +45,10 @@ export function expansions(
     s.disabledKeywords,
     allowed,
   ) as Expansion[];
+  // A replayed banner can itself mention other triggers (e.g. hyperplan).
+  // Treat its entire body as generated text before resolving combinations.
+  if (manual.some((item) => item.message.trim() && raw.includes(item.message.trim())))
+    return [];
   const found = manual.filter(
     (item) => !item.type.includes("ultrawork") || keyword,
   );

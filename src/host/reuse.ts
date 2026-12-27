@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
 import { formalText } from "./child-result.ts";
 
+// References contain no source evidence. A later context pruner must not
+// treat one of them as a replacement for the full result it points to.
+export const reuseNotice = {
+  skill: "The same skill is already active in this session. Reuse its instructions and the currently available native tools.",
+  result: "This result is identical to your recent request for the same source and range. Reuse the previous result. If it is no longer in context, request the missing range or repeat once for full text.",
+};
+
 // DSH may notify the parent after a synchronous sendMessage result has
 // already been handed to it. Match only that child's exact final text.
 export class ReceiptEchoes {

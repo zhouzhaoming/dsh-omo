@@ -31,7 +31,7 @@ export const scenarios = [
     id: "local",
     name: "本地代码调用链检索",
     prompt:
-      "本地代码检索，禁止联网。审阅当前目录 src 中的 TypeScript 实现，追踪一次 ULW 如何触发原生子代理。仅使用 DSH 只读检索工具。返回以下 12 个键，值为精确的 src/相对路径.ts:行号 字符串（1 起算）。全部指向实现，非 import 或注释。detect 为 expansions 函数声明，claim 为 agent/inbox/claimed 监听注册，flag 为识别后将消息加入 ULW 集合的行，consume 为首次从此集合删除消息的判断行，capacity 为传给 runUlw 的 capacityOf 调用，policy 为 canDelegate 声明，choose 为 activeRole 声明，pair 为 runUlw 函数声明，resolve 为 resolveDelegation 函数声明，permission 为 toolPermission 函数声明，spawn 为 delegate 内 startActivation 调用，depth 为该调用传入 maxDepth 的行。" +
+      "本地代码检索，禁止联网。审阅当前目录 src 中的 TypeScript 实现，追踪一次 ULW 如何触发原生子代理。仅使用 DSH 只读检索工具。返回以下 12 个键，值为精确的 src/相对路径.ts:行号 字符串（1 起算）。全部指向实现，非 import 或注释。detect 为 expansions 函数声明，claim 为 agent/inbox/claimed 监听注册，flag 为识别后将消息加入 ULW 集合的行，consume 为首次从此集合删除消息的判断行，capacity 为传给 summarizeUlw 的 capacityOf 调用，policy 为 canDelegate 声明，choose 为 activeRole 声明，pair 为 summarizeUlw 函数声明，resolve 为 resolveDelegation 函数声明，permission 为 toolPermission 函数声明，spawn 为 delegate 内 startActivation 调用，depth 为该调用传入 maxDepth 的行。" +
       suffix,
   },
   {
@@ -103,7 +103,9 @@ export function expected(task, snapshot) {
     capacity: "ctx.subagents.capacityOf(agent),",
     policy: "export function canDelegate(",
     choose: "export function activeRole(",
-    pair: "export async function runUlw(",
+    pair: Object.values(files).some((f) => f.includes("export async function summarizeUlw("))
+      ? "export async function summarizeUlw("
+      : "export async function runUlw(",
     resolve: "export function resolveDelegation(",
     permission: "export function toolPermission(",
     spawn: "ctx.subagents.startActivation({",

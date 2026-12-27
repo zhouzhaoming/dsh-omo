@@ -1,5 +1,83 @@
 # dsh-omo 功能验收清单
 
+## 0.8.14 OpenCode 对照与 DSH 回归
+
+- [x] 已执行 46 组注册套件和 6 组补充场景。逐组结论、复测结果及联网依赖见[对照报告](docs/opencode-test-audit-0.8.14.md)。
+- [x] 322 项单测通过，包含 46 项 OmO 行为、8 项 OpenCode 核心行为、2 项异步停止和 1 项裁剪回归。另有 79 项历史记录断言通过。
+- [x] 可直接运行的 31 个原版测试文件共 379 项通过。逐文件结果见[数据表](docs/opencode-test-results-0.8.14.json)。
+- [ ] 全部 38 个对应的原版文件直接通过。7 个文件仍有宿主接口、测试依赖或 Windows 环境差异，保留原始失败结果。
+- [x] 21 个安装文件匹配归档，桌面重启后已验证 OMO 入口和主代理选择框。
+
+## 0.8.12 桌面实测
+
+- [x] 检索范围提示按原生工具能力提供。主代理和 Explore 在检索超时或输出超限后都收到范围提示，未替换原生结果。
+- [x] 本地构建和类型检查通过。265 项单测、79 项记录断言和 9 项原生注册场景通过。离线安装后 21 个文件与归档一致，已重启 DSH。
+- [x] 启动后完成最后 15 轮真实任务。7 次工作区授权失败均没有在同一请求内再次触发相同失败，没有发起审批。
+- [ ] 所有模型交付均达到要求。第 30 轮未通过，另有 28 轮部分通过。保留原始交付结果，详见[逐轮交付核验](docs/desktop-real-checks.md#逐轮交付核验)。
+
+## 0.8.8 至 0.8.11 桌面反馈
+
+- [x] 用桌面实际错误格式核验工作区授权失败。普通拒绝访问、审批拒绝、命令输出与工具超时不触发。0.8.8 桌面复测确认命令工具收到提示后停止在原代理内反复尝试。
+- [x] 0.8.9 增加代码工具的同类错误识别。单测覆盖父子请求共享、工作区隔离、新请求和续接代理重置。
+- [x] 0.8.9 构建、类型检查、262 项单测、79 项记录断言及原生 ULW、编排、搜索、12 项分析场景通过。离线安装文件与包内 21 项逐一匹配。
+- [x] 0.8.10 重启桌面后复测第 18 轮。子代理的 Shell 遇到工作区授权错误，代码工具在审批前被拦截，没有重复启动沙箱。详见[桌面实测记录](docs/desktop-real-checks.md)。
+- [x] 0.8.11 检索与交付核对提示覆盖有名额和无名额两种状态。264 项单测、79 项记录断言及原生 ULW 套件通过，21 个包文件和本机安装一致。
+
+## 0.8.7 ULW 按需分工
+
+- [x] 21 个隔离主会话与 16 个直属子会话验证了手动关键词、默认自动模式、零委派、一名代理、并行、串行、受限和恢复场景。仅汇总主模型实际派出的任务。
+- [x] 28 个原生编排场景覆盖独立分工、单人补证、依赖交接、拒绝重复任务和并发上限。允许只有一个起点的任务链。
+- [x] 原生 Goal 允许直接完成，委派人数不再参与完成校验。
+- [x] 自动模式说明、通用指令与恢复后的 ULW 指令均改为优先考虑 DSH 原生子代理。
+- [x] 完成桌面真实模型 50 轮逐项验收，21 轮通过、28 轮部分通过、1 轮未通过。详见[任务实测与修复记录](docs/desktop-real-checks.md)。6 次中断重测及模拟会话不重复计数。
+
+下文保留历史版本的测试结果，当前行为以上述说明为准。
+
+## 0.8.4 十个场景的回归
+
+Windows 本地版通过类型检查、261 项单测、79 项会话记录断言和 21 个包文件的逐项校验。隔离编排套件 27 项通过。并发纠正用例在容量 6 下实测 4 个子会话重叠。桌面配置已从 0.8.3 离线更新至 0.8.4，校验过全部 21 个文件，其他依赖和两份配置的摘要一致。
+
+复测原始十题及对照、重复运行共 14 份本地记录，复用当时的用户输入与工具参数。回放可以判断路由、约束、重复任务和引用，不能衡量新版本真实模型的成功率或耗时。隔离测试使用本地模拟模型和实际 DSH 工具、会话及权限。
+
+| 场景 | 检查项 | 验证依据 |
+| --- | --- | --- |
+| 01 本地调用链 | [x] 点名 Explore 时只启动所选角色 | [OWNER](tests/check-wave.mjs) 核对自动模式的原生会话数和角色 |
+| 02 单项公开查询 | [x] 排除“无需读取本地项目”的否定项 | [请求分类](tests/orchestration.test.mjs) 和两份输入回放 |
+| 03 变更通知 | [x] 单作者汇总、写入及回读 | [Writing](tests/native-smoke.ps1) 覆盖新文件、已有目标和作者续接 |
+| 04 独立对账 | [x] 派发前指出顶层与 parallel 的重复任务 | [批次校验](src/host/assignments.ts) 和 DUP 子会话记录 |
+| 05 离线 Word 与 Excel | [x] 按资料类型取证、限制临时文件读取、只读防写 | [原生转换](tests/check-analysis.mjs) 核对正文、工作表和原件哈希，OFFICE 检查越界脚本 |
+| 06 受限字数调查 | [x] 15 条旧命令中两次计入测量，其余 13 次命中重复保护 | [LENGTH](tests/check-wave.mjs) 核对下一轮恢复，单独验证构建和文件统计 |
+| 07 本地依赖与公开数据 | [x] 引导先查本地版本，再据缺口查线上 | [路由检查](tests/orchestration.test.mjs) 覆盖回执提醒、直接查询和离线限制 |
+| 08 并行修改 | [x] 兄弟任务互斥写，统一验收 | [分工检查](tests/orchestration.test.mjs) 验证写入范围、并行期阻止命令、结束后放行 |
+| 09 多源汇总 | [x] 拦截首轮单派，并发纠正为四名 Explore | [PARTITION 与 SHARE](tests/check-wave.mjs) 分别核对并发及四份定向交接 |
+| 10 合同修订 | [x] 续接时校验版本和授权范围 | [REVISION](tests/check-wave.mjs) 和[交接断言](tests/handoffs.test.mjs) 检查旧版拒绝及新版交接 |
+
+## 0.8.3 主代理指定成果交接
+
+本地 Windows 构建。253 项单元测试、79 项脱敏记录回归和 44 个 DSH 隔离场景通过。隔离用例使用 DSH 0.3.0-rc.5 和本地模拟模型。本文中的引用数、传递字符数和通知延时不代表真实模型的效果、费用或典型耗时。复测步骤见[开发指南](docs/development.md)。
+
+| 验收 | 功能 | 核对方法 |
+| --- | --- | --- |
+| [x] | 主代理按任务选择整份结果、分节条目与多个来源 | [定向交接测试](tests/handoffs.test.mjs) 验证四份长材料只转交指定节 |
+| [x] | Writing 直接接收四路资料并保留来源 | [SHARE](tests/check-wave.mjs) 核对 DSH 子会话、四个完整网址和落盘报告，排除未选节与推理块 |
+| [x] | 代码契约更新后拒绝旧依据，允许原负责人继续 | [REVISION](tests/check-wave.mjs) 两个子会话各运行两次，旧版验证结果被拒，新版契约送达原会话 |
+| [x] | 数据对账按分区独立委派，同范围重复请求被拒 | [定向交接测试](tests/handoffs.test.mjs) 两个分区使用相同检查指令，分别核对条目 |
+| [x] | 下游结果按修订失效，互不依赖的成果保留 | [定向交接测试](tests/handoffs.test.mjs) 检查排队中的旧引用、两级依赖和循环 |
+| [x] | 必要项失效拦截，可选项缺失明确告知 | [定向交接测试](tests/handoffs.test.mjs) 同时核对未知、过期、跨请求、权限变化和伪造编号 |
+| [x] | 单条或合计超限均不截断，表格和代码块保留 | [定向交接测试](tests/handoffs.test.mjs) 核对 24,000 字符上限和原文拼回一致性 |
+| [x] | 已识别的凭据、拒绝、失败、部分交付和进度文本无共享编号 | [定向交接测试](tests/handoffs.test.mjs) 与[质量判定](tests/quality.test.mjs) |
+| [x] | 受限接收者不能用已识别的联网工具或向同级成员转发 | [定向交接测试](tests/handoffs.test.mjs) 保留本地读取和向主代理报告 |
+| [x] | Markdown 检查原始链接与内部编号，修订后重新检查 | [定向交接测试](tests/handoffs.test.mjs) 核对缺失、部分保留、完整保留与编辑后的结果 |
+| [x] | 续接按本次运行及输入消息核对，避免迟到或重复结算 | [续接测试](tests/resume-watch.test.mjs) 覆盖先结束后回执、重复通知、取消、超时清理和激活更替 |
+| [x] | 模拟结束回调丢失时用新通知和原生状态补核 | [续接测试](tests/resume-watch.test.mjs) 和隔离故障注入。临时包在 SINGLE、BOTH 跳过结束回调，三次从子会话结束至父工具回报为 312–324 ms，公开正文各一次 |
+| [x] | 交接计数不含来源正文或地址 | [定向交接测试](tests/handoffs.test.mjs)，用 `/omo stats` 查看引用、体积、缺项和失效 |
+| [x] | 原生并发上限、同批依赖、关闭 OMO、修订及跨批交接 | [23 个编排场景](tests/check-wave.mjs) |
+| [x] | 单人、离线、保留已有文件、禁用分类与自定义角色 | [12 个写作场景](tests/native-smoke.ps1) 中的 WritingOnly 组 |
+| [x] | Goal 状态、扩展会话工具、原生工具和作用域过滤 | [9 个注册场景](tests/check-registry.mjs) |
+| [x] | 桌面配置安装校验 | 从 0.8.2 升级到 0.8.3，逐一核对 21 个包内文件，其他依赖声明及两份 Cordis 配置保持不变。没有强制重启运行中的客户端 |
+| [ ] | 真实模型选材正确率、总 Token 和实际耗时收益 | 需固定工作量和模型配对实测。保留主模型的完整结果 |
+| [ ] | macOS 和 Linux 本次安装包实机回归 | 本地仅验证 Windows |
+
 ## 0.8.2 成果交接、增量汇总与检索
 
 0.8.2 安装包在 Windows 上通过类型检查、构建、240 项自动化测试、21 个 DSH 隔离编排场景和 9 个工具注册与目标管理场景。编排测试使用本地模拟模型，复用真实 DSH 会话、子代理、通知和上下文裁剪。历史样本仅在本机只读回放，仓库中保留脱敏测试用例。
@@ -200,7 +278,7 @@
 | ✅ | 断线重连 | `test:reconnect` 验证自动重试上限、手动重试、丢失响应和切换被拒绝。 |
 | ✅ | Plan 与 Goal | `test:plan-goal` 实测审批、修改、退出、模型恢复、目标交接及关闭 OMO。 |
 | ✅ | Atlas 接续 | 同一套测试重启 DSH，复核原生计划和任务历史，未重复派发。 |
-| ✅ | ULW 下限 | `test:ulw` 覆盖 21 个主会话、26 个直属子会话，包含权限拒绝和规划例外。 |
+| ✅ | 历史 ULW 下限（已移除） | `test:ulw` 覆盖 21 个主会话、26 个直属子会话，包含权限拒绝和规划例外。 |
 | ✅ | 并行分工 | `test:wave` 的 NEWS 和 ARCH 都创建 4 个子会话。SLOTS 分派 5 项任务，实测并发峰值受限为 2。 |
 | ✅ | 技能注册 | `test:skills` 验证原生技能目录、模型、角色、工具和生效范围。 |
 | ✅ | 预置服务 | `test:presets` 在 13 个会话验证工作区 LSP、Playwright MCP 驱动本机 Edge 访问测试页、14 份技能模板及禁用路径。 |
@@ -463,7 +541,7 @@ Windows 11 和 DSH 0.3.0-rc.4。原生界面测试使用隔离的 DSH 配置和�
   - 来源 [packages/omo-opencode/src/hooks/keyword-detector/index.ts](https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/hooks/keyword-detector/index.ts)
   - 对照 原生 + 适配，dsh-commands、DSH 输入/agent 事件、dsh-system-prompt、原生 role 切换。
   - 验收 真实 DSH 场景触发该项，核对上游行为、权限、状态与输出。
-  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 原版词、中文词、组合模式、停止和关闭的系统段记录已核对。 V55 每次触发强制启动至少两个不同的原生子会话，权限或名额不足时拒绝单代理继续。
+  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 原版词、中文词、组合模式、停止和关闭的系统段记录已核对。 0.8.7 起 ULW 优先按需使用原生子代理，不设最低人数。
 
 - [x] **HOOK-019** `agent-usage-reminder`
   - 来源 [packages/omo-opencode/src/hooks/agent-usage-reminder/index.ts](https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-opencode/src/hooks/agent-usage-reminder/index.ts)
@@ -2873,7 +2951,7 @@ Windows 11 和 DSH 0.3.0-rc.4。原生界面测试使用隔离的 DSH 配置和�
   - 来源 [packages/omo-config-core/src/schema/keyword-detector.ts](https://github.com/code-yeongyu/oh-my-openagent/blob/47bb0e9d769837029f81b6f54f094d7c3ff85bdd/packages/omo-config-core/src/schema/keyword-detector.ts)
   - 对照 DSH 原生输入流程 + OmO 关键词及动态提示。
   - 验收 触发真实 DSH 场景并核对上游行为；配置实际生效。
-  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 真实输入后检查对应系统段和原生团队事件。 V55 每次触发强制启动至少两个不同的原生子会话，权限或名额不足时拒绝单代理继续。
+  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 真实输入后检查对应系统段和原生团队事件。 0.8.7 起 ULW 优先按需使用原生子代理，不设最低人数。
 
 
 - [x] **BEHAVIOR-002** `team 扩展`
@@ -3109,13 +3187,13 @@ Windows 11 和 DSH 0.3.0-rc.4。原生界面测试使用隔离的 DSH 配置和�
   - 来源 `dsh-settings`
   - 对照 原生/内置 + 适配，经用户确认的 DSH 需求。
   - 验收 设置自定义词后真正触发，上游规则匹配
-  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 验证默认词、自定义中文词、默认模式、团队、Goal 与停止自动执行。 V55 每次触发强制启动至少两个不同的原生子会话，权限或名额不足时拒绝单代理继续。
+  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 验证默认词、自定义中文词、默认模式、团队、Goal 与停止自动执行。 0.8.7 起 ULW 优先按需使用原生子代理，不设最低人数。
 
 - [x] **DSH-020** `全局自动工作模式`
   - 来源 `dsh-goal、dsh-tool-todo`
   - 对照 原生/内置 + 适配，经用户确认的 DSH 需求。
   - 验收 开启自动模式、规划、执行和停止，确保原生任务
-  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 验证默认词、自定义中文词、默认模式、团队、Goal 与停止自动执行。 V55 每次触发强制启动至少两个不同的原生子会话，权限或名额不足时拒绝单代理继续。
+  - 实现位置及证据 `src/host/keywords.ts` · `src/host/index.ts` · `src/host/ulw.ts` · `tests/check-ulw.mjs`。V5 验证默认词、自定义中文词、默认模式、团队、Goal 与停止自动执行。 0.8.7 起 ULW 优先按需使用原生子代理，不设最低人数。
 
 - [x] **DSH-021** `UI 审阅通过`
   - 来源 `review/ui-prototype.html`

@@ -4,13 +4,31 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.8.2](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.2)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.2/dsh-omo-0.8.2.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+**已发布版本 [0.8.14](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.14)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.14/dsh-omo-0.8.14.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
+
+## 0.8.14 更新
+
+后台任务超时后并行请求 DSH 停止，确认成功后才补记失联任务结束，失败可重试。取消排队的 ULW 任务后可重新委派。重复读取与裁剪同时生效时保留一份正文。关键词提示不会重复触发，显式设置 `enabledExpansions: []` 可禁用全部扩展。设置页保存模型期间会暂时锁定选择，避免丢失推理等级。
+
+ULW 优先使用有帮助的 DSH 原生子代理，不设人数下限。简单任务可直接完成，单一职责可委派一名，多个独立任务可并行执行。子代理数量不限制 Goal 完成。
+
+ULW 提醒代理直接读取用户指定的输入文件，交付前对照原始数据和产物检查总数、测试结果、版本与权限条件。原生文件搜索超时或输出超限时，OMO 会提示主代理和子代理缩小搜索目录、标明未查范围。统计时应核对分组和缺失值，无法验证的数字应当省略。这些提示不能代替实际运行和核验。
+
+Windows 下，若 DSH 明确报告工作区授权失败且命令未运行，OMO 会在同一请求、同一工作区内暂停依赖该沙箱的 Shell 和代码运行工具。对仍在工具列表中的代码工具，审批前也会检查，避免重复尝试。仍可用已授权的文件工具继续，并说明无法执行的验证。新请求重新判断。插件不会调整工作区权限或代为审批。
+
+**0.8.6**　用 `@角色` 点名的只读子代理如果只回了进度，OMO 会在条件允许时请原会话补交一次。并行取证会合并符合条件的重复 Explore 派单。DSH 明确报告网页获取服务不可用时，本轮暂停该工具。单个网页提取失败不影响其他网址。使用 `session_id` 续接直属子会话可省略描述。
+
+**0.8.4 分工和收尾**　开启自动模式时，点名 `@explore` 等辅助代理只派给指定负责人。显式 `ulw` 优先考虑按需委派。并发取证按来源划分，并行改代码后由主代理统一验收。只读离线核对 Word、Excel 时优先使用 DSH 原生 Office 工具。短答复连续两次测量草稿长度后直接收尾。
+
+主代理可以选择已完成子任务的整份结果或指定章节，直接交给下一位写作者、开发者或审查者。沿用 DSH 任务树、模型与权限。旧版本的引用会失效。输入 `/omo stats` 可查看交接与续接补核次数。
+
+例如，发送“查本地接口与官方规范，生成对比报告，保留每条来源链接和文件位置”。主代理可以并行分工，等结果到齐后用 `inputs` 交给 Writing。写入 Markdown 时会提示来源链接缺失，结论仍需核对。详见[交接范围与示例](docs/configuration.md#成果交接与效率统计)。
 
 ## 0.8.2 成果交接与检索
 
 - 只读子代理在正式回答后收到后台作业成功通知，若最后一句只确认原结论，OMO 会复用同次委派的正文。正常结束却只承诺提交时，可在原会话补交一次。失败、取消和拒绝不会触发自动补交。
 - 在 DSH 支持上下文裁剪时，合并同一条 PowerShell 输出中重复的受限语言诊断。长 JSON 搜索结果保留命中位置，可重复同一查询查看原始行。原始事件仍保留在 DSH 中。
-- 追加本地资料时，ULW 优先并行提取新增内容和核对覆盖范围。输入 `/omo stats` 查看各分支用量、耗时和补交情况。输入 `/omo status` 核对会话查询入口及范围。
+- 追加本地资料时，ULW 会提醒核对新增内容和覆盖范围。输入 `/omo stats` 查看各分支用量、耗时和补交情况。输入 `/omo status` 核对会话查询入口及范围。
 
 ## 0.8.1 编排优化
 
@@ -46,7 +64,7 @@ Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimod
 ## 主要功能
 
 - **按任务委派**　主智能体和 DSH 原生子代理工具共用角色与分类列表。先检查适合的专业角色，再考虑任务分类。委派提醒区分本地代码和外部资料，跳过已经加载的技能。
-- **按需创建 Goal**　「自动工作模式 → 自动创建 Goal」默认开启。简单问题可直接完成，ULW 先并行分工再判断是否需要持续跟进。关闭开关后可用 `/goal` 手动创建，已有目标可以继续。
+- **按需创建 Goal**　「自动工作模式 → 自动创建 Goal」默认开启。简单问题可直接完成，ULW 按任务需要分工并判断是否需要持续跟进。关闭开关后可用 `/goal` 手动创建，已有目标可以继续。
 - **切换模型时保留角色**　主角色菜单显示英文职责。角色、分类和 ULW 使用通用基础指令，切换模型时保留当前角色和手动编辑的模板。模型和推理等级仍由 DSH 配置。
 
 ## 安装和第一次使用
@@ -66,7 +84,7 @@ Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimod
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.2/dsh-omo-0.8.2.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.14/dsh-omo-0.8.14.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open
@@ -95,7 +113,7 @@ dsh --profile $profileName --no-open
 | --- | --- |
 | `/omo` | 只显示当前主角色标识，如 `sisyphus`。显示 `off` 表示当前会话已关闭 OMO |
 | `/omo status` | 显示当前角色、原生搜索入口、MCP 来源与可用工具、OMO 提供和复用的 DSH 技能 |
-| `/omo stats` | 显示当前会话最近一次 OMO 请求的耗时、峰值并发、主代理与子代理各自的 Token 用量、有效回报、自动补交和重复读取次数等 |
+| `/omo stats` | 显示最近一次 OMO 请求的耗时、峰值并发、主子模型用量、补交和重复读取次数，以及交接字符数、缺项、失效和续接补核次数 |
 
 统计只保存在本机内存中。新会话或重载插件后若看到「本会话暂无 OMO 运行统计」，先用 OMO 完成一项任务，再在同一会话查询。详见[如何读懂统计结果](docs/configuration.md#如何读懂统计结果)。
 
@@ -127,7 +145,7 @@ dsh --profile $profileName --no-open
 
 内置分类标识为 `visual-engineering`、`ultrabrain`、`deep`、`artistry`、`quick`、`unspecified-low`、`unspecified-high` 和 `writing`。自定义角色或分类使用新建时填写的标识。
 
-**ULW 并行规则**　`ulw` 或 `ultrawork` 触发后，主智能体按任务拆分工作。进入执行阶段后至少需要两个不同的原生子会话，可以有更多，也可以多个子会话使用同一角色。并发、递归深度和权限由 DSH 控制。无法满足下限时会报告原因。每个子会话单独消耗模型用量。
+**ULW 按需分工**　输入 `ulw`、`ultrawork` 或开启自动模式后，主智能体优先考虑可用的原生子代理。职责单一时可交给一名合适的角色或分类，存在多个独立范围时尽量并行。直接完成更合适或工具受限时可以不委派。插件不再自动补派或要求最低人数。DSH 管理并发、递归深度和权限，各子会话单独计入模型用量。
 
 ### 工作流与 DSH 原生指令
 

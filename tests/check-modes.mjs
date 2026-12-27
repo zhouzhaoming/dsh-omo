@@ -58,7 +58,7 @@ for (const f of fs
     CHILD: ["atlas"],
     ALL: ["inspector"],
     READONLY: ["oracle"],
-    ULW: ["explore", "metis"],
+    ULW: [],
   };
   assert.deepEqual(row.children.map((c) => c.role).sort(), expected[key] ?? []);
 }
@@ -117,5 +117,5 @@ fs.writeFileSync(
   JSON.stringify(result, null, 2) + "\n",
 );
 console.log(
-  "Verified native role visibility, delegation, permissions, ULW fallback and cold resume",
+  "Verified native role visibility, delegation, permissions, direct ULW completion and cold resume",
 );

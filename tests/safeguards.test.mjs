@@ -2,7 +2,59 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Config } from "../src/host/schema.ts";
 import { toolPermission } from "../src/host/permissions.ts";
-import { nativeToolGuide } from "../src/host/native-tools.ts";
+import {
+  incompleteLocalSearch,
+  nativeToolGuide,
+  sandboxDenial,
+  sandboxFailureGuide,
+  workspaceGrantFailed,
+} from "../src/host/native-tools.ts";
+test("native discovery advice follows the available tools and real DSH search errors", () => {
+  const timeout = "Error: tool call timed out after 30000ms";
+  assert.match(nativeToolGuide(["glob"]), /Even \* and \*\.ts recurse/);
+  assert.doesNotMatch(nativeToolGuide(["read"]), /DSH glob/);
+  for (const name of ["glob", "grep"]) {
+    const clipped = name + " produced more raw output than the subprocess seam retained within the 20000000-byte cap; narrow pattern, path, or include and retry";
+    assert.ok(incompleteLocalSearch(name, timeout));
+    assert.ok(incompleteLocalSearch(name, clipped));
+    assert.ok(!incompleteLocalSearch(name, "No matches found"));
+    assert.ok(!incompleteLocalSearch(name, "file.ts: " + timeout));
+    assert.ok(!incompleteLocalSearch(name, "Error: Access denied"));
+  }
+  assert.ok(!incompleteLocalSearch("web_search", timeout));
+  assert.ok(!incompleteLocalSearch("pwsh", timeout));
+  assert.match(sandboxFailureGuide, /Reconcile groups and missing values/);
+});
+test("only a confirmed native workspace grant failure trips the turn guard", () => {
+  const body = String.raw`Error: sandbox-local: windows-acl workspace grant failed: Win32Error: SetNamedSecurityInfoW failed (Win32 5): grantWrite(D:\path (work)\项目). The command did not run; check workspace.`;
+  assert.ok(workspaceGrantFailed("pwsh", body));
+  assert.ok(workspaceGrantFailed("bash", body.slice(7)));
+  const wrapped = "Error: code run failed (worker-exit): " + body.slice(7);
+  assert.ok(workspaceGrantFailed("cua_run_code", wrapped));
+  assert.ok(!workspaceGrantFailed("pwsh", wrapped));
+  assert.ok(!workspaceGrantFailed("cua_run_code", "worker output: " + wrapped));
+  assert.ok(!workspaceGrantFailed("cua_run_code", "code run failed (worker-exit): timeout"));
+  assert.ok(!workspaceGrantFailed("read", body));
+  assert.ok(!workspaceGrantFailed("pwsh", "stderr: " + body));
+  assert.ok(!workspaceGrantFailed("pwsh", body.split(" The command")[0]));
+  assert.ok(!workspaceGrantFailed("pwsh", "Error: Access denied (Win32 5)"));
+  assert.ok(!workspaceGrantFailed("pwsh", "approval denied"));
+  assert.match(nativeToolGuide(["pwsh", "read"]), /native file tools/);
+  assert.doesNotMatch(nativeToolGuide(["pwsh"]), /native file tools/);
+});
+test("a local code runner cannot re-prompt to repair an unavailable workspace", () => {
+  const failed = new Set(["work"]);
+  for (const name of ["pwsh", "bash", "cua_run_code"]) {
+    for (const prior of ["allow", "ask"])
+      assert.equal(sandboxDenial(name, prior, failed, "work")?.kind, "deny");
+    for (const prior of ["deny", "cancel"])
+      assert.equal(sandboxDenial(name, prior, failed, "work"), undefined);
+    assert.equal(sandboxDenial(name, "ask", failed, "elsewhere"), undefined);
+    assert.equal(sandboxDenial(name, "ask", undefined, "work"), undefined);
+  }
+  for (const name of ["read", "skill", "univer_import", "subagent", "write"])
+    assert.equal(sandboxDenial(name, "ask", failed, "work"), undefined);
+});
 test("the optional DSH terminal respects both role policies and tool availability", () => {
   const tools = [
     "terminal_open",

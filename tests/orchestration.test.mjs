@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { posix } from "node:path";
 import { Assignments } from "../src/host/assignments.ts";
+import { RequestLimits } from "../src/host/request-limits.ts";
 import {
   deliveryIntent,
   initialAdvice,
@@ -11,7 +12,7 @@ import {
   tinyCollection,
   markdownIssues,
 } from "../src/host/delivery.ts";
-import { backupJobs } from "../src/host/ulw.ts";
+import { ulwDirective } from "../src/host/ulw.ts";
 
 const all = { writing: true, explore: true, librarian: true };
 const doc =
@@ -61,6 +62,25 @@ function setup(task = doc) {
     });
   return { a, plan, hold, call, start, end };
 }
+test("sandbox failures stay within a request and workspace, including resumed workers", async () => {
+  const { a, plan, hold, start, end } = setup("analyze data");
+  await hold("worker");
+  start("worker");
+  a.current("worker").failedSandboxWorkspaces.add("/work");
+  assert.ok(a.current("main").failedSandboxWorkspaces.has("/work"));
+  assert.ok(!plan.failedSandboxWorkspaces.has("/elsewhere"));
+  assert.ok(!a.begin("other", "another task").failedSandboxWorkspaces.size);
+  end("worker");
+  assert.equal(a.current("worker"), undefined);
+  await hold("next");
+  start("next");
+  assert.ok(a.current("next").failedSandboxWorkspaces.has("/work"));
+  end("next");
+  a.begin("main", "new task");
+  await hold("worker", {}, "follow-up");
+  start("worker", "resumed");
+  assert.equal(a.current("worker").failedSandboxWorkspaces.size, 0);
+});
 test("local document hand-off happens once before bulk reads, independent of model IDs", () => {
   const request = new Delivery(doc);
   assert.ok(request.intent.offlineOnly);
@@ -96,6 +116,11 @@ test("no predispatch for negation, questions, mixed sources, large selection, co
   ])
     assert.equal(deliveryIntent(task).direct, false, task);
   assert.ok(deliveryIntent("不要调用任何子代理，生成 Markdown").solo);
+  assert.ok(deliveryIntent("禁用工具、委派及文件操作。只答整数。").solo);
+  assert.ok(deliveryIntent("禁用委派，只答整数。").solo);
+  assert.ok(deliveryIntent("禁止写文件、联网和使用子智能体").solo);
+  assert.equal(deliveryIntent("禁用工具，委派给专家复核").solo, false);
+  assert.equal(deliveryIntent("禁用工具、委派记录查询").solo, false);
   assert.match(
     initialAdvice(deliveryIntent(mixed), all),
     /Explore and Librarian/,
@@ -214,6 +239,172 @@ test("unscoped writers claim actual targets until the native end, not just until
   assert.ok(networkAccess("mcp__exa__web_search_exa", {}));
   assert.ok(!networkAccess("mcp__lsp__diagnostics", {}));
 });
+test("length guard closes after two consecutive draft probes and resets on meaningful work", () => {
+  const brief = new RequestLimits("还原运行日志，提供并发测试，限 360 字。");
+  const draft = "核对证据，标注来源与结论。".repeat(6);
+  const probes = [
+    {
+      command:
+        "$s = @'\n" + draft + "\n'@\n$s.Length\n($s -replace '\\s','').Length",
+    },
+    { command: "$p = '" + draft + "'; $q = '" + draft + "'; ($p+$q).Length" },
+  ];
+  for (const args of probes) {
+    assert.equal(brief.guard("pwsh", args), undefined);
+    brief.observe("pwsh", args, true);
+  }
+  assert.ok(brief.finish);
+  assert.match(brief.guard("pwsh", probes[0]), /压缩/);
+  assert.match(brief.summary(), /测量 1 次/);
+  for (const command of [
+    "npm test",
+    "(Get-Content report.md -Raw).Length",
+    "git status",
+    "$s = '" + draft + "'; $s.Length; node verify.mjs",
+  ]) {
+    assert.equal(brief.guard("pwsh", { command }), undefined);
+  }
+  brief.observe("read", {}, true);
+  assert.ok(!brief.finish);
+  const normal = new RequestLimits("查证并计算文本长度");
+  const denied = new RequestLimits("只读，限 200 字。");
+  for (const args of probes) {
+    normal.observe("pwsh", args, true);
+    denied.guard("pwsh", args, true);
+  }
+  assert.ok(!normal.finish && denied.finish);
+  assert.equal(new RequestLimits("新消息，限200字").summary(), "");
+});
+
+test("native extraction references are limited to one owner, exact file and request", () => {
+  const scope = new RequestLimits(
+    "离线，核对本地 Word。只读。核验 D:\\docs\\change 1.docx 与 /tmp/review.xlsx。",
+  );
+  assert.ok(scope.namedDocument("D:\\docs\\change 1.docx"));
+  assert.ok(scope.namedDocument("/tmp/review.xlsx"));
+  assert.ok(!scope.namedDocument("D:\\docs"));
+  assert.ok(!scope.namedDocument("/tmp/other.xlsx"));
+  const path = "C:\\temp\\my report.txt";
+  scope.recordExtract("a", "Word (txt): " + path + "\n");
+  assert.ok(scope.extracted("a", path));
+  assert.equal(scope.extracted("a", "C:\\temp"), false);
+  assert.equal(scope.extracted("b", path), false);
+  assert.equal(new RequestLimits("继续").extracted("a", path), false);
+});
+
+test("offline read-only document restrictions reach every owner, including undeclared work", async () => {
+  const { a, hold, call } = setup("ulw 核对本地 Word 和 Excel。只读，离线。");
+  await assert.rejects(hold("a", { write_scopes: ["draft.py"] }), /只读/);
+  const claim = await hold("opaque");
+  assert.equal(claim.readOnly, true);
+  for (const id of ["main", "opaque"]) {
+    assert.ok(a.localFilesOnly(id));
+    assert.match(a.restriction(id, "session_search", {}), /离线/);
+    assert.match(
+      a.restriction(id, "web_fetch", { url: "file:///local.xlsx" }),
+      /离线/,
+    );
+    assert.match(
+      a.restriction(id, "write", { file_path: "scratch.py" }),
+      /只读/,
+    );
+    assert.match(
+      a.restriction(id, "pwsh", { command: "New-Item scratch.py" }),
+      /只读/,
+    );
+    await assert.rejects(call(id, "write", { file_path: "a.txt" }), /只读/);
+    assert.equal(
+      a.restriction(id, "document_convert", {
+        input: "local.docx",
+        format: "txt",
+      }),
+      undefined,
+    );
+    assert.equal(
+      a.restriction(id, "read", { file_path: "local.txt" }),
+      undefined,
+    );
+  }
+  a.abortReservation(claim);
+  a.begin("main", "只读核对输入，然后写入结果.md");
+  assert.equal(a.localFilesOnly("main"), false);
+  assert.equal(a.inspecting("main"), false);
+  a.begin("main", "修改文档，生成工作表");
+  assert.equal(a.restriction("main", "write", {}), undefined);
+  assert.equal(a.inspecting("main"), false);
+});
+
+test("concurrent writers share a single integration check and keep separate edit paths", async () => {
+  const { a, hold, call, start, end } = setup("并发修改两个代码模块");
+  await hold("one", { write_scopes: ["a.ts"] });
+  await hold("two", { write_scopes: ["b.ts"] });
+  start("one");
+  start("two");
+  assert.match(a.restriction("two", "pwsh", {}), /统一验收/);
+  assert.equal(a.restriction("one", "edit", { file_path: "a.ts" }), undefined);
+  await assert.rejects(
+    call("one", "edit", { file_path: "b.ts" }),
+    /write_scopes/,
+  );
+  await assert.rejects(
+    call("main", "pwsh", { command: "node verify.mjs" }),
+    /冲突/,
+  );
+  end("one");
+  end("two");
+  const release = await call("main", "pwsh", { command: "node verify.mjs" });
+  release?.();
+});
+
+test("delivered local results guide only one follow-up and do not force a second fetch", () => {
+  const d = new Delivery(
+    "用本地 package.json 和锁文件确认版本，再查 npm 官方元数据。只读。",
+  );
+  assert.equal(d.intent.mixed, true);
+  assert.match(initialAdvice(d.intent, all), /Explore and Librarian/);
+  d.start("a", "explore");
+  assert.equal(d.routing(all), "");
+  d.end({ id: "a", role: "explore" }, "completed", "package.json 1.0");
+  assert.match(d.routing(all), /subagent_type="librarian"/);
+  assert.equal(d.routing(all), "");
+  d.start("b", "librarian");
+  d.end({ id: "b", role: "librarian" }, "completed", "official version");
+  assert.match(d.routing(all), /Reuse an exact/);
+  assert.equal(d.routing(all), "");
+  assert.equal(new Delivery("只查 npm 官方元数据").intent.mixed, false);
+  assert.equal(
+    new Delivery("只查 npm 官方元数据。无需查看本地项目或写文件。").intent
+      .mixed,
+    false,
+  );
+  assert.ok(
+    new Delivery("核对本地项目版本，禁止向外上传本地文件，再查官方元数据。")
+      .intent.mixed,
+  );
+  assert.ok(
+    new Delivery("禁止改验收脚本、联网、安装依赖或提交。").intent.offlineOnly,
+  );
+  assert.ok(
+    !new Delivery("禁止改验收脚本。允许联网查文档。").intent.offlineOnly,
+  );
+});
+
+test("checking links in an offline file is local, while fetches remain network actions", () => {
+  const url = "https://example.org/a";
+  const match = "$text -match [regex]::Escape('" + url + "' + $row.Id)";
+  assert.equal(networkAccess("pwsh", { command: match }), false);
+  for (const command of [
+    match + "; irm $url",
+    match + "; wget $url",
+    "curl " + url,
+    "iwr $url",
+    "$url='" + url + "'",
+    "$x -match " + url,
+  ])
+    assert.equal(networkAccess("pwsh", { command }), true, command);
+  assert.ok(networkAccess("web_fetch", { url }));
+});
+
 test("write claims reject scope escapes, explicit empty scopes and read-only violations", async () => {
   const { hold, a } = setup();
   for (const file of [
@@ -324,23 +515,12 @@ test("no silent dispatch for output format changes, requests for approval or non
   assert.ok(networkAccess("pwsh", { command: "Invoke-RestMethod $url" }));
   assert.ok(!testCommand("pwsh", "Write-Output 'npm test'"));
 });
-test("ULW uses distinct research assignments, local-only collection checks and a mixed pair", () => {
-  const plan = (text) => backupJobs({ roles: {}, categories: {} }, text);
-  const survey = plan("深度调研主流微服务架构并比较优缺点");
-  assert.deepEqual(
-    survey.map((j) => j.role),
-    ["librarian", "librarian"],
-  );
-  assert.notEqual(survey[0].goal, survey[1].goal);
-  const docs = plan("分析本地目录中的文档，筛选过时记录，禁止联网");
-  assert.deepEqual(
-    docs.map((j) => j.role),
-    ["explore", "explore"],
-  );
-  assert.notEqual(docs[0].title, docs[1].title);
-  const mix = plan("核对当前项目源码和官方文档");
-  assert.deepEqual(
-    mix.map((j) => j.role),
-    ["explore", "librarian"],
-  );
+test("ULW guidance preserves research, local-only and mixed source boundaries", () => {
+  const guide = (text) =>
+    ulwDirective({ roles: {}, categories: {} }, text, { limit: 4, running: 0 });
+  assert.match(guide("深度调研主流微服务架构并比较优缺点"), /Compare public sources/);
+  const docs = guide("分析本地目录中的文档，筛选过时记录，禁止联网");
+  assert.match(docs, /missing and outdated evidence/);
+  assert.match(docs, /Network access is forbidden/);
+  assert.match(guide("核对当前项目源码和官方文档"), /explore.*librarian|librarian.*explore/i);
 });

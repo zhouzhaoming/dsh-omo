@@ -122,10 +122,25 @@ with sync_playwright() as pw:
     # namespace and prevent later template edits through native settings.
     settings(p)
     planner = p.locator('.omo-row[data-id="prometheus"]')
-    planner.get_by_label("模型", exact=True).select_option(label="OMO reasoning fixture")
-    planner.get_by_label("推理等级").select_option("high")
-    expect(planner.get_by_label("推理等级")).to_have_value("high")
-    p.wait_for_timeout(400)
+    model = planner.get_by_label("模型", exact=True)
+    effort = planner.get_by_label("推理等级")
+    # Hold the first save open until the UI has committed to its busy state.
+    # DSH may notify the panel before the mutation response comes back.
+    saves = []
+    def delayed_save(route):
+        response = route.fetch()
+        assert response.ok
+        saves.append(1)
+        if len(saves) == 1:
+            expect(model).to_be_disabled()
+        route.fulfill(response=response)
+    p.route("**/api/settings/mutate", delayed_save)
+    model.select_option(label="OMO reasoning fixture")
+    effort.select_option("high")
+    expect(effort).to_be_enabled()
+    expect(effort).to_have_value("high")
+    assert len(saves) == 2, saves
+    p.unroute("**/api/settings/mutate", delayed_save)
     new(p)
     mode(p, "prometheus")
     review("REVIEW_ROLE")

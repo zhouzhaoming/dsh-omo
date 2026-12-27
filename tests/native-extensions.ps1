@@ -103,7 +103,7 @@ book.save("source.xlsx")
     $cases=if($Only){$Only}elseif($Suite -eq 'wave'){'NEWS','ARCH','SLOTS','MIX','GAP','RETRY','DUP','EMPTY','ONE','OFF'}elseif($Suite -eq 'search'){'IMPLICIT','CUSTOM','AUTH','RATE','OFF','DISABLED'}elseif($Suite -eq 'livepresets'){'EXA','DOCS','GREP'}elseif($Suite -eq 'presets'){'LSP','CHILD','DENY','OFF','BROWSER','DEFAULT','CLI','DEV','TEAM','NOTEAM','LIBRARY','DISABLED'}elseif($Suite -eq 'skillmcp'){'TOOL','STRING','RESOURCE','PROMPT','NOADAPTER','GREP','NOMATCH','INVALID','DOT','ERROR','OBJECT','MULTI','UNBOUND','PERMISSION','DISABLED','EXCLUDED','SKILL','ROLE','DENY','LIMIT','CDP','FOREIGN','OFF','CHILD','READONLY','UNKNOWN','REOPEN'}elseif($Suite -eq 'modes'){'CHILD','ALL','PRIMARY','ENFORCE','READONLY','ULW','REOPEN','OFF'}elseif($Suite -eq 'orphan'){'KEEP','GONE','PEER','EMPTY'}elseif($Suite -eq 'ulw'){
       'PAIR','ONLINE','MIRROR','NEGATIVE','SERIAL','CUSTOM','AUTO','DOUBLE','DUP','OFF','NORMAL','NOHOOK','NOKEY','BACKUP','FEW','DENY','LIMIT','PLANNER','CODE','MODELS','FAILED'
     }elseif($Suite -eq 'comments'){
-      'CUSTOM','DEFAULT','UNCHANGED','REPEAT','CLEAN','FAIL','OFF','NOHOOK','DISABLED','DENY'
+      'CUSTOM','DEFAULT','BUILTIN','UNCHANGED','REPEAT','CLEAN','FAIL','OFF','NOHOOK','DISABLED','DENY'
     }elseif($Suite -eq 'analysis'){
       'SCRIPT','LIBRARIAN','LIBDOC','DOC','CSV','LOOKER','VISUAL','WORKBOOK','ORACLE','RESTRICTED','BLOCK','PDF'
     }elseif($Suite -eq 'visual'){
@@ -131,7 +131,7 @@ book.save("source.xlsx")
     }elseif($Suite -eq 'registry'){
       'FULL','ONE','THREE','FILTER','LIMITED','GOAL','HOOK','NATIVE','OFF'
     }elseif($Suite -eq 'pruning'){
-      'ON','DISABLED','DETAILED','MINIMAL','SILENT','PROTECTED','RECENT','UNPROTECTED','STRATEGY','HOOK','OFF','AGGRESSIVE','ALL','NORMAL','TRUNCATOR','REPEAT','BIGGEST','PARTIAL','MISSING','ANTHROPIC','BYPASS','EQUAL','WIRE','WIREUNKNOWN','WIREHOOK','WIREOFF','WIREREPEAT'
+      'ON','REUSE','DISABLED','DETAILED','MINIMAL','SILENT','PROTECTED','RECENT','UNPROTECTED','STRATEGY','HOOK','OFF','AGGRESSIVE','ALL','NORMAL','TRUNCATOR','REPEAT','BIGGEST','PARTIAL','MISSING','ANTHROPIC','BYPASS','EQUAL','WIRE','WIREUNKNOWN','WIREHOOK','WIREOFF','WIREREPEAT'
     }elseif($Suite -eq 'supervision'){
       'ON','AUTO','FALSE','HOOK','DEFAULT','SYNC','PLAIN','DEADLINE'
     }elseif($Suite -eq 'gateway'){
@@ -151,7 +151,7 @@ book.save("source.xlsx")
     } else {
       'MATCH','STOP','LIMIT','TIMEOUT','LIVE','DEFAULT','OFF','READONLY','DENY','NATIVE','ALLOW','REJECT','BAD','PATTERN','HOOK','TEARDOWN','DISABLED'
     }
-    if($Suite -eq 'wave' -and -not $Only){$cases += @('HISTORY','STACK','SOURCES','PROMISE','CHAIN','SINGLE','ASYNC','STILL','BOTH','DELTA','FOLD')}
+    if($Suite -eq 'wave' -and -not $Only){$cases += @('HISTORY','STACK','SOURCES','PROMISE','CHAIN','SINGLE','ASYNC','STILL','BOTH','DELTA','FOLD','SHARE','REVISION','OWNER','LENGTH','OFFICE','PARTITION','ECHO')}
     foreach($case in $cases) {
       if($Suite -eq 'wave'){
         if($case -eq 'FOLD'){
@@ -159,7 +159,14 @@ book.save("source.xlsx")
           Set-Content -LiteralPath (Join-Path $work 'long-lines.jsonl') -Value (@($item)*10) -Encoding utf8
         }
         $prompt=switch($case){
+          'ECHO' {'ulw 只读核对 Word 和 Excel，各自独立取证。'}
+          'PARTITION' {'ulw 四个独立来源，每个来源各派一名代理并发核对，返回各自证据。'}
+          'OWNER' {'@explore 定位当前目录下的入口函数。'}
+          'LENGTH' {'分析并发测试，限 360 字。'}
+          'OFFICE' {'对照本地 Word 和 Excel，只读，离线，禁止外部转换。'}
           {$_ -in 'SINGLE','ASYNC','STILL'} {'排查本地资料来源'}
+          'SHARE' {'联网调研四个行业，生成报告 share.md，保留各条原文链接。'}
+          'REVISION' {'在本地核对接口修订与调用方兼容性，检查更新后的契约。'}
           'STACK' {'ulw 按已确认接口并行开发前后端及独立契约测试，统一做集成验证。'}
           'SOURCES' {'ulw 从本地项目筛选文档并独立查证官方资料。'}
           'DELTA' {'ulw 我补一个消息来源，重要事项汇总目录。'}
@@ -176,6 +183,7 @@ book.save("source.xlsx")
           '  config:'
           # This fixture ends after the first wave. Goal continuation has its own suite.
           '    goal: false'
+          if($case -eq 'OWNER'){'    auto: true'}
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
           '    roles:'
           '      inspector: {name: 专项核验, prompt: QA_INSPECTOR}'
@@ -292,8 +300,8 @@ book.save("source.xlsx")
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
           if($case -ne 'DEFAULT'){
             '    commentChecker:'
-            '      customPrompt: "QA-CUSTOM {{comments}}"'
-            if($case -eq 'DISABLED'){'      enabled: false'}
+            if($case -ne 'BUILTIN'){'      customPrompt: "QA-CUSTOM {{comments}}"'}
+            if($case -eq 'DISABLED'){'      enabled: false'}else{'      enabled: true'}
           }
           if($case -eq 'NOHOOK'){'    disabledHooks: [comment-checker]'}
           if($case -eq 'DENY'){'    roles: {sisyphus: {permission: {edit: deny}}}'}
@@ -334,6 +342,7 @@ book.save("source.xlsx")
         )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'analysis'){
         $message="OMO_TEST_ANALYSIS_$case"
+        if($case -in 'DOC','CSV'){$message="核对本地 Word 和 Excel。只读，离线。 $message"}
         @(
           '- insert:'
           '    - id: skill-office'
@@ -415,6 +424,7 @@ book.save("source.xlsx")
         @(
           '- id: dsh-omo'
           '  config:'
+          '    extendedSessionTools: true'
           if($case -eq 'OFF'){'    defaultRole: off'}else{'    defaultRole: sisyphus'}
           if($case -eq 'TIMERS'){
             '    backgroundTask:'
@@ -456,7 +466,7 @@ book.save("source.xlsx")
         )|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'metadata'){
         $message="OMO_TEST_META_$case"
-        @('- id: dsh-omo','  config: {defaultRole: sisyphus}')|Set-Content -LiteralPath $patch -Encoding utf8
+        @('- id: dsh-omo','  config: {defaultRole: sisyphus, extendedSessionTools: true}')|Set-Content -LiteralPath $patch -Encoding utf8
       }elseif($Suite -eq 'rules'){
         $message="OMO_TEST_RULES_$case"
         @(
@@ -594,11 +604,11 @@ book.save("source.xlsx")
           '  config:'
           if($case -in 'OFF','WIREOFF'){'    defaultRole: off'}
           if($case -like 'WIRE*'){'    aggressiveTruncation: true'}
-          if($case -eq 'WIREHOOK'){'    disabledHooks: [anthropic-context-window-limit-recovery]'}
-          if($case -eq 'HOOK'){'    disabledHooks: [anthropic-context-window-limit-recovery]'}
-          if($case -eq 'TRUNCATOR'){'    disabledHooks: [tool-output-truncator]'}
+          # Exercise full duplicate bodies and the early-reuse case independently.
+          if($case -in 'WIREHOOK','HOOK','BYPASS'){'    disabledHooks: [recent-result-reuse, anthropic-context-window-limit-recovery]'}
+          elseif($case -eq 'TRUNCATOR'){'    disabledHooks: [recent-result-reuse, tool-output-truncator]'}
+          elseif($case -ne 'REUSE'){'    disabledHooks: [recent-result-reuse]'}
           if($case -in 'AGGRESSIVE','BIGGEST','PARTIAL','MISSING','ANTHROPIC','BYPASS','EQUAL'){'    aggressiveTruncation: true'}
-          if($case -eq 'BYPASS'){'    disabledHooks: [anthropic-context-window-limit-recovery]'}
           if($case -in 'ALL','TRUNCATOR'){'    truncateAllToolOutputs: true'}
           '    dynamicContextPruning:'
           if($case -like 'WIRE*' -or $case -in 'DISABLED','AGGRESSIVE','BIGGEST','PARTIAL','MISSING','ANTHROPIC','BYPASS','EQUAL'){'      enabled: false'}else{'      enabled: true'}
@@ -906,6 +916,12 @@ book.save("source.xlsx")
       $events=$lines|ForEach-Object {if ($_.StartsWith('{')){ConvertFrom-Json -InputObject $_}}
       $end=($events|Where-Object type -EQ 'final'|Select-Object -Last 1).reason.kind
       Write-Output "$case $end ($exit)"
+      if($Suite -eq 'wave' -and $case -eq 'LENGTH'){
+        $id=($events | Where-Object type -EQ 'session' | Select-Object -First 1).sessionId
+        if(!$id){throw 'Missing answer-length session ID'}
+        dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_CHECK_RESUME" 2> "$dir\resume-length.err" |Out-Null
+        if($LASTEXITCODE){throw 'Tools did not recover on the next request.'}
+      }
       if (-not $end -or (Select-String -Path "$dir\$case.err" -SimpleMatch 'did not activate' -Quiet)) {throw "Host activation failed in $case."}
       if($Suite -eq 'skillmcp' -and $case -eq 'REOPEN'){
         $id=($events|Where-Object type -EQ 'session'|Select-Object -First 1).sessionId
@@ -975,7 +991,7 @@ book.save("source.xlsx")
         dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_BOARD_RETURN$case" 2> "$dir\reopen-$case.err" |Out-Null
         if($LASTEXITCODE){throw 'Board session failed to reopen'}
       }
-      if($Suite -eq 'pruning' -and $case -eq 'ON'){
+      if($Suite -eq 'pruning' -and $case -in 'ON','REUSE'){
         $id=($events | Where-Object type -EQ 'session' | Select-Object -First 1).sessionId
         if(-not $id){throw "No pruning session ID"}
         dsh --profile monitor --patch $base --patch $patch --json --session-id $id --permission-mode workspace-write --approval-policy never "OMO_TEST_CONTEXT_REOPEN" 2> "$dir\reopen.err" |Out-Null

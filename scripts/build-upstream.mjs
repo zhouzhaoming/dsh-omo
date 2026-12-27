@@ -8,7 +8,7 @@ const source =
 const packages = path.join(source, "packages");
 const entry = path.resolve("src/upstream/entry.ts");
 
-const resolver = {
+export const resolver = {
   name: "upstream-workspace",
   setup(build) {
     build.onResolve({ filter: /^@omo-source\// }, async (args) =>

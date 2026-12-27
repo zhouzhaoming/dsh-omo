@@ -19,8 +19,9 @@ const hooks = registerHooks({
     return next(spec, ctx);
   },
 });
-const { BackgroundLifecycle } =
-  await import("../src/host/background-lifecycle.ts");
+const { BackgroundLifecycle } = await import(
+  "../src/host/background-lifecycle.ts"
+);
 hooks.deregister();
 const first = { id: "task", parentSessionId: "owner", runId: "first" };
 const second = { ...first, runId: "second" };
@@ -231,4 +232,61 @@ test("an in-flight existence check cannot stop a detached owner", async (t) => {
   done("missing");
   await p;
   assert.deepEqual(interrupted, []);
+});
+
+// OmO task-poller: await abort and retry a rejected stop, even when
+// the DSH catalog has already confirmed that the child is missing.
+test("a missing child is only retired once its native stop succeeds", async (t) => {
+  const { c, host, warnings, interrupted } = setup(
+    t,
+    { sessionGoneTimeoutMs: 10000 },
+    { status: () => "missing", exists: async () => "missing" },
+  );
+  const stop = host.interrupt;
+  host.interrupt = async () => {
+    throw Error("stop rejected");
+  };
+  c.start(first, false, base);
+  for (const ms of [12000, 15000, 18000]) await c.poll(base + ms);
+  assert.equal(warnings[0].message, "stop rejected");
+  assert.deepEqual(c.details("owner", "task", base + 19000), {
+    elapsedMs: 19000,
+  });
+  host.interrupt = stop;
+  await c.poll(base + 21000);
+  assert.equal(interrupted.length, 1);
+  assert.equal(c.details("owner", "task", base + 24000).elapsedMs, 21000);
+});
+
+test("stale siblings stop concurrently and a slow response cannot retire a resumed run", async (t) => {
+  const { c, host, interrupted } = setup(t, {
+    messageStalenessTimeoutMs: 60000,
+  });
+  const gate = Promise.withResolvers();
+  const both = Promise.withResolvers();
+  host.interrupt = (run) => {
+    interrupted.push(run.id);
+    if (interrupted.length === 2) both.resolve();
+    return gate.promise;
+  };
+  c.start(first, false, base);
+  c.start({ ...first, id: "sibling" }, false, base);
+  let finished = false;
+  const polling = c.poll(base + 61000).then(() => {
+    finished = true;
+  });
+  try {
+    await both.promise;
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(finished, false, "poll returned before native stops settled");
+    c.start(second, false, base + 62000);
+    await c.poll(base + 63000);
+    assert.deepEqual(interrupted, ["task", "sibling"]);
+  } finally {
+    gate.resolve();
+    await polling;
+  }
+  assert.deepEqual(c.details("owner", "task", base + 64000), {
+    elapsedMs: 2000,
+  });
 });

@@ -136,10 +136,12 @@ with sync_playwright() as pw:
         p.keyboard.press("Escape")
         expect(dialog).to_be_visible()
         dialog.locator('select').first.select_option(label='OMO model variant fixture')
-        assert prompt.input_value()!=base
+        # DSH's universal category template is shared across model families.
+        expect(prompt).to_have_value(base)
+        expect(dialog.get_by_label("推理等级").locator("option[value=medium]")).to_have_count(1)
         prompt.hover()
         button(dialog,"默认提示词（中文）").hover()
-        expect(tip).to_contain_text("编排者")
+        expect(tip).to_contain_text("自主任务")
         prompt.fill("DSH_QA_EDITED")
         dialog.locator("select").first.select_option(label="OMO reasoning fixture")
         expect(prompt).to_have_value("DSH_QA_EDITED")

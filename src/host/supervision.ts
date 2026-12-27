@@ -88,7 +88,13 @@ export async function waitForChild<T>(
   try {
     return await Promise.race([result, timeout]);
   } catch (error) {
-    if (error === expired) await stop();
+    if (error === expired) {
+      try {
+        await stop();
+      } catch (cause) {
+        throw new Error(expired.message + " (cleanup failed)", { cause });
+      }
+    }
     throw error;
   } finally {
     clearTimeout(timer);

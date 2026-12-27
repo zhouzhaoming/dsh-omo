@@ -14,7 +14,7 @@ const requests = fs
 const reopened = requests.filter(
   (r) => r.tag === "OMO_TEST_CONTEXT_REOPEN" && r.omo,
 );
-assert.ok(reopened.some((r) => r.duplicate_marker && r.retained_outputs === 1));
+assert.equal(reopened.filter((r) => r.duplicate_marker && r.retained_outputs === 1).length, 2);
 for (const f of fs
   .readdirSync(dir, { recursive: true })
   .filter((f) => basename(f) === "session.v4.jsonl.zstd")) {
@@ -42,6 +42,10 @@ for (const f of fs
   );
   for (const e of original) {
     assert.ok(!e.data.message.isError);
+    if (key === "REUSE" && e === original[1]) {
+      assert.match(e.data.message.content[0].text, /^This result is identical/);
+      continue;
+    }
     assert.ok(
       e.data.message.content[0].text.includes(
         "Line 350 OMO synthetic test record.",
@@ -129,7 +133,7 @@ fs.writeFileSync(
   join(home, "pruning.json"),
   JSON.stringify(out, null, 2) + "\n",
 );
-assert.equal(Object.keys(out).length, 27);
+assert.equal(Object.keys(out).length, 28);
 const native = [
   { index: 0, mode: "native" },
   { index: 1, mode: "native" },
@@ -137,7 +141,7 @@ const native = [
 for (const [k, x] of Object.entries(out)) {
   assert.deepEqual(
     x.turns,
-    k === "ON" ? ["completed", "completed"] : ["completed"],
+    ["ON", "REUSE"].includes(k) ? ["completed", "completed"] : ["completed"],
     k,
   );
   const fallback = [
@@ -182,7 +186,7 @@ for (const [k, x] of Object.entries(out)) {
     assert.deepEqual(
       x.changes[0],
       {
-        index: 0,
+        index: k === "REUSE" ? 1 : 0,
         mode: k === "SILENT" ? "off" : k === "MINIMAL" ? "minimal" : "detailed",
       },
       k,

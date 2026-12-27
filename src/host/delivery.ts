@@ -8,6 +8,8 @@ import {
   type Quality,
 } from "./child-result.ts";
 import { ReceiptEchoes } from "./reuse.ts";
+import { Handoffs } from "./handoffs.ts";
+import { RequestLimits } from "./request-limits.ts";
 import { Efficiency } from "./efficiency.ts";
 import { Diagnostics } from "./diagnostics.ts";
 import { Evidence } from "./evidence.ts";
@@ -23,26 +25,42 @@ const collate =
 const collection =
   /目录|文件夹|多个|[两三四五六七八九十\d]+[份个篇]|各份|这些|全部|所有|批量|\.md\b.*\.md\b|\b(?:folder|directory|files|documents|drafts|reports)\b/i;
 const local =
-  /本地|当前[的]?(?:目录|项目|仓库)|代码库|源码|文件夹|项目[中里]|[a-z]:[\\/]|package\.json|\b(?:repo|repository|local|workspace|codebase)\b/i;
+  /本地|当前的?(?:目录|项目|仓库)|代码库|源码|文件夹|项目[中里]|[a-z]:[\\/]|package\.json|\b(?:repo|repository|local|workspace|codebase)\b/i;
+const skipLocalRead =
+  /(?:无需|不必|不用|不需要|不要|禁止|不得|不能|无需再)\s*(?:查看|检查|读取|检索|扫描|浏览|搜索|访问|看|查|使用)?(?:任何|当前|本地|项目|工作区|文件夹|源码|代码库)|\b(?:without|do not|no need to) (?:reading|read|inspect|scan|access|search)(?: the)? (?:local|workspace|repository|repo)\b/i;
 const discovery =
   /筛选|挑选|抽取|匹配|选出|找出|相关(?:的)?(?:资料|内容|文件|文档)|检索[出到]|海量|上百|大量|\b(?:filter|select|relevant|hundreds)\b/i;
 const external =
-  /联网|上网|网络检索|网上|各大网站|全网|互联网|在线(?:检索|查)|官方(?:资料|要求|文档|规范)|公开资料|https?:\/\/|\b(?:web|online|official)\b/i;
+  /联网|上网|网络检索|网上|各大网站|全网|互联网|在线(?:检索|查)|官方(?:资料|要求|文档|规范|网站|元数据|登记)|线上公开|公开资料|https?:\/\/|\b(?:web|online|official|registry)\b/i;
 const implementation =
   /(?:修复|重构|实现|开发|修改|新增|增加|编写).{0,16}(?:代码|接口|模块|功能|前端|后端|测试|组件|插件|服务端|客户端|程序|页面|系统)|(?:修复|排查).{0,14}(?:bug|故障|错误)|前后端|前端.{0,20}后端|\b(?:implement|refactor|debug|fix|build a feature)\b/i;
 const skip =
   /(?:不要|禁止|无需|别|不需要|不用|只需|仅需|只|仅)[^。？！\n]{0,10}(?:建议|写入|写文件|生成|创建|保存|分析|解释|回答|方案|提议|步骤|计划|预览)|只读|如何|怎么|是否|为什么|能不能|假设|改个?错别字|改动一处|仅改|只改|\b(?:read[- ]only|do not (?:write|create)|no files?|how (?:to|do)|explain only|plan only|what if)\b|[?？]\s*$/i;
 const noDelegate =
-  /(?:不(?:要|用|得|允许|需要|能)?|禁止|拒绝|勿|别|无需)\s*(?:再|自动|调用|使用|启动|创建|开启|派发|派|唤醒|委派|派给|分配|给|任何|其他|新|的|\s)*(?:子(?:智能体|代理|agent)|委派|分派|派工)|(?:仅|只)(?:由|用)?主(?:模型|代理|智能体)|\b(?:no sub[- ]?agents?|(?:do not|don't|never|without) (?:delegate|delegating|using subagents?))\b/i;
+  /(?:不(?:要|用|得|允许|需要|能)?|禁用|禁止|拒绝|勿|别|无需)\s*(?:再|自动|调用|使用|启动|创建|开启|派发|派|唤醒|委派|派给|分配|给|任何|其他|新|的|\s)*(?:子(?:智能体|代理|agent)|委派|分派|派工)|(?:仅|只)(?:由|用)?主(?:模型|代理|智能体)|\b(?:no sub[- ]?agents?|(?:do not|don't|never|without) (?:delegate|delegating|using subagents?))\b/i;
+// A single prohibition can govern a list, e.g. “禁用工具、委派及文件操作”.
+const noDelegationInList =
+  /(?:禁用|禁止|不要|不得|无需|勿)(?:\s*(?:(?:使用|调用)?工具|读写文件|写文件|文件操作|联网|搜索)\s*(?:、|以及|及|和|或))+\s*(?:(?:使用|调用|启动)?子(?:智能体|代理|agent)|委派|分派|派工)(?=$|[\s。、，；！？]|以及|及|和|或)/i;
 const networkTool =
   /^(?:web(?:_?(?:fetch|search))|mcp__(?:exa(?:[-_]?(?:ai|mcp))?|websearch|context7|grep[-_]app|tavily|playwright|browser)__.+)$/i;
 export function networkAccess(name: string, args: Record<string, unknown>) {
+  const command = String(args.command ?? "");
+  // Matching a literal link in a local report is not a fetch. Exempt only
+  // the literal PowerShell pattern, never URLs in executable expressions.
+  const targets =
+    name === "pwsh"
+      ? command.replace(
+          /-(?:not)?match\s+(?:\[regex\]::Escape\(\s*)?'https?:\/\/[^'\r\n]*'/gi,
+          "",
+        )
+      : command;
   return (
     networkTool.test(name) ||
     (/^(?:pwsh|bash|shell|exec_command|interactive_bash)$/.test(name) &&
-      /\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|git\s+(?:fetch|clone|pull|push)|npm\s+(?:install|view)|requests\.(?:get|post)|urlopen)\b|https?:\/\//i.test(
-        String(args.command ?? ""),
-      )) ||
+      (/\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|git\s+(?:fetch|clone|pull|push)|npm\s+(?:install|view)|requests\.(?:get|post)|urlopen)\b/i.test(
+        command,
+      ) ||
+        /https?:\/\//i.test(targets))) ||
     (["omo_mcp", "skill_mcp"].includes(name) &&
       /^(?:websearch|exa|tavily|context7|grep[-_]app|playwright|browser)$/i.test(
         String(args.server ?? args.mcp_name ?? args.server_name),
@@ -97,7 +115,7 @@ function localMarkdown(task: string) {
 export function deliveryIntent(text: string) {
   const task = text.replace(/\x60\x60\x60[^]*?\x60\x60\x60/g, " ").trim();
   const offlineOnly = offline(task);
-  const solo = noDelegate.test(task);
+  const solo = noDelegate.test(task) || noDelegationInList.test(task);
   const explicit = /^\s*[@/]/.test(task);
   const quiet =
     explicit ||
@@ -120,7 +138,13 @@ export function deliveryIntent(text: string) {
     !selection &&
     collate.test(task) &&
     collection.test(task);
-  const mixed = web && (local.test(task) || collection.test(task));
+  // A prohibition about reading the repo is not a second source. Consider
+  // positive local instructions separately from any public-query limits.
+  const mixed =
+    web &&
+    task
+      .split(/[。！？；，,;\n]/)
+      .some((clause) => local.test(clause) && !skipLocalRead.test(clause));
   const complex =
     code &&
     /跨模块|重构|前后端|接口契约|并行|集成|前端.*后端|多个模块|\b(?:refactor|parallel|integration|full.stack)\b/i.test(
@@ -221,7 +245,7 @@ export function markdownIssues(body: string) {
   return issues;
 }
 export const authorTask =
-  'Use subagent(category="writing", run_in_background=false) once for the complete deliverable. Give source locations, scope, target and checks, not transcripts. The author reads, merges, writes, verifies and returns a short receipt.';
+  'Use subagent(category="writing", run_in_background=false) once for the complete deliverable. Select relevant handoff refs using inputs so exact sources, exceptions and dates reach the author. Give scope, target, authorized file locations and checks. The author reads, merges, writes, verifies and returns a short receipt.';
 const sources =
   "Return supported findings, source locations, applicable version and gaps. Reuse evidence; restrict public queries to necessary public terms.";
 const repairs =
@@ -245,9 +269,9 @@ export function initialAdvice(i: Intent, c: Channels, prior?: Worker) {
       repairs
     );
   const parts = [];
-  if (i.mixed && c.explore && c.librarian && (i.report || i.code))
+  if (i.mixed && c.explore && c.librarian)
     parts.push(
-      "For local and public evidence, use Explore and Librarian concurrently for independent questions. Wait for actual local versions before version-specific lookups. " +
+      "For local and public evidence, use Explore and Librarian concurrently for independent questions. For version-dependent research delegate local version discovery to Explore first, then ask Librarian for the exact official record using only public identifiers. " +
         sources,
     );
   if (i.selection && i.report && c.explore)
@@ -293,6 +317,24 @@ export function testCommand(name: string, command: unknown) {
 
 // Never derive a child identity or instructions from tool result prose.
 export class Delivery {
+  readonly limits: RequestLimits;
+  // Scoped to one original request and its active descendants only.
+  readonly failedSandboxWorkspaces = new Set<string>();
+  readonly lifetime = new AbortController();
+  readonly handoffs = new Handoffs();
+  close() {
+    this.lifetime.abort();
+    this.handoffs.clear();
+  }
+  summary() {
+    return [
+      this.metrics.summary(),
+      this.handoffs.summary(),
+      this.limits.summary(),
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   readonly intent: Intent;
   readonly metrics = new Efficiency();
   readonly diagnostics = new Diagnostics();
@@ -320,6 +362,34 @@ export class Delivery {
   private owners = new Map<string, string>();
   private checksFailed = new Set<string>();
   private dispatched = false;
+  private specialists = new Set<string>();
+  private receipts = new Set<string>();
+  routing(permissions: Channels) {
+    if (this.intent.solo || this.intent.explicit || this.running.size)
+      return "";
+    const notes: string[] = [];
+    if (
+      this.intent.mixed &&
+      permissions.explore &&
+      permissions.librarian &&
+      !this.specialists.has("librarian") &&
+      !this.intent.offlineOnly
+    ) {
+      if (this.receipts.has("explore"))
+        notes.push(
+          'Local evidence is ready. For missing public facts now use subagent_type="librarian" once, with only authorized public search terms. No private paths, files, identifiers or local inputs. Ask for the exact official URL, values and gaps.',
+        );
+    }
+    if (this.receipts.size) {
+      notes.push(
+        "Results just delivered by " +
+          Array.from(this.receipts).join(", ") +
+          ". Reuse an exact supported result, including version and original URL. Check only missing, disputed, stale or high-risk facts. Do not reopen the whole input set or fetch the same version URL again for routine confirmation.",
+      );
+      this.receipts.clear();
+    }
+    return notes.join("\n");
+  }
   keepLocal() {
     this.offered = true;
     return "The Markdown inputs are small. Handle directly: glob once, read the requested sources in parallel, write once, verify with one read. Preserve existing files. No delegation, research, shell or further checks unless a specific discrepancy remains.";
@@ -372,6 +442,7 @@ export class Delivery {
   readonly evidenceLog: Evidence;
   readonly scopeKey: string;
   constructor(task: string, previous?: Delivery, scopeKey = "") {
+    this.limits = new RequestLimits(task);
     this.scopeKey = scopeKey;
     this.evidenceLog = new Evidence(
       task,
@@ -403,6 +474,7 @@ export class Delivery {
   private reports = new Map<string, ReportBuffer>();
   private restored = new Map<string, { closing: string; answer: string }>();
   start(id: string, role = "", category?: string, recovery = false) {
+    this.specialists.add(category ?? role);
     this.diagnostics.begin(
       id,
       !this.preserveOutput && !category && canRecover(role),
@@ -465,6 +537,10 @@ export class Delivery {
     }
     this.reports.delete(worker.id);
     let status = quality(reason, final);
+    if (status === "delivered" && !this.denied.has(worker.id)) {
+      this.receipts.add(worker.category ?? worker.role);
+      this.handoffs.publish(worker.id, final);
+    }
     if (status === "missing" && this.sent.has(worker.id)) status = "delivered";
     if (status === "missing" && this.denied.has(worker.id)) status = "blocked";
     const valid = status === "delivered" || status === "partial";
@@ -529,7 +605,10 @@ export class Delivery {
               ? args.content
               : undefined;
         if (/\.m(?:d|arkdown)$/i.test(f) && typeof body === "string") {
-          this.issues.set(f, markdownIssues(body));
+          this.issues.set(f, [
+            ...markdownIssues(body),
+            ...(owner ? this.handoffs.audit(owner, body) : []),
+          ]);
           this.facts.set(
             f,
             body.length +
@@ -573,6 +652,8 @@ export class Delivery {
       this.dispatched
     )
       return "";
+    const changed = this.handoffs.changes();
+    if (changed) return changed;
     const author = this.writer;
     if (
       this.intent.report &&

@@ -1,0 +1,154 @@
+{
+  "agents/builtin-agents/resolve-file-uri.test.ts": {
+    "sha": "36f5fbaf86e2ea569e3d3e186bee1babcb4dcdf1",
+    "tests": 11
+  },
+  "agents/dynamic-agent-prompt-builder.test.ts": {
+    "sha": "e460346bdb445f9fe25de9c98746cc5215e24c63",
+    "tests": 5
+  },
+  "agents/env-context.test.ts": {
+    "sha": "030452640cad0f3f188d041b4cfd3381ee3fb46d",
+    "tests": 3
+  },
+  "agents/metis.test.ts": {
+    "sha": "07eb13ac4410487fdc7a7495e41a543d727cf0b8",
+    "tests": 7
+  },
+  "agents/momus.test.ts": {
+    "sha": "1288b65f20c4ce840520545961b340cd85afda17",
+    "tests": 7
+  },
+  "agents/multimodal-looker.test.ts": {
+    "sha": "d66dd3e496c95ed1b43bdb02c63953da46e3c107",
+    "tests": 2
+  },
+  "agents/native-model-prompt.test.ts": {
+    "sha": "fec9bf75a89de3bb89a47217e054d26be985050d",
+    "tests": 8
+  },
+  "agents/oracle.test.ts": {
+    "sha": "8c1c376f7f56aeddb348eba9697a46d3764ab99d",
+    "tests": 3
+  },
+  "agents/refusal-rule.test.ts": {
+    "sha": "8147d9384e1d10f00aa5263429a55e207bff5847",
+    "tests": 11
+  },
+  "agents/types.test.ts": {
+    "sha": "0e711db94fae5eaa193e99c628d1d3a059a687cf",
+    "tests": 29
+  },
+  "features/background-agent/loop-detector.test.ts": {
+    "sha": "42135288ed6060fd04fdc0159e44acd72b89b631",
+    "tests": 20
+  },
+  "features/background-agent/session-existence.test.ts": {
+    "sha": "4787e4b41177b8b63b8dc316988ad22a65ece919",
+    "tests": 2
+  },
+  "features/background-agent/session-status-classifier.test.ts": {
+    "sha": "77835fc00d0393de81feb166dbb1c52220c57f67",
+    "tests": 11
+  },
+  "features/background-agent/task-history.test.ts": {
+    "sha": "27dfd3b599a23aad1a5fcbad48b30d624405c2a7",
+    "tests": 15
+  },
+  "features/background-agent/task-poller.test.ts": {
+    "sha": "5cff8779a5a2f6c2f2050ad5842b4f3d7b24bb49",
+    "tests": 42
+  },
+  "features/monitor/batcher.test.ts": {
+    "sha": "1aa29e7d01fe804285a4df97ca71135b872b5df9",
+    "tests": 5
+  },
+  "features/monitor/envelope.test.ts": {
+    "sha": "92a8d298b60985ac2b0826b868c837f4c1023b93",
+    "tests": 6
+  },
+  "features/monitor/filter.test.ts": {
+    "sha": "4cc6ad96530cd855753e41adbb0c9231de20fde3",
+    "tests": 12
+  },
+  "features/monitor/line-stream.test.ts": {
+    "sha": "320a36ac1d4e55509b4cf86d563b11b167f7ba76",
+    "tests": 6
+  },
+  "features/monitor/ring-buffer.test.ts": {
+    "sha": "3e6b5ec64174d4a2b3f68c6249932b57fffe3df6",
+    "tests": 6
+  },
+  "hooks/agent-usage-reminder/constants.test.ts": {
+    "sha": "14dd8b22f69264d6640fc3cde5caa2207cc638b7",
+    "tests": 1
+  },
+  "hooks/anthropic-context-window-limit-recovery/parser.test.ts": {
+    "sha": "bec28150ade17d231dbc646e2c738b6080bc2495",
+    "tests": 11
+  },
+  "hooks/team-mode-status-injector/hook.test.ts": {
+    "sha": "950732d7a8bfeccea3adbe26c448506b1e1f76fb",
+    "tests": 6
+  },
+  "hooks/think-mode/switcher.test.ts": {
+    "sha": "258fa35ff5740b89d750455fb96180071e826b55",
+    "tests": 23
+  },
+  "shared/agent-display-names.test.ts": {
+    "sha": "335e0b022dcc58847823b2bd6eb80c5ad1ca38d5",
+    "tests": 34
+  },
+  "shared/internal-initiator-marker.test.ts": {
+    "sha": "ecfc8e0f77f6824e9b5ff86542cc364501ca8fa0",
+    "tests": 22
+  },
+  "shared/logger.test.ts": {
+    "sha": "230c1ca1f866ef25bfdedd2ba3b39d5d2e03bd05",
+    "tests": 7
+  },
+  "shared/merge-categories.test.ts": {
+    "sha": "2c60a6b0d742a2bad97a28f62df4a8b5a246dd38",
+    "tests": 6
+  },
+  "shared/permission-compat.test.ts": {
+    "sha": "9fbfbb23b833511999639106abaaeeacd45fb7d5",
+    "tests": 12
+  },
+  "shared/plugin-identity.test.ts": {
+    "sha": "6dc62e53f04d63403a89ed740aa53ebf4e807304",
+    "tests": 7
+  },
+  "shared/shell-env.test.ts": {
+    "sha": "bdc1146d2fe44c591ce8acf4bff8a75ba7db2f90",
+    "tests": 51
+  },
+  "shared/system-directive.test.ts": {
+    "sha": "860f0f43a8406092b75ef756dcd3eb56cfaed245",
+    "tests": 26
+  },
+  "shared/truncate-description.test.ts": {
+    "sha": "dcbb75f711820a0eb7c5f63d12741d25d2e13cc0",
+    "tests": 8
+  },
+  "tools/delegate-task/openai-categories.test.ts": {
+    "sha": "e706e66fc1a04eb6371c6b8dc8b043547f9c5d85",
+    "tests": 7
+  },
+  "tools/delegate-task/prompt-builder.test.ts": {
+    "sha": "bffa1d28e1bec5fd2a6ce5922859ca29c2f117f3",
+    "tests": 9
+  },
+  "tools/delegate-task/token-limiter.test.ts": {
+    "sha": "92873e98086bd06817edae0ea72555b6e9d349f1",
+    "tests": 10
+  },
+  "tools/look-at/look-at-arguments.test.ts": {
+    "sha": "ce32a0cb80dfacca3faf19a5eefc43f3187bd255",
+    "tests": 12
+  },
+  "tools/look-at/mime-type-inference.test.ts": {
+    "sha": "69ac6e6bfdf7bc736a70358f6b226d632b55877c",
+    "tests": 7
+  }
+}

@@ -119,6 +119,7 @@ export class BackgroundLifecycle {
   async poll(now = Date.now()) {
     if (this.closed || this.polling) return;
     this.polling = true;
+    const stops: Promise<void>[] = [];
     try {
       const config = this.host.config();
       const tasks = new Map<string, PollTask>();
@@ -217,25 +218,28 @@ export class BackgroundLifecycle {
           this.host.status(c) !== status
         )
           continue;
-        c.timeout = reason;
-        try {
-          const stopping = this.host.interrupt(c, reason);
-          if (stopping)
-            void Promise.resolve(stopping).catch((error) => {
-              if (this.clocks.get(id) === c && c.completedAt === undefined)
-                c.timeout = undefined;
-              this.host.warn(error);
-            });
-          if (status === "missing" && c.completedAt === undefined)
-            this.end({ ...c, stopReason: "aborted" }, now);
-        } catch (e) {
-          c.timeout = undefined;
-          this.host.warn(e);
-        }
+        stops.push(this.stop(c, reason, status === "missing", now));
       }
     } finally {
       this.polling = false;
       this.idle();
+    }
+    // Other children may need polling while DSH is still stopping these.
+    // Each pending stop holds only its own clock via c.timeout.
+    await Promise.all(stops);
+  }
+  private async stop(c: Clock, reason: string, missing: boolean, now: number) {
+    c.timeout = reason;
+    try {
+      await this.host.interrupt(c, reason);
+      // A missing session may no longer emit a native end event. Retire
+      // that run only after DSH confirms the stop, never on rejection.
+      if (missing && this.clocks.get(c.id) === c && c.completedAt === undefined)
+        this.end({ ...c, stopReason: "aborted" }, now);
+    } catch (error) {
+      if (this.clocks.get(c.id) === c && c.completedAt === undefined)
+        c.timeout = undefined;
+      this.host.warn(error);
     }
   }
   close() {

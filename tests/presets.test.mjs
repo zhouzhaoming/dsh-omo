@@ -12,6 +12,7 @@ import {
   readOnlyMcp,
   searchAuthFailure,
   searchRateLimit,
+  fetchProviderUnavailable,
   searchTool,
 } from "../src/host/native-tools.ts";
 import {
@@ -151,6 +152,14 @@ test("search routing accepts specific read methods and ignores model failures, w
     ),
   );
   assert.ok(!searchRateLimit("mcp__lsp__diagnostics", "HTTP 429"));
+  assert.ok(
+    fetchProviderUnavailable("web_fetch", 'Error: configured web provider "test" is not registered'),
+  );
+  assert.ok(!fetchProviderUnavailable("web_fetch", "HTTP 429"));
+  assert.ok(!fetchProviderUnavailable("web_fetch", "extract failed: HTTP 422"));
+  assert.ok(
+    !fetchProviderUnavailable("web_fetch", 'upstream: configured web provider "test" is not registered'),
+  );
 });
 test("only initial handshakes of requested servers hold a search agent", async () => {
   const list = () =>

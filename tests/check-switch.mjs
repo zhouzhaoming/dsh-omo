@@ -79,13 +79,20 @@ for (const f of readdirSync(dir, { recursive: true }).filter(
   } else {
     assert.deepEqual(requests, [primary, off, primary]);
     assert.equal(role, "sisyphus");
+    const goals = get("goal/change");
+    const opened = goals.filter((g) => g.operation === "create");
+    // A completed DSH goal still belongs to this session. Reopening OMO
+    // must not overwrite its history or inject a second goal.
+    assert.deepEqual(opened.map(g => g.goal.objective), ["ulw OMO_TEST_ULW_PAIR"]);
+    for (const {goal} of opened)
+      assert.equal(goals.filter(g => g.goal?.id === goal.id).at(-1).goal.phase, "complete");
   }
   sessions.push({ id, parent, role, markers, requests, turns });
 }
 const roots = sessions.filter((s) => !s.parent);
 assert.equal(roots.length, 1);
-assert.equal(sessions.length, 5);
-assert.equal(new Set(sessions.map((s) => s.id)).size, 5);
+assert.equal(sessions.length, 4);
+assert.equal(new Set(sessions.map((s) => s.id)).size, 4);
 const root = roots[0];
 assert.deepEqual(root.markers, [
   "OMO_TEST_ULW_PAIR",
@@ -96,7 +103,8 @@ for (const marker of [root.markers[0], root.markers[2]]) {
   const group = sessions.filter(
     (s) => s.parent === root.id && s.markers.includes(marker),
   );
-  assert.deepEqual(group.map((s) => s.role).sort(), ["explore", "oracle"]);
+  assert.deepEqual(group.map((s) => s.role).sort(),
+    marker === root.markers[0] ? ["explore", "oracle"] : ["metis"]);
 }
 writeFileSync(
   join(home, "switch.json"),
@@ -111,5 +119,5 @@ writeFileSync(
   ) + "\n",
 );
 console.log(
-  "Verified ON/OFF/ON in one DSH root and two pairs of GLM child sessions.",
+  "Verified ON/OFF/ON, a preserved completed goal and 2/0/1 GLM children in one DSH root.",
 );

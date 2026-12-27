@@ -67,6 +67,55 @@ export function searchAuthFailure(name: string, body: string) {
     )
   );
 }
+export function fetchProviderUnavailable(name: string, body: string) {
+  // A single target (e.g. an origin 429 or an unsupported PDF) does not
+  // invalidate the fetch provider. Only react to DSH's own provider errors.
+  return (
+    name === "web_fetch" &&
+    /^(?:Error:\s*)?(?:WEB_PROVIDER_(?:UNAVAILABLE|UNUSABLE|NOT_FOUND)\b|configured web provider [^\r\n]+ is (?:not registered|unavailable|not usable)\b)/i.test(
+      body.trim(),
+    )
+  );
+}
+// Both native commands and the code worker use the Windows workspace grant.
+// A user command's nonzero exit status or a normal file error is insufficient.
+export const workspaceRunners = ["pwsh", "bash", "cua_run_code"] as const;
+export function workspaceGrantFailed(name: string, body: string) {
+  if (!workspaceRunners.some((tool) => name === tool)) return false;
+  let error = body.trim().replace(/^Error:\s*/i, "");
+  if (name === "cua_run_code")
+    error = error.replace(/^code run failed \(worker-exit\):\s*/i, "");
+  return /^sandbox-local: windows-acl workspace grant failed: Win32Error: SetNamedSecurityInfoW failed \(Win32 5\): grantWrite\([^\r\n]+\)\. The command did not run\b/i.test(
+    error,
+  );
+}
+export const sandboxFailureGuide =
+  "DSH could not start the Windows sandbox. No command ran. Native shell and code execution are unavailable in this workspace for this request. Use permitted file tools. Do not repair permissions, seek elevation or retry via other agents or terminals. Report unverified checks. For tables, prefer available spreadsheet features. Reconcile groups and missing values to the requested total. Never extrapolate from a truncated preview or hand-sum large tables. Omit figures you cannot verify.";
+
+export function incompleteLocalSearch(name: string, body: string) {
+  if (name !== "glob" && name !== "grep") return false;
+  const error = body.trim().replace(/^Error:\s*/i, "");
+  return (
+    /^tool call timed out after \d+ms$/i.test(error) ||
+    error.startsWith(name + " produced more raw output than the subprocess seam retained")
+  );
+}
+
+// Locally registered tools may survive an inherited catalog restriction.
+// Decline those calls before DSH turns an "ask" decision into a dialog.
+export function sandboxDenial(
+  name: string,
+  decision: string,
+  failed: ReadonlySet<string> | undefined,
+  cwd: string,
+) {
+  if (
+    (decision === "ask" || decision === "allow") &&
+    failed?.has(cwd) &&
+    workspaceRunners.some((runner) => name === runner)
+  )
+    return { kind: "deny" as const, reason: sandboxFailureGuide };
+}
 export function searchRateLimit(name: string, body: string) {
   return (
     (name === "web_search" ||
@@ -103,6 +152,10 @@ export function nativeToolGuide(
 ) {
   const available = names.filter(readOnlyMcp);
   const lines = [];
+  if (names.includes("glob"))
+    lines.push(
+      "DSH glob searches hidden and ignored files. Even * and *.ts recurse. Prefer a known file or set path to the smallest relevant directory before searching.",
+    );
   const search = searchTool(available, provider);
   if (search && !names.includes("web_search"))
     lines.push(
@@ -142,6 +195,10 @@ export function nativeToolGuide(
   const shell = names.includes(hostShell())
     ? hostShell()
     : names.find((name) => name === "pwsh" || name === "bash");
+  if (shell && names.includes("read"))
+    lines.push(
+      "Prefer the available native file tools for inspection. Use a shell for computation, builds or tests when useful. A sandbox failure does not authorize permission repairs or escalation.",
+    );
   if (shell && names.includes("job_output"))
     lines.push(
       `Use DSH ${shell} with run_in_background for long commands, then job_output, job_list or job_kill to inspect or stop your own jobs.`,

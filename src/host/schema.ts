@@ -245,7 +245,9 @@ export const Config = Schema.object({
   disabledHooks: Schema.array(Schema.string()).default([]).volatile(),
   disabledTools: Schema.array(Schema.string()).default([]).volatile(),
   disabledKeywords: Schema.array(Schema.string()).default([]).volatile(),
-  enabledExpansions: Schema.array(Schema.string()).default([]).volatile(),
+  enabledExpansions: Schema.union([Schema.const(null), Schema.array(Schema.string())])
+    .default(null)
+    .volatile(),
   runtimeFallback: Schema.boolean().default(false).volatile(),
   modelFallback: Schema.boolean().default(false).volatile(),
   fallbackTimeoutSeconds: Schema.number()

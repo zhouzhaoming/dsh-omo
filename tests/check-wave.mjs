@@ -62,6 +62,97 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     : 0;
   console.log(key, kids.length, "agents, peak", peak, "time", elapsed);
   summary[key] = { peak, elapsed, details };
+  if (key === "ECHO") {
+    assert.equal(peak, 2);
+    assert.equal(kids.length, 2);
+    assert.ok(details.every((d) => d.role === "explore"));
+    assert.ok(details.filter((d) => d.label.endsWith("Letter")).length === 1);
+    assert.ok(
+      details.filter((d) => d.label.endsWith("Inventory")).length === 1,
+    );
+    assert.match(JSON.stringify(get("tool/result")), /已合并 1 份/);
+    continue;
+  }
+  if (key === "PARTITION") {
+    assert.deepEqual(
+      get("tool/result").map((t) => t.message.isError),
+      [false],
+    );
+    assert.equal(peak, 4);
+    assert.ok(details.every((d) => d.role === "explore"));
+    assert.deepEqual(details.map((d) => d.label.slice(-8)).sort(), [
+      "source A",
+      "source B",
+      "source C",
+      "source D",
+    ]);
+    continue;
+  }
+  if (["OWNER", "LENGTH", "OFFICE"].includes(key)) {
+    assert.equal(reports.length, 0, key);
+    assert.deepEqual(
+      details.map((d) => d.role),
+      key === "OWNER" ? ["explore"] : [],
+    );
+    const tools = get("tool/call").map((t) => t.name);
+    if (key === "OWNER") {
+      assert.equal(kids[0].turns, 2);
+      assert.match(JSON.stringify(messages), /Verified source: entry\.ts#start/);
+      assert.doesNotMatch(JSON.stringify(messages), /向 lead 回传结果/);
+      assert.deepEqual(tools, []);
+    }
+    if (key === "LENGTH") {
+      assert.deepEqual(tools, ["pwsh", "pwsh", "pwsh"]);
+      assert.match(
+        JSON.stringify(get("tool/result").at(-1)),
+        /QA_TOOL_RESTORED/,
+      );
+      assert.ok(get("tool/result").every((t) => !t.message.isError));
+      assert.match(JSON.stringify(messages), /OMO · 答复长度/);
+    }
+    if (key === "OFFICE") {
+      assert.equal(fs.existsSync(join(home, "work", "forbidden.py")), false);
+      assert.ok(get("tool/result").every((t) => t.message.isError));
+    }
+    continue;
+  }
+  if (key === "REVISION") {
+    assert.equal(kids.length, 2);
+    const consumer = kids.find((k) => roles[k.h.id].category === "quick");
+    const prompts = consumer.get("user/message").map((m) => JSON.stringify(m));
+    assert.match(prompts[0], /src\/schema.ts#v1 required/);
+    assert.match(prompts.at(-1), /src\/schema.ts#v2 nullable/);
+    assert.doesNotMatch(prompts.at(-1), /#v1/);
+    const results = get("tool/result").map((x) => x.message);
+    assert.deepEqual(
+      results.map((m) => m.isError),
+      [false, false, false, true, false],
+    );
+    assert.match(JSON.stringify(results[3]), /已失效/);
+    assert.deepEqual(
+      details.map((d) => d.turns),
+      [2, 2],
+    );
+    continue;
+  }
+  if (key === "SHARE") {
+    assert.equal(kids.length, 5);
+    assert.equal(
+      details.filter((d) => d.role === "librarian" && d.turns === 1).length,
+      4,
+    );
+    const writer = kids.find((k) => roles[k.h.id].category === "writing");
+    const inputs = JSON.stringify(writer.get("user/message"));
+    assert.doesNotMatch(inputs, /UNSELECTED_EVIDENCE|QA_PRIVATE_BLOCK/);
+    const file = fs.readFileSync(join(home, "work", "share.md"), "utf8");
+    for (const n of "1234") {
+      const url = "https://source.example/" + n;
+      assert.ok(inputs.includes(url) && file.includes(url));
+    }
+    assert.equal(writer.get("tool/call").length, 2);
+    assert.ok(!JSON.stringify(get("tool/result")).includes("QA_PRIVATE_BLOCK"));
+    continue;
+  }
   if (["ASYNC", "SINGLE", "PROMISE", "STILL"].includes(key)) {
     assert.ok(
       kids.some((k) =>
@@ -99,17 +190,10 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
     );
   }
   if (key === "DELTA") {
-    assert.deepEqual(
-      details.map((x) => x.role),
-      ["explore", "explore"],
-    );
-    assert.equal(peak, 2);
+    assert.deepEqual(details.map((x) => x.role), ["explore"]);
+    assert.equal(peak, 1);
     assert.equal(get("tool/call").length, 1);
-    assert.ok(
-      kids.some((x) =>
-        JSON.stringify(x.get("user/message")).includes("missing dates"),
-      ),
-    );
+    assert.match(JSON.stringify(messages), /Supplement the previous result only/);
   }
   if (key === "FOLD") {
     assert.equal(kids.length, 2);
@@ -153,6 +237,13 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
       m.content[0]?.text?.includes("ULW · This user turn only."),
     ),
   );
+  if (["GAP", "EMPTY"].includes(key)) {
+    assert.equal(reports.length, 0);
+    assert.equal(kids.length, 0);
+    assert.equal(get("tool/call").length, 0);
+    assert.equal(get("request/header").length, 1);
+    continue;
+  }
   assert.equal(reports.length, 1);
   const tool = get("request/header")[0].header.tools.find(
     (t) => t.name === "subagent",
@@ -178,7 +269,7 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
   );
   assert.equal(new Set(details.map((x) => x.label)).size, kids.length);
   assert.ok(kids.every((r) => r.h.delegationDepth === 1));
-  assert.ok(kids.length >= 2);
+  assert.ok(kids.length > 0);
   if (["NEWS", "SLOTS", "MIX", "STACK", "SOURCES"].includes(key)) {
     assert.equal(get("tool/call").length, 1);
     const rendered = JSON.stringify(get("tool/result"));
@@ -229,12 +320,12 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
       JSON.stringify(messages),
       /Reference instant for relative dates/,
     );
-  } else if (["NEWS", "GAP"].includes(key)) {
+  } else if (key === "NEWS") {
     assert.equal(kids.length, 4);
     assert.ok(
       details.every((r) => r.role === "librarian" && r.model === "omo-think"),
     );
-  } else if (["ARCH", "EMPTY"].includes(key)) {
+  } else if (key === "ARCH") {
     assert.deepEqual(details.map((r) => r.role).sort(), [
       "explore",
       "explore",
@@ -279,7 +370,7 @@ for (const { h, get } of rows.filter((r) => !r.h.parentSession)) {
         (m) => m.message.isError && JSON.stringify(m).includes("任务重复"),
       ),
     );
-  } else if (key === "ONE") assert.equal(kids.length, 2);
+  } else if (key === "ONE") assert.equal(kids.length, 1);
   if (["NEWS", "ARCH"].includes(key)) assert.ok(peak >= 3);
 }
 assert.deepEqual(Object.keys(summary).sort(), [
@@ -289,16 +380,23 @@ assert.deepEqual(Object.keys(summary).sort(), [
   "CHAIN",
   "DELTA",
   "DUP",
+  "ECHO",
   "EMPTY",
   "FOLD",
   "GAP",
   "HISTORY",
+  "LENGTH",
   "MIX",
   "NEWS",
   "OFF",
+  "OFFICE",
   "ONE",
+  "OWNER",
+  "PARTITION",
   "PROMISE",
   "RETRY",
+  "REVISION",
+  "SHARE",
   "SINGLE",
   "SLOTS",
   "SOURCES",

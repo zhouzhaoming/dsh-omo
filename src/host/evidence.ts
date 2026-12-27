@@ -35,9 +35,7 @@ export const verificationGuide =
 export const indexGuide =
   "Use existing authorized tools and skills first. Fix the time window with timezone and working-day calendar or state assumptions. Index titles, activity dates and references before reading selected evidence. Separate scheduled runs; exclude this task, fold child sessions into their parent. For DSH use session_list with by_activity=true if supported, follow pages and read targeted turns. Report workspace limitations. For SQLite/JSONL project only necessary fields and dates. Never dump entire histories, recurse over a profile, expose credentials, or bypass policy.";
 export const deltaGuide =
-  "Supplement the previous result only. Preserve the original scope, dates and constraints unless changed. Start independent lanes together: extract new facts and independently check date coverage, conflicts and duplicates using prior references or a disjoint file slice. Re-read only changes or conflicts. Report additions, corrections and remaining gaps. Never infer a prior fact if the original reference is unavailable.";
-export const coverageTask =
-  "Check only the added source's coverage, provenance, missing dates, duplicate records and potential contradictions. Inspect the minimum necessary headers or targeted samples; no full re-extraction. Return a compact list of exceptions with references. No writes, delegation, or network.";
+  "Supplement the previous result only. Preserve the original scope, dates and constraints unless changed. Extract new facts and check date coverage, conflicts and duplicates. Delegate separate checks only when the scopes are independent and useful. Re-read only changes or conflicts. Report additions, corrections and remaining gaps. Never infer a prior fact if the original reference is unavailable.";
 
 // Keep typed native references rather than previous model output. Never add
 // foreign text to trusted instructions. Bound retained evidence to one thread.

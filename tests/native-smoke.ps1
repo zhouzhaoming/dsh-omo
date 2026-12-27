@@ -52,7 +52,9 @@ try {
   dsh plugin --profile $profileName add $source | Out-Null
   if ($LASTEXITCODE) {throw 'Bundle installation failed.'}
   $cases = @('GLOB','GREP','EDIT','EDIT_ERROR','NOTEPAD_DENY','UNREAD_WRITE','READ_WRITE','GOAL_CREATE','GOAL_GET','PLANNER_ALLOW','PLANNER_DENY','DELEGATE','ATLAS','MODEL_CATEGORY','INVALID','TODO','FALLBACK','AUTO_OFF','SKILL_DEBUGGING','HEPHAESTUS_BLOCKED','DISABLED_KEYWORD','DISABLED_HOOK','EXPANSION_FILTER','MODEL_CHAIN')
+  $cases += 'EXPANSION_EMPTY'
   if ($ExtraOnly) { $cases = @() }
+  $cases += 'DUPLICATE'
   $cases += @('PERMISSIONS','PERMISSION_MENTION','REMINDERS','NO_REMINDERS','MCP_JSON')
   $cases += @('HEPHAESTUS_OVERRIDE','SISYPHUS_DISABLED','DENIED_PROVIDER','LIMITED','ROLE_CATEGORY','BUDGET','ROTATE','EMPTY','FALLBACK_OPTIONS','PROJECT','JOB_OUTPUT','JOB_CANCEL','IMAGE','MCP_GROUP','MCP_RESTRICTED','MCP_NATIVE','MCP_CHILD','MCP_ERR')
   if ($RemindersOnly) { $cases = @('SIDEBAR','REMINDERS','NO_REMINDERS') }
@@ -70,7 +72,7 @@ try {
       if ($tag -like 'HEPHAESTUS_*') { $role = 'hephaestus' }
       if ($tag -eq 'MCP_NATIVE') { $role = 'off' }
       $message = if ($tag -eq 'GOAL_GET' -or $tag -eq 'AUTO_OFF') { "ulw OMO_TEST_$tag" } else { "OMO_TEST_$tag" }
-      if ($tag -in @('DISABLED_KEYWORD','DISABLED_HOOK','EXPANSION_FILTER')) { $message = "ulw OMO_TEST_$tag" }
+      if ($tag -in @('DISABLED_KEYWORD','DISABLED_HOOK','EXPANSION_FILTER','EXPANSION_EMPTY')) { $message = "ulw OMO_TEST_$tag" }
       if ($tag -eq 'SIDEBAR') { $message = 'OMO_TEST_SIDEBAR 左侧插件隐藏后重启为什么重新显示？用 debugging 和 review-work 核对。' }
       if ($tag -eq 'POLICY_SIMPLE') { $message = 'OMO_TEST_POLICY_SIMPLE 解释一下这个函数。' }
       if ($tag -eq 'GOAL_CREATE') { $message = 'OMO_TEST_GOAL_CREATE 请创建 Goal 并验证结果。' }
@@ -125,6 +127,7 @@ try {
         if ($tag -eq 'DISABLED_KEYWORD') { '    disabledKeywords: [ultrawork]' }
         if ($tag -eq 'DISABLED_HOOK') { '    disabledHooks: [keyword-detector]' }
         if ($tag -eq 'EXPANSION_FILTER') { '    enabledExpansions: [team]' }
+        if ($tag -eq 'EXPANSION_EMPTY') { '    enabledExpansions: []' }
         '    roles:'
         if ($tag -eq 'WRITER_CUSTOM') { '      writer: {prompt: OMO_CUSTOM_AUTHOR, model: {provider: omo-fixture, model: omo-think, reasoningEffort: low}}' }
         if ($tag -eq 'HEPHAESTUS_BLOCKED') { '      hephaestus: {allowNonGptModel: false}' }

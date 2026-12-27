@@ -61,7 +61,7 @@ test("research delegation separates evidence from writing and keeps short tasks 
   assert.match(policy, /source references.*session_id/);
   assert.doesNotMatch(delegationPolicy(catalog, false), /category="writing"/);
   const ulw = ulwDirective(defaults, "research", { limit: 3, running: 0 });
-  assert.match(ulw, /evidence in the first batch.*category="writing"/);
+  assert.match(ulw, /evidence before drafting.*category="writing"/);
   const writing = upstream.categoryPrompt("writing");
   assert.match(writing, /write or edit it directly/);
   assert.match(writing, /Return only the actual path/);

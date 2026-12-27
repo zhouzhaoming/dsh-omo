@@ -78,6 +78,10 @@ export class Efficiency {
   private restores = 0;
   private removed = 0;
   private waited = 0;
+  private reconciliations = 0;
+  reconciled() {
+    this.reconciliations++;
+  }
   private waiting?: number;
   private calls = 0;
   waitingForChild(start: boolean) {
@@ -254,7 +258,10 @@ export class Efficiency {
           this.waited +
             (this.waiting === undefined ? 0 : Math.max(0, now - this.waiting)),
         ) +
-        (slowest ? "，最慢分支 " + slowest.label : ""),
+        (slowest ? "，最慢分支 " + slowest.label : "") +
+        "，续接通知补核 " +
+        this.reconciliations +
+        " 次",
       ...lanes.map(
         ([id, l]) =>
           l.label +

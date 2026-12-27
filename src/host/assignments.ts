@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { type WorkspaceFS } from "./files.ts";
 import { paths } from "./permissions.ts";
 import { Delivery, networkAccess, type Worker } from "./delivery.ts";
+import { assignmentKey, type InputRef, type Selection } from "./handoffs.ts";
 
 type Fs = Pick<WorkspaceFS, "resolve" | "contains"> &
   Partial<Pick<WorkspaceFS, "stat">>;
@@ -27,6 +28,7 @@ type Assignment = Claim &
     offline: boolean;
     recovery?: boolean;
     fingerprint?: string;
+    selection?: Selection;
   };
 type RunEvent = {
   id: string;
@@ -121,15 +123,39 @@ export class Assignments {
   }
   begin(id: string, text: string, scopeKey = "") {
     const request = new Delivery(text, this.requests.get(id), scopeKey);
+    this.requests.get(id)?.close();
     this.requests.set(id, request);
     return request;
   }
   clear(id: string) {
+    this.requests.get(id)?.close();
     this.requests.delete(id);
     this.previous.delete(id);
   }
   current(id: string) {
     return this.requests.get(id) ?? this.active.get(id)?.request;
+  }
+  owned(id: string) {
+    return this.requests.get(id);
+  }
+  inspecting(id: string) {
+    return (
+      !!this.current(id)?.limits.inspection ||
+      !!this.active.get(id)?.request?.limits.inspection
+    );
+  }
+  localFilesOnly(id: string) {
+    const active = this.active.get(id);
+    const request = active?.request ?? this.current(id);
+    return !!(
+      request?.limits.documents &&
+      request.limits.inspection &&
+      (active?.offline || request.intent.offlineOnly)
+    );
+  }
+  close() {
+    for (const request of this.requests.values()) request.close();
+    this.requests.clear();
   }
   last(id: string) {
     return this.previous.get(id);
@@ -167,13 +193,20 @@ export class Assignments {
     cwd: string,
     parent: string,
     signal: AbortSignal,
-    items: (Scope & { prompt: string })[],
+    items: (Scope & {
+      prompt: string;
+      inputs?: InputRef[];
+      after?: number[];
+    })[],
   ) {
     const pending: Claim[] = [];
     const seen = new Set<string>();
     for (const task of items) {
-      const key = task.prompt.trim().replace(/\s+/g, " ");
-      if (seen.has(key)) throw Error("ULW 任务重复或为空，请按独立目标分工。");
+      const key = assignmentKey(task);
+      if (seen.has(key))
+        throw Error(
+          "ULW 任务重复或为空。整批尚未派发。顶层是第 1 项，parallel 从第 2 项开始。请按独立证据范围修正后一次提交。",
+        );
       seen.add(key);
       const entry = {
         owner: "pending:" + pending.length,
@@ -182,7 +215,9 @@ export class Assignments {
       };
       this.conflicts(fs, entry);
       if (pending.some((other) => collision(fs, entry, other)))
-        throw Error("并行任务写入范围或独占资源重叠，请合并或分阶段执行。");
+        throw Error(
+          "并行任务写入范围或独占资源重叠，整批尚未启动。顶层已是第一个任务。请将相同文件的修改合并给唯一负责人，保留其他独立任务。需要核对时可另派只读检查，独占资源分阶段使用。",
+        );
       pending.push(entry);
     }
   }
@@ -199,7 +234,13 @@ export class Assignments {
       recovery = false,
       deduplicate = true,
       skills = [],
-    }: { recovery?: boolean; deduplicate?: boolean; skills?: string[] } = {},
+      selection,
+    }: {
+      recovery?: boolean;
+      deduplicate?: boolean;
+      skills?: string[];
+      selection?: Selection;
+    } = {},
   ) {
     const request = this.current(parent);
     const resolved = await this.resolve(fs, cwd, signal, scope);
@@ -229,6 +270,8 @@ export class Assignments {
             prior.id,
         );
     }
+    if (this.inspecting(parent) && resolved.files.length)
+      throw Error("本轮用户要求只读，禁止分派写入范围。");
     if (readOnly && resolved.files.length)
       throw Error("只读子代理不能声明写入范围。");
     const root = this.root(parent);
@@ -257,12 +300,14 @@ export class Assignments {
       request,
       recovery,
       fingerprint,
+      selection,
       key,
       ...resolved,
       offline:
         !!request?.intent.offlineOnly || !!this.active.get(parent)?.offline,
       declared: scope.write_scopes !== undefined,
-      readOnly: readOnly || scope.write_scopes?.length === 0,
+      readOnly:
+        readOnly || scope.write_scopes?.length === 0 || this.inspecting(parent),
       started: false,
     };
     this.conflicts(fs, item);
@@ -274,6 +319,8 @@ export class Assignments {
     if (!a || a.started || a.parent !== event.parentSessionId) return false;
     a.started = true;
     a.runId = event.runId;
+    if (a.request && this.owned(a.parent) === a.request)
+      a.request.handoffs.start(a.id, a.selection);
     a.request?.start(a.id, a.role, a.category, a.recovery);
     return true;
   }
@@ -314,6 +361,27 @@ export class Assignments {
     const active = this.active.get(id);
     const request = this.current(id);
     const i = request?.intent;
+    if (
+      this.localFilesOnly(id) &&
+      /^(?:web_fetch|webfetch|web_search|session_read|session_search|session_list)$/.test(
+        name,
+      )
+    )
+      return "仅允许读取本工作区的离线文档。请使用已授权的原生 Office 文档工具，无法提取时请报告缺口。";
+    if (active?.selection && active.request?.lifetime.signal.aborted)
+      return "本次成果交接的请求已结束，请停止使用先前的材料。";
+    if (active?.request?.handoffs.stale(id))
+      return "上游成果已更新。请停止使用旧版资料，向主代理报告需要重新核对的范围。";
+    if (
+      active &&
+      (active.selection?.sources.length || request?.handoffs.received(id)) &&
+      (networkAccess(name, args) ||
+        name === "subagent" ||
+        name === "team_create" ||
+        (name === "send_message" &&
+          !["lead", active.parent].includes(String(args.agent))))
+    )
+      return "已接收定向成果。请仅本地使用或向直属主代理报告，需要公开检索时由主代理单独派发。";
     // A correction can consume existing context only, for this activation.
     if (active?.recovery)
       return "仅补交已有成果。请直接返回已核实的结论与出处，缺少证据时说明限制，不要调用工具。";
@@ -344,14 +412,29 @@ export class Assignments {
     )
       return "自动整理只允许使用文件工具新建目标文档。遇到现有文件时请保留原文件并向主代理报告。";
     if (
-      active?.readOnly &&
+      active &&
+      opaque.test(name) &&
+      !confinedShell &&
+      active.files.length &&
+      Array.from(this.others(active.root, id)).some(
+        (other) => other.files.length,
+      )
+    )
+      return "多个写入负责人正在并行工作。命令无法限定写入范围。请用文件工具改动并回读本人文件，结束后由主代理统一验收，勿重试命令。";
+    if (
+      (active?.readOnly || this.inspecting(id)) &&
       (changes.test(name) || (opaque.test(name) && !confinedShell))
     )
-      return "该子任务仅允许只读操作。";
+      return "本次任务只读。请使用已授权的读取或文档工具。若验收命令被拒，报告给主代理，在并行写入结束后统一执行，勿重试。";
   }
   // A child keeps its claimed targets until the host confirms subagent/end.
   // Short parent tool calls reserve only their execution window.
   async enter(fs: Fs, cwd: string, id: string, exec: Call) {
+    if (
+      this.inspecting(id) &&
+      (changes.test(exec.name) || opaque.test(exec.name))
+    )
+      throw Error("本轮请求只读，禁止写入或未隔离的命令。");
     const shell = opaque.test(exec.name);
     if (!shell && !changes.test(exec.name)) return;
     if (!this.active.size) return;

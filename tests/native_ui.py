@@ -58,9 +58,14 @@ def mode(p,role):
     expect(s).to_have_value(role)
 
 def settings(p,tab='智能体模型'):
-    txt(p,'OMO').click()
-    p.get_by_role("tab",name=tab).click()
-    p.wait_for_timeout(450)
+    panel = p.locator(".omo-page")
+    if not panel.is_visible():
+        # Wait for DSH to finish restoring the conversation before navigation.
+        expect(p.locator(".omo-composer").first).to_be_enabled(timeout=15000)
+        txt(p,'OMO').click()
+    target = panel.get_by_role("tab",name=tab,exact=True)
+    target.click()
+    expect(target).to_have_attribute("aria-selected", "true")
 
 @contextmanager
 def opened():

@@ -32,11 +32,11 @@ const goalsOnly = process.argv.includes("--goals");
 const writingOnly = process.argv.includes("--writing");
 assert.equal(
   rows.length,
-  writingOnly ? 12 : goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 23 : 47,
+  writingOnly ? 12 : goalsOnly ? 7 : remindersOnly ? 3 : extraOnly ? 24 : 49,
 );
 assert.equal(
   children.length,
-  writingOnly ? 8 : goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 7 : 11,
+  writingOnly ? 8 : goalsOnly ? 6 : remindersOnly ? 0 : extraOnly ? 8 : 12,
 );
 const mcp = [
   "mcp__websearch__web_search_exa",
@@ -81,6 +81,7 @@ const expected = {
   ROLE_CATEGORY: "subagent",
   BUDGET: "subagent",
   ROTATE: "subagent,subagent",
+  DUPLICATE: "subagent,!subagent",
   EMPTY: "subagent",
   PROJECT: "read,read",
   JOB_OUTPUT: "pwsh,job_list,job_output",
@@ -195,11 +196,12 @@ for (const l of rows) {
     [
       "AUTO_OFF",
       "EXPANSION_FILTER",
+      "EXPANSION_EMPTY",
       "DISABLED_HOOK",
       "DISABLED_KEYWORD",
     ].includes(tag)
   )
-    assert.ok(!sys.includes("ULTRAWORK MODE ENABLED"), tag);
+    assert.doesNotMatch(sys + notices, /ULTRAWORK MODE ENABLED|ULW · This user turn only/, tag);
   if (tag === "MODEL_CHAIN") assert.equal(headers[0].reasoningEffort, "high");
   if (tag === "EDIT_ERROR")
     assert.match(body, /EDIT ERROR - IMMEDIATE ACTION REQUIRED/);
@@ -298,6 +300,7 @@ for (const l of rows) {
       "ROLE_CATEGORY",
       "BUDGET",
       "ROTATE",
+      "DUPLICATE",
       "IMAGE",
       "MCP_CHILD",
       "EMPTY",
@@ -310,6 +313,8 @@ for (const l of rows) {
     }
     const child = owned[0];
     if (tag === "EMPTY") assert.match(body, /Task Empty Response Warning/);
+    if (tag === "DUPLICATE")
+      assert.ok(answers[1].content[0].text.includes("session_id=" + child[0].id));
     if (tag === "ROTATE")
       assert.deepEqual(
         owned
@@ -326,11 +331,13 @@ for (const l of rows) {
         JSON.stringify(responses(child)).match(/OMO_MCP_OK/g)?.length,
         5,
       );
+      // Research roles can load skills and run guarded read-only commands.
+      assert.ok(sent(child).includes("skill") && sent(child).includes("pwsh"));
       assert.ok(
         !sent(child).some((t) =>
           [
             "mcp__lsp__lsp_rename",
-            "pwsh",
+            "apply_patch",
             "write",
             "edit",
             "subagent",

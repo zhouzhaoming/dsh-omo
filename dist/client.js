@@ -1795,7 +1795,8 @@ Check the saved document, required sections and citations. Return only the actua
   function ModelField({
     catalog,
     value,
-    onChange
+    onChange,
+    disabled = false
   }) {
     const groups = catalog.groups ?? [];
     const current = groups.find((g) => g.id === value?.provider)?.models.find((m) => m.id === value?.model);
@@ -1805,6 +1806,7 @@ Check the saved document, required sections and citations. Return only the actua
         "select",
         {
           "aria-label": "\u6A21\u578B",
+          disabled,
           className: "omo-select",
           value: key,
           onChange: (e) => {
@@ -1833,6 +1835,7 @@ Check the saved document, required sections and citations. Return only the actua
         "select",
         {
           "aria-label": "\u63A8\u7406\u7B49\u7EA7",
+          disabled,
           className: "omo-select",
           value: value.reasoningEffort ?? "",
           onChange: (e) => onChange({
@@ -1887,7 +1890,9 @@ Check the saved document, required sections and citations. Return only the actua
       );
       const row2 = view.namespaces.find((item) => item.ns === "dsh-omo");
       if (!row2) throw Error("\u672A\u627E\u5230 OMO \u7684 DSH \u539F\u751F\u914D\u7F6E\u6761\u76EE");
-      setDescriptor({ ...row2, value: { ...blank, ...row2.value } });
+      setDescriptor(
+        (current) => current && current.revision > row2.revision ? current : { ...row2, value: { ...blank, ...row2.value } }
+      );
       return row2;
     }, [ctx]);
     React4.useEffect(() => {
@@ -2044,6 +2049,7 @@ Check the saved document, required sections and citations. Return only the actua
               {
                 catalog,
                 value: item?.model,
+                disabled: busy,
                 onChange: (m) => changeModel(kind, id, m)
               }
             ),
@@ -2348,6 +2354,7 @@ Check the saved document, required sections and citations. Return only the actua
                         {
                           catalog,
                           value: editor.draft.model,
+                          disabled: busy,
                           onChange: (model) => {
                             const { kind, id, draft, creating } = editor;
                             const prompt = !creating && draft.prompt === editorPrompt.source ? defaultsFor(s, kind, id, { ...draft, model }).source : draft.prompt;
@@ -2552,7 +2559,7 @@ Check the saved document, required sections and citations. Return only the actua
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "omo-setting", children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: "\u81EA\u52A8\u5DE5\u4F5C\u6A21\u5F0F" }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "omo-muted", children: "\u65B0 OMO \u4F1A\u8BDD\u9ED8\u8BA4\u542F\u7528 Ultrawork\u3002\u6309\u4EFB\u52A1\u5E76\u884C\u5206\u5DE5\uFF0C\u81F3\u5C11\u542F\u52A8\u4E24\u4E2A\u539F\u751F\u5B50\u4EE3\u7406\uFF0C\u5206\u522B\u8BA1\u5165\u6A21\u578B\u7528\u91CF\u3002" })
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "omo-muted", children: "\u65B0 OMO \u4F1A\u8BDD\u9ED8\u8BA4\u542F\u7528 Ultrawork\u3002\u5F3A\u70C8\u5EFA\u8BAE\u4F18\u5148\u4F7F\u7528 DSH \u539F\u751F\u5B50\u4EE3\u7406\uFF0C\u6309\u4EFB\u52A1\u9700\u8981\u5206\u5DE5\uFF0C\u72EC\u7ACB\u5DE5\u4F5C\u5C3D\u91CF\u5E76\u884C\u3002\u7B80\u5355\u4EFB\u52A1\u53EF\u76F4\u63A5\u5B8C\u6210\uFF0C\u5B50\u4EE3\u7406\u5206\u522B\u8BA1\u5165\u6A21\u578B\u7528\u91CF\u3002" })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "input",

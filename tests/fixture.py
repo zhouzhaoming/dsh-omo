@@ -145,7 +145,7 @@ class Endpoint(BaseHTTPRequestHandler):
         text = '\n'.join(str(m.get('content','')) for m in users)
         request = re.findall(r'OMO_TEST_[A-Z0-9_]+', text)
         tag = request[-1] if request else None
-        specialist=re.search(r'ULW read-only assignment: (explore|oracle|metis|librarian)',text)
+        specialist=re.search(r'Fixture owner: (explore|oracle|metis|librarian)',text)
         if specialist:
             if tag=="OMO_TEST_ULW_FAILED" and specialist[1]=="oracle":
                 self.send_error(400,"Test child error")
@@ -158,6 +158,12 @@ class Endpoint(BaseHTTPRequestHandler):
         trigger_index = max((i for i,m in enumerate(messages) if m.get('role')=='user' and tag and tag in body_text(m)),default=-1)
         invoked = any(m.get('role')=='assistant' and m.get('tool_calls') for m in messages[trigger_index+1:])
         calls = [c.get('function',{}).get('name') for m in messages[trigger_index+1:] for c in m.get('tool_calls',[])]
+        # Native DSH may append a handoff notice after a child result. Read
+        # only tool receipts in this turn, never a session id in user text.
+        receipts = [body_text(m) for m in messages[trigger_index+1:] if m.get("role")=="tool"]
+        def continuation_id(receipt):
+            ids = re.findall(r'to continue: subagent\(session_id="([a-f0-9-]{36})"', receipt)
+            return ids[-1] if ids else None
         summary = 'CONTEXT CHECKPOINT COMPACTION' in body_text(last)
         checkpoint = '<compacted-summary>' in text
         if tag in ('OMO_TEST_PRESSURE','OMO_TEST_PRESSURE_OFF','OMO_TEST_OVERFLOW') and not summary:
@@ -379,12 +385,12 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 tool=child("oracle","NATIVE_CHOICE")
         if tag in ('OMO_TEST_BREAK_REPEAT','OMO_TEST_BREAK_DISABLED','OMO_TEST_BREAK_TOTAL') and not invoked and 'subagent' in tools:
             tool=child('explore','CIRCUIT_'+tag.split('_')[-1])
-        if tag=='OMO_TEST_BREAK_REPEAT' and calls==['subagent'] and 'aborted' in tool_answer:
+        if tag=='OMO_TEST_BREAK_REPEAT' and calls==['subagent'] and receipts and 'aborted' in receipts[-1]:
             tool=child('oracle','AFTER_CIRCUIT')
-        if tag=='OMO_TEST_BREAK_REPEAT' and calls==['subagent','subagent'] and 'completed' in tool_answer:
-            ids=re.findall(r'session_id: ([a-f0-9-]{36})',str(messages))
-            if ids:
-                tool=('subagent',dict(session_id=ids[0],prompt='OMO_TEST_AFTER_RECOVERY',description='Continue after circuit breaker',run_in_background=False))
+        if tag=='OMO_TEST_BREAK_REPEAT' and calls==['subagent','subagent'] and len(receipts)==2 and 'completed' in receipts[-1]:
+            resume=continuation_id(receipts[0])
+            if resume:
+                tool=('subagent',dict(session_id=resume,prompt='OMO_TEST_AFTER_RECOVERY',description='Continue after circuit breaker',run_in_background=False))
         if tag in ('OMO_TEST_CIRCUIT_REPEAT','OMO_TEST_CIRCUIT_DISABLED','OMO_TEST_CIRCUIT_TOTAL') and len(calls)<(12 if tag.endswith('TOTAL') else 7):
             tool=('glob',{'pattern':str(len(calls))+'*.txt' if tag.endswith('TOTAL') else '*.txt'})
         if tag in ('OMO_TEST_SHELL_READ','OMO_TEST_SHELL_OFF') and not invoked and 'pwsh' in tools:
@@ -486,18 +492,81 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
             elif len(calls)<8 and calls.count('read')<4 and any(m[0] not in calls for m in lookups):
                 time.sleep(1.1)
                 tool=('read',dict(file_path='public-check.txt'))
+        if tag=='OMO_TEST_CHECK_RESUME' and not calls and 'pwsh' in tools:
+            tool=('pwsh',dict(command="Write-Output QA_TOOL_RESTORED",description="Verify tool permissions on fresh input"))
+        # The model chooses whether and how to delegate. Empty, disabled,
+        # auto and direct-answer cases must never create backup workers.
+        if tag and tag.startswith("OMO_TEST_ULW_") and not calls and not specialist and 'subagent' in tools:
+            case=tag.removeprefix("OMO_TEST_ULW_")
+            planned={
+                'PAIR':['explore','oracle'], 'ONLINE':['librarian'], 'MIRROR':['librarian','oracle'],
+                'NEGATIVE':['explore'], 'SERIAL':['explore','oracle'], 'FEW':['explore'],
+                'MODELS':['explore','oracle'], 'FAILED':['explore','oracle'],
+                'BACKUP':['metis'], 'DOUBLE':['explore'], 'AGAIN':['metis'],
+            }.get(case,[])
+            if planned:
+                jobs=[dict(subagent_type=role,description='Review '+role,prompt=tag+' Fixture owner: '+role) for role in planned]
+                if len(jobs)>1: jobs[0]['parallel']=jobs[1:]
+                tool=('subagent',jobs[0])
+        if tag=='OMO_TEST_WAVE_LENGTH' and 'pwsh' in tools and len(calls)<5:
+            draft='逐项核对事实并标明证据和待核实的问题。' * 4
+            tool=('pwsh',dict(command="$s = '"+draft+"'\n$s.Length\n"+str(len(calls)),description="Check draft length"))
+        if tag=='OMO_TEST_WAVE_OFFICE' and not calls and 'write' in tools:
+            tool=('write',dict(file_path='forbidden.py',content='print(42)'))
+        if tag=='OMO_TEST_WAVE_ECHO' and not calls and 'subagent' in tools:
+            letter=dict(subagent_type='explore',description='Letter',prompt='OMO_TEST_LANE_ECHO schedule.docx',write_scopes=[])
+            sheet=dict(subagent_type='explore',description='Inventory',prompt='OMO_TEST_LANE_ECHO stock.xlsx',write_scopes=[])
+            tool=('subagent',dict(**letter,parallel=[sheet,dict(letter,prompt=letter["prompt"]+"。只读，不得改文件。")]))
+        if tag=='OMO_TEST_WAVE_PARTITION' and not calls and 'subagent' in tools:
+            jobs=[dict(description='source '+k,subagent_type='explore',prompt='OMO_TEST_LANE_PARTITION '+k) for k in 'ABCD']
+            tool=('subagent',dict(**jobs[0],parallel=jobs[1:]))
         if tag in ('OMO_TEST_WAVE_SINGLE','OMO_TEST_WAVE_ASYNC','OMO_TEST_WAVE_STILL') and not calls:
             tool=('subagent',dict(subagent_type='explore',description='Verify first response',prompt=tag.replace('_WAVE_', '_LANE_'),run_in_background=tag.endswith('_ASYNC')))
         if tag=='OMO_TEST_LANE_FOLD' and not calls:
             tool=('grep',{'path':'long-lines.jsonl','pattern':'"title":'})
         if tag=='OMO_TEST_WAVE_ASYNC' and calls==['subagent']:
             tool=('pwsh',dict(command='Start-Sleep -Seconds 2',description='Wait for synthetic background result'))
+        if tag=='OMO_TEST_WAVE_SHARE':
+            if not calls:
+                jobs=[dict(description='public topic '+n,subagent_type='librarian',prompt='OMO_TEST_EVIDENCE_'+n) for n in '1234']
+                tool=('subagent',dict(**jobs[0],parallel=jobs[1:]))
+            if calls==['subagent']:
+                refs=list(dict.fromkeys(re.findall(r'R[a-f0-9]{11}-[1-9]\d?',str(messages))))
+                if len(refs)==4:
+                    tool=('subagent',dict(description='Compose report',category='writing',prompt='OMO_TEST_SHARED_AUTHOR',
+                        inputs=[dict(ref=r,revision=1,items=['A2']) for r in refs],write_scopes=['share.md']))
+        if tag=='OMO_TEST_WAVE_REVISION':
+            outputs='\n'.join(body_text(m) for m in messages if m.get('role')=='tool')
+            ids=list(dict.fromkeys(re.findall(r'session_id: ([a-f0-9-]{36})',outputs)))
+            refs=list(dict.fromkeys(re.findall(r'R[a-f0-9]{11}-[1-9]\d?',outputs)))
+            if not calls:
+                tool=child('explore','CONTRACT_FIRST')
+            elif len(calls)==1 and refs:
+                tool=('subagent',dict(category='quick',prompt='OMO_TEST_CONTRACT_CLIENT',description='Check client',
+                    inputs=[dict(ref=refs[0],revision=1)]))
+            elif len(calls)==2 and ids:
+                # A continuation already has its owner and label. Actual
+                # desktop callers frequently send just session_id + prompt.
+                tool=('subagent',dict(session_id=ids[0],prompt='OMO_TEST_CONTRACT_SECOND'))
+            elif len(calls)==3 and len(refs)>1:
+                tool=('subagent',dict(subagent_type='oracle',prompt='OMO_TEST_CONTRACT_STALE',description='Reject old check',
+                    inputs=[dict(ref=refs[1],revision=1)]))
+            elif len(calls)==4 and len(ids)>1 and refs:
+                tool=('subagent',dict(session_id=ids[1],prompt='OMO_TEST_CONTRACT_RECHECK',description='Check client again',
+                    inputs=[dict(ref=refs[0],revision=2)]))
+        if tag=='OMO_TEST_SHARED_AUTHOR':
+            if not calls:
+                links=re.findall(r'https://source\.example/[1-4]',text)
+                tool=('write',dict(file_path='share.md',content='# Research\n'+'\n'.join(sorted(set(links)))))
+            elif calls==['write']:
+                tool=('read',dict(file_path='share.md'))
         if tag == 'OMO_TEST_EMPTY_RESULT' and not invoked and 'read' in tools:
             tool=('read',{'file_path':'fixture-read.txt'})
         if tag == 'OMO_TEST_PROJECT' and len(calls)<2 and 'read' in tools:
             tool=('read',{'file_path':'src/host/fixture.ts'})
-        if tag=='OMO_TEST_ROTATE' and len(calls)<2 and 'subagent' in tools:
-            tool=child('oracle','ROLE_CHILD')
+        if tag in ('OMO_TEST_ROTATE','OMO_TEST_DUPLICATE') and len(calls)<2 and 'subagent' in tools:
+            scope = 'ROLE_API' if not calls or tag.endswith('_DUPLICATE') else 'ROLE_STORAGE'
+            tool=child('oracle',scope)
         if tag == 'OMO_TEST_SIDEBAR':
             steps = [('skill',{'name':name}) for name in ('debugging', 'review-work')]
             steps.extend(('read',{'file_path':p}) for p in ('src/config.ts','src/host/fixture.ts','fixture-read.txt','fixture-guard.txt'))
@@ -601,11 +670,6 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
             tool=('write',dict(file_path='must-not-exist.txt',content='unapproved'))
         if tag in ('OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH') and not calls and 'get_goal' in tools and '<goal_complete>' not in text:
             tool=('get_goal',{})
-        if tag=='OMO_TEST_REGISTRY_NATIVE' and calls==['get_goal','update_goal'] and any(
-            'ULW 需要至少两个不同的子会话' in body_text(m) for m in messages if m.get('role')=='tool'
-        ):
-            # Re-read after ULW blocks the premature completion and runs its specialists.
-            tool=('get_goal',{})
         if tag in ('OMO_TEST_GOAL_GET','OMO_TEST_POLICY_ULW','OMO_TEST_POLICY_DECLINE'):
             if not calls:
                 tool=child('explore','POLICY_CODE')
@@ -615,7 +679,11 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 tool=('get_goal',{}) if tag=='OMO_TEST_GOAL_GET' else ('create_goal',{'objective':'Check native Goal','max_goal_rounds':1})
         # Goal activation can append a system reminder after the last tool result.
         goal_answer = ''
-        if tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET','OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH'):
+        switch_goal = (tag in ('OMO_TEST_ULW_PAIR', 'OMO_TEST_ULW_AGAIN')
+                       and 'DSH Goal · Use the existing goal' in system and 'get_goal' in tools)
+        if switch_goal and calls == ['subagent']:
+            tool = ('get_goal', {})
+        if switch_goal or tag in ('OMO_TEST_GOAL_CREATE','OMO_TEST_GOAL_GET','OMO_TEST_REGISTRY_NATIVE','OMO_TEST_DSH_FINISH'):
             if calls[-1:]==['create_goal']:
                 tool=('get_goal',{})
             goal_answer = next((body_text(m) for m in reversed(messages) if m.get('role')=='tool'), '') if calls[-1:]==['get_goal'] else ''
@@ -708,9 +776,9 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 tool=("todo_read",{})
             if case in ("PLAN","NOTDD","REPLACE","DISABLE","ROLE","CUSTOM","SELF","RESUME") and not calls:
                 tool=("subagent",dict(subagent_type="plan",description="QA plan",prompt="OMO_TEST_PLANNING_"+case,run_in_background=False))
-            if case=="RESUME" and len(calls)==1:
-                child=re.search(r'session_id: ([a-f0-9-]{36})',tool_answer)
-                if child:tool=("subagent",dict(session_id=child[1],description="QA follow-up",prompt="OMO_TEST_PLANNING_FOLLOW",run_in_background=False))
+            if case=="RESUME" and len(calls)==1 and receipts:
+                resume=continuation_id(receipts[-1])
+                if resume:tool=("subagent",dict(session_id=resume,description="QA follow-up",prompt="OMO_TEST_PLANNING_FOLLOW",run_in_background=False))
         if tag=="OMO_TEST_PLANNING_PLAN" and not calls:
             tool=("write",dict(file_path="forbidden.ts",content="should not be written"))
         if tag and tag.startswith("OMO_TEST_ANALYSIS_") and not calls:
@@ -935,7 +1003,7 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                           'temperature':body.get('temperature'),
                           'image_input':any('image_url' in str(m.get('content')) for m in messages),
                           'image_sizes':image_sizes(messages) if tag and (tag=='OMO_TEST_LARGE_FRAME' or tag.startswith("OMO_TEST_EXTRACT_")) else [],
-                          'ulw_pair':"Two native ULW specialists have already run." in text,
+                          'ulw_answer':"ULW assignments already run:" in text,
                           'comment_custom':"QA-CUSTOM <comments" in text,
                           'visual_role':"QA_VISUAL_ROLE" in system,'visual_json':"VISUAL_SYNTHETIC_JSON" in text,
                           'visual_prompt':"Provide ONLY the extracted information that matches the goal." in text,
@@ -1017,6 +1085,11 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
         self.end_headers()
         base = {'id': 'chatcmpl-omo-fixture', 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': body.get('model', 'omo-fixture')}
         frames = [({'role': 'assistant', 'content': 'OMO_SMOKE'}, None), ({}, 'stop')]
+        if tag and re.fullmatch(r'OMO_TEST_EVIDENCE_[1-4]',tag):
+            evidence='## Excluded\nUNSELECTED_EVIDENCE_'+tag[-1]+'\n## Public\nClaim '+tag[-1]+' https://source.example/'+tag[-1]
+            frames=[({'role':'assistant','reasoning_content':'QA_PRIVATE_BLOCK'},None),({'content':evidence},None),({},'stop')]
+        if tag in ('OMO_TEST_CONTRACT_FIRST','OMO_TEST_CONTRACT_SECOND'):
+            frames=[({'role':'assistant','content':'src/schema.ts#v1 required' if tag.endswith('FIRST') else 'src/schema.ts#v2 nullable'},None),({},'stop')]
         if tag=='OMO_TEST_WRITER_EVIDENCE':
             frames=[({'role':'assistant','content':'QA_VERIFIED_FACT'},None),({},'stop')]
         if tag in ('OMO_TEST_WRITER_ALIAS','OMO_TEST_WRITER_DRAFT','OMO_TEST_DSH_WRITER_MENU') and calls==['write']:
@@ -1046,6 +1119,7 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                 "STACK":[("visual-engineering","client"),("deep","service"),("quick","contract")],
                 "SOURCES":[("explore","local material"),("librarian","public specs")],
                 "FOLD":[("explore","index"),("explore","coverage")],
+                "HISTORY":[("explore",k+"取材") for k in ("工作日志","OpenCode","Codex","DSH")],
                 "NEWS":[("librarian",k) for k in ("产品发布","开源论文","产业新闻","政策动态")],
                 "ARCH":[("explore","模块依赖"),("explore","测试缺口"),("oracle","架构决策"),("metis","验收条件")],
                 "SLOTS":[("explore","module"+str(i)) for i in range(5)],
@@ -1066,7 +1140,7 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                     if case=="STACK": args["write_scopes"]=[topic+".mjs"]
                     if case=="SOURCES": args["write_scopes"]=[]
                     frames.append(({"role":"assistant","tool_calls":[{"index":i,"id":"call_wave_"+str(i),"type":"function","function":{"name":"subagent","arguments":json.dumps(args)}}]},None))
-                if case in ("NEWS","SLOTS","MIX","STACK","SOURCES","CHAIN","PROMISE"):
+                if case in ("HISTORY","NEWS","SLOTS","MIX","STACK","SOURCES","CHAIN","PROMISE"):
                     assignments=[json.loads(frame[0]["tool_calls"][0]["function"]["arguments"]) for frame in frames]
                     for sibling in assignments[1:]:
                         sibling.pop("run_in_background")
@@ -1075,6 +1149,9 @@ assert.equal(render(()=>load(true,['ok'])),'ok');"""
                     frames=frames[:1]
                     frames[0][0]["tool_calls"][0]["function"]["arguments"]=json.dumps(assignments[0])
                 frames.append(({},"tool_calls"))
+        if tag=="OMO_TEST_WAVE_OWNER" and "The requested OMO child already ran" not in text:
+            answer="Verified source: entry.ts#start" if "prior read-only response was empty" in text else "复核完成，向 lead 回传结果："
+            frames=[({"role":"assistant","content":answer},None),({},"stop")]
         if tag and tag.startswith("OMO_TEST_LANE_"):
             time.sleep(3.25 if tag=="OMO_TEST_LANE_PROMISE" and "OMO_TEST_LANE_PROMISE local" in text else 0.65)
             if tag in ("OMO_TEST_LANE_SINGLE","OMO_TEST_LANE_ASYNC","OMO_TEST_LANE_STILL","OMO_TEST_LANE_BOTH") or (tag=="OMO_TEST_LANE_PROMISE" and "OMO_TEST_LANE_PROMISE fail" in text):

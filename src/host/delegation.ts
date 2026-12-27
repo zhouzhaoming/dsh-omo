@@ -108,6 +108,8 @@ export function delegationToolText(
       limit +
       ".",
     "Direct agents (subagent_type). Check for a specialist match before choosing a category.",
+    "Use one owner per independent source. With a shared directory, enumerate immediate entries once to map business labels to real paths. Put exact file or subfolder boundaries in prompts. A separate reviewer should receive selected evidence and check concrete discrepancies only. Reuse delivered Word/Excel conversions and request visual help only for still-unreadable material.",
+    'Batch layout: {subagent_type:"explore",description:"A",prompt:"inspect A",parallel:[{subagent_type:"explore",description:"B",prompt:"inspect B"}]}. The top-level job is index 0. Start parallel at job 1. For a new author supply category="writing" alone as the route. For a continuation supply only session_id as the route and explicitly attach current inputs for every still-required source.',
     ...agents,
     ...(groups.length
       ? [
@@ -116,6 +118,7 @@ export function delegationToolText(
         ]
       : ["No task categories are enabled."]),
     "Foreground parallel accepts new jobs. When only some evidence is required, use after:[0] on a sibling to start it after job 0, without waiting for unrelated jobs. Never share unrelated/private evidence or start a final writer before resolving its prerequisites.",
+    'For a later child or continuation, explicitly select only needed results with inputs:[{"ref":"<copy handoff.ref>","revision":1,"items":["A1","A3"]}]. Use actual revision. Sections follow ## headings in order, including any preamble. Omit items for all. Limit 24000 serialized characters. Pass conflicts with evidence, keep internal material out of web searches. Reuse these results before messaging or waking another agent.',
     "For incomplete work or follow-up questions, continue the same direct child with session_id and omit both routes and skills. Use a concise description and detailed instructions with the goal, scope, evidence and acceptance criteria.",
   ].join("\n");
 }

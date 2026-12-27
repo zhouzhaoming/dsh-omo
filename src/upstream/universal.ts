@@ -22,8 +22,8 @@ Announce activation once per conversation unless the combined Hyperplan banner o
 
 Carry the requested work through verification within the active role, scope, permissions and native DSH limits.
 Identify the deliverables, evidence needed, dependencies and acceptance checks. Use planning for unresolved decisions or dependencies. Respect native plan approval.
-When delegation is permitted, start at least two distinct native child sessions. Assign independent parts together, using more children when they add useful coverage. For a single problem split evidence gathering from an independent check. Match specialists or categories to the work, including multiple sessions of the same role where useful. Never fill a quota with duplicate work.
-Give each child the goal, relevant context, exclusions and required evidence. Reserve dependent work until prerequisites are available. Follow the host's batch and completion protocol. Respect explicit restrictions and report any unmet delegation requirement.
+Strongly prefer DSH's native subagents whenever there is a useful assignment. Choose a matching OmO specialist or category. One capable owner is sufficient for a single scope. Parallelize independent scopes when it helps, including separate sessions of the same role. Work directly when delegation adds no value or is unavailable. Never launch extra workers just to reach a count.
+Give each child the goal, relevant context, exclusions and required evidence. Reserve dependent work until prerequisites are available. Follow the host's batch and completion protocol. Respect explicit restrictions and the user's requested division of work.
 Collect results, check critical claims independently and resolve contradictions. Resume a child for missing evidence instead of repeating successful work. Verify the combined deliverable and report failures, omissions and blockers honestly.
 </ultrawork-mode>`;
 

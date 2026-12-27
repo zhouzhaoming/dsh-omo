@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { duplicateResults, signature } from "../src/host/pruning.ts";
+import { reuseNotice } from "../src/host/reuse.ts";
 const call = (id, name = "read", args = '{"file":"a"}') => ({
   type: "assistant/message",
   data: {
@@ -42,6 +43,17 @@ test("duplicate selection keeps the latest match and honors step windows", () =>
     [1, 3],
   );
   assert.deepEqual(candidates(events, { protectedTools: ["read"] }), []);
+});
+test("a reuse notice never replaces the last full read or skill instructions", () => {
+  for (const [name, notice] of [["read", reuseNotice.result], ["skill", reuseNotice.skill]]) {
+    const events = [call("1", name), result("1", "evidence"), call("2", name), result("2", notice)];
+    assert.deepEqual(candidates(events), [3]);
+    assert.deepEqual(candidates(events, { turnProtection: { turns: 1 } }), []);
+    assert.deepEqual(candidates(events.slice(2)), []);
+    assert.deepEqual(candidates([...events, call("3", name), result("3", "new evidence")]).sort(), [1,3]);
+    events[3].surfaceOp = { op: "replace" };
+    assert.deepEqual(candidates(events), []);
+  }
 });
 test("failures, images, user-requested protections and unmatched calls remain untouched", () => {
   for (const skip of [

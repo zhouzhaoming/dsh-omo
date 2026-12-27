@@ -28,9 +28,9 @@ for (const f of fs
       u.source?.kind === "dsh-omo" && u.source.summary === "OMO · 注释检查",
   );
   const custom = ["CUSTOM", "REPEAT"].includes(key);
-  assert.equal(warnings.length, custom || key === "DEFAULT" ? 1 : 0, key);
+  assert.equal(warnings.length, custom || key === "BUILTIN" ? 1 : 0, key);
   const content = warnings[0]?.content?.[0]?.text ?? "";
-  if (key === "DEFAULT") assert.match(content, /COMMENT\/DOCSTRING DETECTED/);
+  if (key === "BUILTIN") assert.match(content, /COMMENT\/DOCSTRING DETECTED/);
   if (custom) assert.match(content, /^QA-CUSTOM <comments/);
   if (warnings.length)
     assert.ok(
@@ -65,6 +65,7 @@ assert.deepEqual(
   [
     "CUSTOM",
     "DEFAULT",
+    "BUILTIN",
     "UNCHANGED",
     "REPEAT",
     "CLEAN",
@@ -79,4 +80,4 @@ fs.writeFileSync(
   join(home, "comments.json"),
   JSON.stringify(results, null, 2) + "\n",
 );
-console.log("Verified 10 DSH edit scenarios using the 0.8.0 comment checker");
+console.log("Verified 11 DSH edit scenarios including default off and enabled comment checks");

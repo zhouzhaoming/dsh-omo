@@ -1,0 +1,1987 @@
+{
+  "schema": 1,
+  "date": "2026-12-27",
+  "platform": "Windows 11",
+  "dsh": "0.3.0-rc.5",
+  "package": "dsh-omo@0.8.14",
+  "sha256": "c021c46271e76598346daa65e58653d6d8d9d4d05198d15f55b5d748b02ac178",
+  "verifiedPackageFiles": 21,
+  "upstream": {
+    "omo": "47bb0e9d769837029f81b6f54f094d7c3ff85bdd",
+    "core": "d9d2a836bc4050445c5ad512d3962f0e38047297",
+    "portable": {
+      "files": 31,
+      "pass": 379
+    },
+    "probe": {
+      "files": 38,
+      "pass": 405,
+      "individualFailures": 27,
+      "unexecuted": 38,
+      "bunFailureRecords": 28,
+      "exit": 1
+    },
+    "results": [
+      {
+        "file": "agents/builtin-agents/resolve-file-uri.test.ts",
+        "expected": 11,
+        "status": "fail",
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      {
+        "file": "agents/dynamic-agent-prompt-builder.test.ts",
+        "expected": 5,
+        "status": "pass",
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "agents/env-context.test.ts",
+        "expected": 3,
+        "status": "pass",
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "agents/metis.test.ts",
+        "expected": 7,
+        "status": "pass",
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "agents/momus.test.ts",
+        "expected": 7,
+        "status": "pass",
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "agents/multimodal-looker.test.ts",
+        "expected": 2,
+        "status": "pass",
+        "pass": 2,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "agents/native-model-prompt.test.ts",
+        "expected": 8,
+        "status": "build-error",
+        "pass": null,
+        "fail": null,
+        "skip": null
+      },
+      {
+        "file": "agents/oracle.test.ts",
+        "expected": 3,
+        "status": "pass",
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "agents/refusal-rule.test.ts",
+        "expected": 11,
+        "status": "build-error",
+        "pass": null,
+        "fail": null,
+        "skip": null
+      },
+      {
+        "file": "agents/types.test.ts",
+        "expected": 29,
+        "status": "pass",
+        "pass": 29,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/background-agent/loop-detector.test.ts",
+        "expected": 20,
+        "status": "pass",
+        "pass": 20,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/background-agent/session-existence.test.ts",
+        "expected": 2,
+        "status": "build-error",
+        "pass": null,
+        "fail": null,
+        "skip": null
+      },
+      {
+        "file": "features/background-agent/session-status-classifier.test.ts",
+        "expected": 11,
+        "status": "fail",
+        "pass": 9,
+        "fail": 2,
+        "skip": 0
+      },
+      {
+        "file": "features/background-agent/task-history.test.ts",
+        "expected": 15,
+        "status": "pass",
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/background-agent/task-poller.test.ts",
+        "expected": 42,
+        "status": "fail",
+        "pass": 17,
+        "fail": 25,
+        "skip": 0
+      },
+      {
+        "file": "features/monitor/batcher.test.ts",
+        "expected": 5,
+        "status": "pass",
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/monitor/envelope.test.ts",
+        "expected": 6,
+        "status": "pass",
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/monitor/filter.test.ts",
+        "expected": 12,
+        "status": "pass",
+        "pass": 12,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/monitor/line-stream.test.ts",
+        "expected": 6,
+        "status": "pass",
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "features/monitor/ring-buffer.test.ts",
+        "expected": 6,
+        "status": "pass",
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "hooks/agent-usage-reminder/constants.test.ts",
+        "expected": 1,
+        "status": "pass",
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "hooks/anthropic-context-window-limit-recovery/parser.test.ts",
+        "expected": 11,
+        "status": "pass",
+        "pass": 11,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "hooks/team-mode-status-injector/hook.test.ts",
+        "expected": 6,
+        "status": "build-error",
+        "pass": null,
+        "fail": null,
+        "skip": null
+      },
+      {
+        "file": "hooks/think-mode/switcher.test.ts",
+        "expected": 23,
+        "status": "pass",
+        "pass": 23,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/agent-display-names.test.ts",
+        "expected": 34,
+        "status": "pass",
+        "pass": 34,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/internal-initiator-marker.test.ts",
+        "expected": 22,
+        "status": "pass",
+        "pass": 22,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/logger.test.ts",
+        "expected": 7,
+        "status": "pass",
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/merge-categories.test.ts",
+        "expected": 6,
+        "status": "pass",
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/permission-compat.test.ts",
+        "expected": 12,
+        "status": "pass",
+        "pass": 12,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/plugin-identity.test.ts",
+        "expected": 7,
+        "status": "pass",
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/shell-env.test.ts",
+        "expected": 51,
+        "status": "pass",
+        "pass": 51,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/system-directive.test.ts",
+        "expected": 26,
+        "status": "pass",
+        "pass": 26,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "shared/truncate-description.test.ts",
+        "expected": 8,
+        "status": "pass",
+        "pass": 8,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "tools/delegate-task/openai-categories.test.ts",
+        "expected": 7,
+        "status": "pass",
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "tools/delegate-task/prompt-builder.test.ts",
+        "expected": 9,
+        "status": "pass",
+        "pass": 9,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "tools/delegate-task/token-limiter.test.ts",
+        "expected": 10,
+        "status": "pass",
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "tools/look-at/look-at-arguments.test.ts",
+        "expected": 12,
+        "status": "pass",
+        "pass": 12,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "file": "tools/look-at/mime-type-inference.test.ts",
+        "expected": 7,
+        "status": "pass",
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      }
+    ]
+  },
+  "units": {
+    "total": 322,
+    "passed": 322,
+    "includes": {
+      "omo": 46,
+      "core": 8,
+      "stops": 2,
+      "pruning": 1
+    }
+  },
+  "records": {
+    "passed": 79,
+    "total": 79
+  },
+  "suites": [
+    {
+      "name": "test:native",
+      "label": "安装、移除、重装，工具与读写权限",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 124.5
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 124.5
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 180.7,
+          "events": {
+            "homes": 1,
+            "roots": 49,
+            "children": 12,
+            "requests": 65,
+            "toolCalls": 84,
+            "toolResults": 84
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:goals",
+      "label": "Goal 创建、跳过与结束",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 27
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 27
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 32.9,
+          "events": {
+            "homes": 1,
+            "roots": 7,
+            "children": 6,
+            "requests": 13,
+            "toolCalls": 9,
+            "toolResults": 9
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:reminders",
+      "label": "工作提醒和重复注入",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 17.2
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 17.2
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 26.2,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 0,
+            "requests": 3,
+            "toolCalls": 14,
+            "toolResults": 14
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:writing",
+      "label": "写作委派、资料传递与交付",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 38.3
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 38.3
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 46.3,
+          "events": {
+            "homes": 1,
+            "roots": 12,
+            "children": 8,
+            "requests": 20,
+            "toolCalls": 15,
+            "toolResults": 15
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:lineage",
+      "label": "同级、孙级、续接与跨会话隔离",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 18.7
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 18.7
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 24.8,
+          "events": {
+            "homes": 1,
+            "roots": 2,
+            "children": 5,
+            "requests": 13,
+            "toolCalls": 10,
+            "toolResults": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:recovery",
+      "label": "派发前后异常与恢复",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 23.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 23.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 27.6,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 0,
+            "requests": 6,
+            "toolCalls": 2,
+            "toolResults": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:policies",
+      "label": "中断、恢复、调用与回执配对",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 62.6
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 75.3
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 99,
+          "events": {
+            "homes": 1,
+            "roots": 23,
+            "children": 4,
+            "requests": 33,
+            "toolCalls": 42,
+            "toolResults": 43
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:monitor",
+      "label": "监控事件、过滤与通知",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 48.6
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 106.4
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 122.7,
+          "events": {
+            "homes": 1,
+            "roots": 17,
+            "children": 0,
+            "requests": 17,
+            "toolCalls": 50,
+            "toolResults": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:routing",
+      "label": "主代理、子代理与路由回退",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 42.7
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 42.7
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 52.6,
+          "events": {
+            "homes": 1,
+            "roots": 12,
+            "children": 2,
+            "requests": 21,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:catalog",
+      "label": "主子代理工具目录隔离",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 19.7
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 19.7
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 23.3,
+          "events": {
+            "homes": 1,
+            "roots": 5,
+            "children": 5,
+            "requests": 10,
+            "toolCalls": 5,
+            "toolResults": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:livepresets",
+      "label": "真实 Exa、Context7、grep.app 请求",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 40.9
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 33.8
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 1,
+          "seconds": 29,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 1,
+            "requests": 9,
+            "toolCalls": 7,
+            "toolResults": 7
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 24.6,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 1,
+            "requests": 8,
+            "toolCalls": 7,
+            "toolResults": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:search",
+      "label": "复用已有 Exa，鉴权失败和限流处理",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 24.6
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 24.6
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 29.9,
+          "events": {
+            "homes": 1,
+            "roots": 6,
+            "children": 4,
+            "requests": 16,
+            "toolCalls": 9,
+            "toolResults": 9
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:presets",
+      "label": "预设、LSP、Edge 本地页面与技能模板",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 41
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 35.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 50.8,
+          "events": {
+            "homes": 1,
+            "roots": 12,
+            "children": 1,
+            "requests": 16,
+            "toolCalls": 28,
+            "toolResults": 28
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:skillmcp",
+      "label": "技能中的 MCP 工具、资源和权限",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 77.8
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 77.8
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 97.3,
+          "events": {
+            "homes": 1,
+            "roots": 27,
+            "children": 2,
+            "requests": 30,
+            "toolCalls": 25,
+            "toolResults": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:modes",
+      "label": "模式、可见性、直接完成和恢复",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 29.3
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 29.3
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 38,
+          "events": {
+            "homes": 1,
+            "roots": 8,
+            "children": 3,
+            "requests": 13,
+            "toolCalls": 4,
+            "toolResults": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:orphan",
+      "label": "团队保留与失联主会话清理",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 30.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 30.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 37,
+          "events": {
+            "homes": 1,
+            "roots": 4,
+            "children": 4,
+            "requests": 12,
+            "toolCalls": 4,
+            "toolResults": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:teams",
+      "label": "团队生命周期、准入与原生收件箱",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 65.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 65.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 77.7,
+          "events": {
+            "homes": 1,
+            "roots": 17,
+            "children": 9,
+            "requests": 44,
+            "toolCalls": 54,
+            "toolResults": 54
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:skills",
+      "label": "技能注册、模型、角色与作用域",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 56.5
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 56.5
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 71.9,
+          "events": {
+            "homes": 1,
+            "roots": 20,
+            "children": 3,
+            "requests": 23,
+            "toolCalls": 12,
+            "toolResults": 12
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:inputs",
+      "label": "提问、命令环境、工具标识",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 50.7
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 186.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 192.6,
+          "events": {
+            "homes": 1,
+            "roots": 17,
+            "children": 0,
+            "requests": 17,
+            "toolCalls": 17,
+            "toolResults": 17
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:workflow",
+      "label": "任务板、待办、规划与续接",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 60.3
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 56
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 84.4,
+          "events": {
+            "homes": 1,
+            "roots": 24,
+            "children": 5,
+            "requests": 30,
+            "toolCalls": 31,
+            "toolResults": 31
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:gateway",
+      "label": "工具别名、访问权限、禁用配置",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 30.8
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 43
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 56.2,
+          "events": {
+            "homes": 1,
+            "roots": 13,
+            "children": 0,
+            "requests": 13,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:registry",
+      "label": "工具注册、数量上限和 Goal 生命周期",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 25.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 25.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 34.8,
+          "events": {
+            "homes": 1,
+            "roots": 9,
+            "children": 0,
+            "requests": 9,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:atlas",
+      "label": "Atlas 标题与提示词环境",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 28.6
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 28.6
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 36.4,
+          "events": {
+            "homes": 1,
+            "roots": 9,
+            "children": 3,
+            "requests": 15,
+            "toolCalls": 3,
+            "toolResults": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:adapters",
+      "label": "审查策略、宿主重定向与压缩后待办",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 61.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 61.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 79.6,
+          "events": {
+            "homes": 1,
+            "roots": 21,
+            "children": 0,
+            "requests": 26,
+            "toolCalls": 51,
+            "toolResults": 56
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:rules",
+      "label": "项目规则触发和重开去重",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 32.2
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 32.2
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 40.4,
+          "events": {
+            "homes": 1,
+            "roots": 9,
+            "children": 0,
+            "requests": 10,
+            "toolCalls": 11,
+            "toolResults": 11
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:hashline",
+      "label": "按行编辑、失效锚点及 Windows 换行",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 47.4
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 47.4
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 56.6,
+          "events": {
+            "homes": 1,
+            "roots": 14,
+            "children": 0,
+            "requests": 17,
+            "toolCalls": 30,
+            "toolResults": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:slash",
+      "label": "斜杠指令、排除项与技能委派",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 38.2
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 38.2
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 39.7,
+          "events": {
+            "homes": 1,
+            "roots": 14,
+            "children": 1,
+            "requests": 16,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:lifetime",
+      "label": "后台超时、取消、原生错误与恢复",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 148.7
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 142.8
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 105.8,
+          "events": {
+            "homes": 1,
+            "roots": 6,
+            "children": 8,
+            "requests": 17,
+            "toolCalls": 21,
+            "toolResults": 21
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:wave",
+      "label": "并行峰值、共享、限额与重复任务",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 91.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 140.3
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 170.5,
+          "events": {
+            "homes": 1,
+            "roots": 28,
+            "children": 57,
+            "requests": 99,
+            "toolCalls": 47,
+            "toolResults": 49
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:ulw",
+      "label": "ULW 按需分工、禁用及失败路径",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 60.5
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 60.5
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 78,
+          "events": {
+            "homes": 1,
+            "roots": 21,
+            "children": 16,
+            "requests": 39,
+            "toolCalls": 11,
+            "toolResults": 11
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:comments",
+      "label": "注释检查默认关闭和显式开启",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 29.6
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 25
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 42,
+          "events": {
+            "homes": 1,
+            "roots": 11,
+            "children": 0,
+            "requests": 11,
+            "toolCalls": 23,
+            "toolResults": 23
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:visual",
+      "label": "图片、PDF、混合输入与角色限制",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 56.3
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 56.3
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 81.3,
+          "events": {
+            "homes": 1,
+            "roots": 24,
+            "children": 7,
+            "requests": 33,
+            "toolCalls": 23,
+            "toolResults": 23
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:analysis",
+      "label": "分析任务的分工和证据",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 84.8
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 84.8
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 101.8,
+          "events": {
+            "homes": 1,
+            "roots": 12,
+            "children": 12,
+            "requests": 32,
+            "toolCalls": 40,
+            "toolResults": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:summaries",
+      "label": "上下文压缩、推理等级和隔离",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 28.8
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 28.8
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 39.8,
+          "events": {
+            "homes": 1,
+            "roots": 10,
+            "children": 1,
+            "requests": 24,
+            "toolCalls": 25,
+            "toolResults": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:metadata",
+      "label": "代理、分类、后台和续接元数据",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 16.9
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 16.9
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 24,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 2,
+            "requests": 9,
+            "toolCalls": 7,
+            "toolResults": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:board",
+      "label": "任务板、权限与并发修改冲突",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 32.1
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 32.1
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 47.6,
+          "events": {
+            "homes": 1,
+            "roots": 9,
+            "children": 1,
+            "requests": 13,
+            "toolCalls": 50,
+            "toolResults": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:reviews",
+      "label": "Momus 审查与工作区指令",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 21.6
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 21.6
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 27.8,
+          "events": {
+            "homes": 1,
+            "roots": 5,
+            "children": 4,
+            "requests": 11,
+            "toolCalls": 10,
+            "toolResults": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:pruning",
+      "label": "裁剪、重复结果、重开保留和费用",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 59.6
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 59.6
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 96,
+          "events": {
+            "homes": 1,
+            "roots": 28,
+            "children": 0,
+            "requests": 59,
+            "toolCalls": 56,
+            "toolResults": 99
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:supervision",
+      "label": "子任务超时与主代理交付保护",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 106.5
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 106.5
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 115.6,
+          "events": {
+            "homes": 1,
+            "roots": 8,
+            "children": 8,
+            "requests": 16,
+            "toolCalls": 8,
+            "toolResults": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:writer-ui",
+      "label": "@writer 模型选择与单次落盘",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 37.3
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 13.1
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 20.1,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 12.2,
+          "events": {
+            "homes": 1,
+            "roots": 1,
+            "children": 1,
+            "requests": 2,
+            "toolCalls": 1,
+            "toolResults": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:goal-switch",
+      "label": "自动 Goal 开关、手动创建与关闭 OMO",
+      "surface": "Web",
+      "baseline": {
+        "exit": 0,
+        "seconds": 21.5
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 21.5
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 25.2,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 0,
+            "requests": 3,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 19.4,
+          "events": {
+            "homes": 1,
+            "roots": 4,
+            "children": 0,
+            "requests": 4,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:primary",
+      "label": "主代理切换、模型和关闭 OMO",
+      "surface": "Web",
+      "baseline": {
+        "exit": 0,
+        "seconds": 19.2
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 19.2
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 0,
+          "seconds": 21.7,
+          "events": {
+            "homes": 1,
+            "roots": 1,
+            "children": 0,
+            "requests": 5,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 20.4,
+          "events": {
+            "homes": 1,
+            "roots": 1,
+            "children": 0,
+            "requests": 5,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:editor",
+      "label": "弹窗、删除、双语预览和推理等级",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 22.2
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 14.6
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 27.2,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 22,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:reconnect",
+      "label": "WebSocket 断线重连",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 23
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 23.9
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 30.2,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 25.3,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:templates",
+      "label": "新会话默认值和已有 Atlas 会话",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 26.8
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 28.3
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 34.4,
+          "events": {
+            "homes": 1,
+            "roots": 2,
+            "children": 1,
+            "requests": 3,
+            "toolCalls": 1,
+            "toolResults": 1
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 28.4,
+          "events": {
+            "homes": 1,
+            "roots": 3,
+            "children": 1,
+            "requests": 4,
+            "toolCalls": 1,
+            "toolResults": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "test:plan-goal",
+      "label": "规划、Goal 交接、保存竞态与冷启动",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 16.6
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 72.6
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 0,
+          "seconds": 95.2,
+          "events": {
+            "homes": 1,
+            "roots": 12,
+            "children": 4,
+            "requests": 31,
+            "toolCalls": 14,
+            "toolResults": 14
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 67.5,
+          "events": {
+            "homes": 1,
+            "roots": 12,
+            "children": 4,
+            "requests": 31,
+            "toolCalls": 14,
+            "toolResults": 14
+          }
+        }
+      ]
+    },
+    {
+      "name": "extra:services",
+      "label": "任务板服务与图片请求尺寸",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 0,
+        "seconds": 9.9
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 9.9
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 13,
+          "events": {
+            "homes": 1,
+            "roots": 2,
+            "children": 0,
+            "requests": 2,
+            "toolCalls": 13,
+            "toolResults": 13
+          }
+        }
+      ]
+    },
+    {
+      "name": "extra:extra",
+      "label": "补充原生冒烟场景（与 native 有重叠）",
+      "surface": "CLI",
+      "baseline": {
+        "exit": 1,
+        "seconds": 53.8
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 53.8
+      },
+      "version14": [
+        {
+          "run": "final",
+          "exit": 0,
+          "seconds": 93.6,
+          "events": {
+            "homes": 1,
+            "roots": 24,
+            "children": 8,
+            "requests": 34,
+            "toolCalls": 61,
+            "toolResults": 61
+          }
+        }
+      ]
+    },
+    {
+      "name": "extra:default",
+      "label": "默认配置下键盘保存和还原",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 22.5
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 14.8
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 16,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 15.6,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "extra:switch",
+      "label": "同一会话开、关、再开及子代理计数",
+      "surface": "Web",
+      "baseline": {
+        "exit": 1,
+        "seconds": 21.1
+      },
+      "adjusted": {
+        "exit": 1,
+        "seconds": 20
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 17.2,
+          "events": {
+            "homes": 1,
+            "roots": 1,
+            "children": 2,
+            "requests": 4,
+            "toolCalls": 3,
+            "toolResults": 3
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 15.8,
+          "events": {
+            "homes": 1,
+            "roots": 1,
+            "children": 3,
+            "requests": 6,
+            "toolCalls": 4,
+            "toolResults": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "extra:isolation",
+      "label": "MCP、LSP 与多会话隔离",
+      "surface": "Web",
+      "baseline": {
+        "exit": 0,
+        "seconds": 24.2
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 24.2
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 0,
+          "seconds": 26.4,
+          "events": {
+            "homes": 1,
+            "roots": 2,
+            "children": 0,
+            "requests": 6,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 24,
+          "events": {
+            "homes": 1,
+            "roots": 2,
+            "children": 0,
+            "requests": 6,
+            "toolCalls": 2,
+            "toolResults": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "extra:keyboard",
+      "label": "键盘选择、角色分组与关闭后重载",
+      "surface": "Web",
+      "baseline": {
+        "exit": 0,
+        "seconds": 12.6
+      },
+      "adjusted": {
+        "exit": 0,
+        "seconds": 12.6
+      },
+      "version14": [
+        {
+          "run": "fresh",
+          "exit": 1,
+          "seconds": 19.4,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        },
+        {
+          "run": "retry",
+          "exit": 0,
+          "seconds": 12.7,
+          "events": {
+            "homes": 1,
+            "roots": 0,
+            "children": 0,
+            "requests": 0,
+            "toolCalls": 0,
+            "toolResults": 0
+          }
+        }
+      ]
+    }
+  ],
+  "main": {
+    "total": 46,
+    "baseline": 28,
+    "adjusted": 37,
+    "first": 40,
+    "latest": 46,
+    "events": {
+      "roots": 546,
+      "children": 200,
+      "requests": 925,
+      "toolCalls": 862,
+      "toolResults": 927
+    }
+  },
+  "extras": {
+    "total": 6,
+    "baseline": 3,
+    "adjusted": 4,
+    "first": 3,
+    "latest": 6,
+    "events": {
+      "roots": 29,
+      "children": 11,
+      "requests": 48,
+      "toolCalls": 80,
+      "toolResults": 80
+    }
+  }
+}

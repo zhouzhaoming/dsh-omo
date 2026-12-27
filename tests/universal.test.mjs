@@ -64,7 +64,8 @@ test("ULW and combined Hyperplan keep their envelopes on switch and resume", () 
     const expected = detect(models[0]);
     for (const model of models) assert.deepEqual(detect(model), expected);
     const message = expected.find((e) => e.type.includes("ultrawork")).message;
-    assert.match(message, /at least two distinct native child sessions/);
+    assert.match(message, /Strongly prefer DSH.s native subagents/);
+    assert.doesNotMatch(message, /at least two|minimum of two/i);
     assert.equal(api.resumedExpansion(message, true), message);
     const old = message.replace(/<ultrawork-mode>[\s\S]*?<\/ultrawork-mode>/, "<ultrawork-mode>old preset</ultrawork-mode>");
     assert.equal(api.resumedExpansion(old, true), message);

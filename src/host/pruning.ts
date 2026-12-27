@@ -5,6 +5,7 @@ import type {
   ToolResultMessage,
 } from "@deepseek-ai/dsh-llm";
 import type { PruningSettings } from "../config.ts";
+import { reuseNotice } from "./reuse.ts";
 export const defaultProtectedTools = [
   "subagent",
   "todo_write",
@@ -44,6 +45,7 @@ interface Candidate {
   step: number;
   name: string;
   key: string;
+  reference?: boolean;
 }
 type Surface = {
   surface: { nodes: Iterable<number> };
@@ -76,12 +78,20 @@ export function duplicateResults(session: Surface, config: PruningSettings) {
       if (
         !call ||
         msg.isError ||
+        event.surfaceOp?.op === "replace" ||
         !msg.content.length ||
         msg.content.some((b: any) => b.type !== "text") ||
         msg.content.every((b: any) => !b.text.trim())
       )
         continue;
       const previous = latest.get(call.key);
+      // A short reuse receipt is not another copy. Only the receipt can be
+      // shortened here, and only while the full body is still on the surface.
+      if (msg.content.length === 1 && (msg.content[0].text === reuseNotice.result ||
+          msg.content[0].text === reuseNotice.skill)) {
+        if (previous) duplicates.push({ ...call, seq, reference: true });
+        continue;
+      }
       if (previous) duplicates.push(previous);
       latest.set(call.key, { ...call, seq });
     }
@@ -95,9 +105,11 @@ export function duplicateResults(session: Surface, config: PruningSettings) {
 function duplicateMarker(
   tool: string,
   notification: PruningSettings["notification"],
+  reference = false,
 ) {
   if (notification === "off") return "[…]";
   if (notification === "minimal") return "[Duplicate tool result pruned]";
+  if (reference) return "[Duplicate tool result pruned: " + tool + ". Reuse the full result above.]";
   return (
     "[Duplicate tool result pruned: " +
     tool +
@@ -147,9 +159,9 @@ export function pruneDuplicates(
   freezeMessage: typeof freeze,
 ) {
   let count = 0;
-  for (const { seq, name } of duplicateResults(session, config)) {
+  for (const { seq, name, reference } of duplicateResults(session, config)) {
     const original = session.deriveEventMessage(session.eventAt(seq));
-    const text = duplicateMarker(name, config.notification);
+    const text = duplicateMarker(name, config.notification, reference);
     if (
       original.content.reduce(
         (n, b) => n + (b.type === "text" ? b.text.length : 0),
