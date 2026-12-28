@@ -9,13 +9,15 @@ import {
   type Quality,
 } from "./child-result.ts";
 import { ReceiptEchoes } from "./reuse.ts";
+import { Collaboration } from "./collaboration.ts";
 import { Handoffs } from "./handoffs.ts";
 import { RequestLimits } from "./request-limits.ts";
 import { Efficiency } from "./efficiency.ts";
 import { Verification } from "./verification.ts";
 import { Diagnostics } from "./diagnostics.ts";
 import { Evidence } from "./evidence.ts";
-import { offline } from "./ulw.ts";
+import { FileDelivery, desktopRequested } from "./file-delivery.ts";
+import { offline, publicQuery, trendGuide, trendQuery } from "./ulw.ts";
 import type { WorkspaceFS } from "./files.ts";
 
 const document =
@@ -123,10 +125,24 @@ export function deliveryIntent(text: string) {
     explicit ||
     solo ||
     skip.test(task.replace(/(?:不要|禁止|不用|无需)联网[，,。；\s]*/g, ""));
-  const web = !offlineOnly && external.test(task);
+  // Keep direct dispatch conservative. A question about the subject of a
+  // report and a question about *creating* a report have different effects.
+  const clauses = task.split(/[，,。；;\n]/);
+  const affirmative = clauses.some(
+    (part) =>
+      !skip.test(part) &&
+      /(?:生成|撰写|整理成|编写|汇总为|保存为|输出为|导出|写成)/.test(part) &&
+      document.test(part),
+  );
+  const requestedReport =
+    affirmative &&
+    !/["“”「」]|提示词|举例|示例|假设|如果|如何|怎么|能否|是否|只读|[?？]|先.{0,9}(?:确认|审阅)|(?:不要|不得|不用|禁止|无需|不必|别|暂不|仅|只需|只要)(?!联网|上网|委派|调用)/i.test(
+      task,
+    );
+  const web = !offlineOnly && (external.test(task) || publicQuery(task));
   const code = !quiet && implementation.test(task);
   const report =
-    !quiet &&
+    (!quiet || (!explicit && !solo && requestedReport)) &&
     document.test(task) &&
     produce.test(task) &&
     !/(?:简短|简要|一句话|一两句|几句话|brief|short)\s*(?:的|版|technical)?\s*(?:核对|检查|验证)?(?:报告|总结|说明|report|summary)/i.test(
@@ -160,6 +176,7 @@ export function deliveryIntent(text: string) {
   // Reserve automatic execution for an explicit local collection and a
   // requested file. Questions, quoted instructions and edits stay model-led.
   const direct =
+    !quiet &&
     bundle &&
     !followUp &&
     text.trim() === task &&
@@ -178,6 +195,8 @@ export function deliveryIntent(text: string) {
     mixed,
     web,
     followUp,
+    desktop: !explicit && (!quiet || requestedReport) && desktopRequested(task),
+    trends: web && trendQuery.test(task),
   };
 }
 
@@ -280,10 +299,11 @@ export function initialAdvice(i: Intent, c: Channels, prior?: Worker) {
     parts.push(
       "Have Explore narrow the corpus by names, headings and relevant sections. Partition by distinct scope, check omissions, return locations and limitations. Do not load the whole corpus into the parent.",
     );
-  if (i.web && i.report && c.librarian)
+  if (i.web && i.report && !i.mixed && c.librarian)
     parts.push(
       "Partition public evidence by independent questions among Librarians. Check provenance and version conflicts before writing. Use one owner per topic. Pass only selected facts, precise source locations, unresolved conflicts and acceptance checks downstream.",
     );
+  if (i.trends) parts.push(trendGuide);
   if (i.complex) parts.push(codeTask);
   if (i.report && c.writing && !i.code)
     parts.push(
@@ -319,7 +339,9 @@ export function testCommand(name: string, command: unknown) {
 
 // Never derive a child identity or instructions from tool result prose.
 export class Delivery {
+  readonly collaboration = new Collaboration();
   readonly limits: RequestLimits;
+  readonly files: FileDelivery;
   readonly verification: Verification;
   private executionBlocked = new Set<string>();
   sandboxBlocked(id: string, cwd: string) {
@@ -335,10 +357,13 @@ export class Delivery {
   close() {
     this.lifetime.abort();
     this.handoffs.clear();
+    this.collaboration.reset();
   }
   summary() {
     return [
       this.metrics.summary(),
+      this.collaboration.summary(),
+      this.files.summary(),
       this.handoffs.summary(),
       this.limits.summary(),
     ]
@@ -395,7 +420,7 @@ export class Delivery {
       notes.push(
         "Results just delivered by " +
           Array.from(this.receipts).join(", ") +
-          ". Reuse an exact supported result, including version and original URL. Check only missing, disputed, stale or high-risk facts. Do not reopen the whole input set or fetch the same version URL again for routine confirmation.",
+          ". Reuse an exact supported result, including version and original URL. Check only missing, disputed, stale or high-risk facts. Keep deductions and unknowns separate. Repeating the same lookup is not independent evidence. For a gap use a different test or continue its owner. Preserve uncertainty in the deliverable.",
       );
       this.receipts.clear();
     }
@@ -461,6 +486,9 @@ export class Delivery {
       previous?.scopeKey === scopeKey ? previous.evidenceLog : undefined,
     );
     this.intent = deliveryIntent(task);
+    this.files = new FileDelivery(
+      this.intent.desktop && !this.limits.inspection,
+    );
     if (
       this.evidenceLog.supplement &&
       previous?.scopeKey === scopeKey &&
@@ -486,6 +514,7 @@ export class Delivery {
   private reports = new Map<string, ReportBuffer>();
   private restored = new Map<string, { closing: string; answer: string }>();
   start(id: string, role = "", category?: string, recovery = false) {
+    this.collaboration.begin(id);
     this.specialists.add(category ?? role);
     this.diagnostics.begin(
       id,
@@ -559,7 +588,9 @@ export class Delivery {
       )
         status = "partial";
     }
-    if (status === "delivered" && !this.denied.has(worker.id)) {
+    const publish = status === "delivered" && !this.denied.has(worker.id);
+    this.collaboration.finish(worker.id, publish);
+    if (publish) {
       this.receipts.add(worker.category ?? worker.role);
       this.handoffs.publish(worker.id, final);
     }
@@ -609,7 +640,10 @@ export class Delivery {
     readBody?: string,
   ) {
     this.metrics.tool(name, args, ok);
+    if (/^(pwsh|bash|shell|exec_command|run_code|interactive_bash|compress)$/.test(name))
+      this.collaboration.changed();
     if (ok && changedTools.has(name)) {
+      this.collaboration.changed();
       this.revision++;
       this.checksFailed.clear();
       this.reviewOffered = false;
@@ -631,6 +665,8 @@ export class Delivery {
           f,
           typeof body === "string" ? body : undefined,
         );
+        this.files.change(f, typeof body === "string" ? body : undefined);
+        this.metrics.saved();
         if (/\.m(?:d|arkdown)$/i.test(f) && typeof body === "string") {
           this.issues.set(f, [
             ...markdownIssues(body),

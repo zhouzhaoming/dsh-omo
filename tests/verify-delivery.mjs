@@ -120,10 +120,8 @@ const repo = "https://github.com/zhouzhaoming/dsh-omo";
 const readme = read("README.md");
 const release = readme.match(/\/releases\/tag\/v(\d+\.\d+\.\d+)\)/)?.[1];
 assert.ok(release, "README must link to the published release");
-assert.ok(
-  release === version || readme.includes("**本地构建 " + version + "**"),
-  "The package version must be documented as published or a local build",
-);
+assert.equal(release, version, "README download must match the package version");
+assert.doesNotMatch(readme, /^(?:#{1,6} |\*\*)(?:本地构建|更新日志|版本更新记录|v?\d+\.\d+\.\d+)/m, "Keep release notes on GitHub Releases");
 assert.ok(
   readme.includes(
     `${repo}/releases/download/v${release}/${name}-${release}.tgz`,

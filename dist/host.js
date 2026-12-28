@@ -5,7 +5,7 @@ var __knownSymbol = (name2, symbol) => (symbol = Symbol[name2]) ? symbol : /* @_
 var __typeError = (msg) => {
   throw TypeError(msg);
 };
-var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 var __decoratorStart = (base) => [, , , __create(base?.[__knownSymbol("metadata")] ?? null)];
 var __decoratorStrings = ["class", "method", "getter", "setter", "accessor", "field", "value", "get", "set"];
@@ -18,7 +18,7 @@ var __runInitializers = (array, flags, self, value) => {
 };
 var __decorateElement = (array, flags, name2, decorators, target, extra) => {
   var fn, it, done, ctx, access2, k = flags & 7, s = !!(flags & 8), p = !!(flags & 16);
-  var j = k > 3 ? array.length + 1 : k ? s ? 1 : 2 : 0, key = __decoratorStrings[k + 5];
+  var j = k > 3 ? array.length + 1 : k ? s ? 1 : 2 : 0, key2 = __decoratorStrings[k + 5];
   var initializers = k > 3 && (array[j - 1] = []), extraInitializers = array[j] || (array[j] = []);
   var desc = k && (!p && !s && (target = target.prototype), k < 5 && (k > 3 || !p) && __getOwnPropDesc(k < 4 ? target : { get [name2]() {
     return __privateGet(this, extra);
@@ -33,14 +33,14 @@ var __decorateElement = (array, flags, name2, decorators, target, extra) => {
       if (k ^ 3) access2.get = p ? (x) => (k ^ 1 ? __privateGet : __privateMethod)(x, target, k ^ 4 ? extra : desc.get) : (x) => x[name2];
       if (k > 2) access2.set = p ? (x, y) => __privateSet(x, target, y, k ^ 4 ? extra : desc.set) : (x, y) => x[name2] = y;
     }
-    it = (0, decorators[i])(k ? k < 4 ? p ? extra : desc[key] : k > 4 ? void 0 : { get: desc.get, set: desc.set } : target, ctx), done._ = 1;
-    if (k ^ 4 || it === void 0) __expectFn(it) && (k > 4 ? initializers.unshift(it) : k ? p ? extra = it : desc[key] = it : target = it);
+    it = (0, decorators[i])(k ? k < 4 ? p ? extra : desc[key2] : k > 4 ? void 0 : { get: desc.get, set: desc.set } : target, ctx), done._ = 1;
+    if (k ^ 4 || it === void 0) __expectFn(it) && (k > 4 ? initializers.unshift(it) : k ? p ? extra = it : desc[key2] = it : target = it);
     else if (typeof it !== "object" || it === null) __typeError("Object expected");
     else __expectFn(fn = it.get) && (desc.get = fn), __expectFn(fn = it.set) && (desc.set = fn), __expectFn(fn = it.init) && initializers.unshift(fn);
   }
   return k || __decoratorMetadata(array, target), desc && __defProp(target, name2, desc), p ? k ^ 4 ? extra : desc : target;
 };
-var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
 var __accessCheck = (obj, member2, msg) => member2.has(obj) || __typeError("Cannot " + msg);
 var __privateIn = (member2, obj) => Object(obj) !== obj ? __typeError('Cannot use the "in" operator on this value') : member2.has(obj);
 var __privateGet = (obj, member2, getter) => (__accessCheck(obj, member2, "read from private field"), getter ? getter.call(obj) : member2.get(obj));
@@ -173,7 +173,7 @@ var ChildTransport = class {
   exhausted = /* @__PURE__ */ new Set();
   route(parent, role2, category, model2) {
     if (!model2?.provider || !model2.model) return;
-    const key = JSON.stringify([
+    const key2 = JSON.stringify([
       parent,
       role2,
       category,
@@ -181,14 +181,14 @@ var ChildTransport = class {
       model2.model,
       model2.reasoningEffort
     ]);
-    if (this.exhausted.has(key))
+    if (this.exhausted.has(key2))
       throw Error(
         "\u8BE5\u5B50\u4EE3\u7406\u7684\u6A21\u578B\u7EBF\u8DEF\u5728\u591A\u6B21\u91CD\u8BD5\u540E\u4ECD\u672A\u8FD4\u56DE\u9996\u6761\u56DE\u590D\u3002\u672C\u6B21\u8BF7\u6C42\u4E0D\u91CD\u590D\u542F\u52A8\u540C\u4E00\u8DEF\u7EBF\u3002\u8BF7\u4F7F\u7528\u5DF2\u6709\u8BC1\u636E\uFF0C\u8BF4\u660E\u7F3A\u53E3\uFF0C\u4E0D\u5F97\u5BA3\u79F0\u8BE5\u5B50\u4EE3\u7406\u5DF2\u5B8C\u6210\u3002"
       );
-    return key;
+    return key2;
   }
-  start(id, key) {
-    if (key) this.running.set(id, { key, retries: /* @__PURE__ */ new Set() });
+  start(id, key2) {
+    if (key2) this.running.set(id, { key: key2, retries: /* @__PURE__ */ new Set() });
   }
   forget(id) {
     this.running.delete(id);
@@ -311,12 +311,13 @@ var ReportBuffer = class {
   }
 };
 var recoveryPrompt = "Your prior read-only response was empty or only promised a report. Return verified findings NOW as final text using existing evidence only. Include locations or URLs, precise versions and gaps. A supported zero-match or a blocker is valid. Do not call tools, edit, delegate, or promise to send later.";
-function publicResult(result, sent = false, denied = false, handoff) {
+function publicResult(result, sent = false, denied = false, handoff, counts) {
   const text4 = formalText(result.output);
   const status = quality(result.stopReason, text4);
   return JSON.stringify({
     stopReason: result.stopReason,
     ...handoff ? { handoff } : {},
+    ...handoff && counts?.length ? { nativeCounts: counts } : {},
     output: typeof result.output === "string" ? text4 : text4 ? [{ type: "text", text: text4 }] : [],
     ...typeof result.reason === "string" && result.stopReason !== "completed" ? { reason: result.reason } : {},
     ...status === "missing" && (sent || denied) ? { delivery: sent ? "sent" : "blocked" } : {}
@@ -334,7 +335,7 @@ function childGuide(role2, category) {
     return "Own this file end-to-end. Read only relevant source sections, reconcile conflicts, save once, check the final revision and key claims. Cite each material finding with its actual source URL, version or file location where available. Label unverified claims and omissions. Return path, sources, checks and gaps only. Never send both a duplicate message and a full report. Do not silently upload files or diagrams to conversion services.";
   if (!canRecover(role2)) return "";
   return [
-    "Deliver findings in the final answer itself, never just promise to send them to lead. Prefer a compact evidence summary (about 500\u20131000 characters unless more is required). For separable findings use one ## heading per self-contained item, keeping exact numbers, dates, source URLs or file/section locations, conflicts, limits and explicit no-match scope together. No raw logs, tool transcripts or duplicate messages.",
+    "Deliver findings in the final answer itself, never just promise to send them to lead. DSH forwards it automatically. No agent lookup or separate message is needed for delivery. Prefer a compact evidence summary (about 500\u20131000 characters unless more is required). For separable findings use one ## heading per self-contained item, keeping exact numbers with units and scope, dates, source URLs or file/section locations, conflicts, limits and explicit no-match scope together. No raw logs, tool transcripts or duplicate messages.",
     role2 === "explore" && "Use a supplied file path directly. If a directory name is uncertain, list the specified parent once. A business label might differ from the actual folder name. Avoid broad workspace searches, unrelated sources, or redownloading material. Read your scope only. Cite basenames next to their symbols for a call chain.",
     role2 === "librarian" && "Stop when primary evidence covers your assigned question. Reuse fetched pages. A failed mirror does not invalidate an authoritative source. If independent sources keep failing without new evidence, return the verified subset, URLs and precise gaps. Do not widen the assignment or bypass a denial."
   ].filter(Boolean).join("\n");
@@ -358,12 +359,12 @@ var ReceiptEchoes = class {
   }
   settle(id, content) {
     const visible = content.filter((x) => x.type !== "reasoning");
-    const key = this.pending.get(id);
-    if (!key || visible.length < 2) return visible;
+    const key2 = this.pending.get(id);
+    if (!key2 || visible.length < 2) return visible;
     const tail = visible.slice(1);
     if (tail.some((x) => x.type !== "text")) return visible;
     const body = tail[0].text?.trim() === "Its closing message:" ? tail.slice(1) : tail;
-    if (createHash("sha256").update(formalText(body)).digest("hex") === key) {
+    if (createHash("sha256").update(formalText(body)).digest("hex") === key2) {
       this.reset(id);
       return visible.slice(0, 1);
     }
@@ -397,13 +398,13 @@ var RecentBodies = class {
       return false;
     if (skill && (args.args || args.arguments)) return false;
     if (body.length < (skill ? 200 : 2e3)) return false;
-    const key = createHash("sha256").update(JSON.stringify([name2, args])).update(body).digest("hex");
-    const prior = this.seen.get(key);
-    this.seen.delete(key);
+    const key2 = createHash("sha256").update(JSON.stringify([name2, args])).update(body).digest("hex");
+    const prior = this.seen.get(key2);
+    this.seen.delete(key2);
     if (prior !== void 0 && this.step - prior <= (skill ? 32 : 8))
       return true;
     if (this.seen.size >= 32) this.seen.delete(this.seen.keys().next().value);
-    this.seen.set(key, this.step);
+    this.seen.set(key2, this.step);
     return false;
   }
 };
@@ -411,17 +412,17 @@ var RecentBodies = class {
 // src/host/handoffs.ts
 import { randomUUID } from "node:crypto";
 function assignmentKey(task) {
-  const key = task.prompt.trim().replace(/\s+/g, " ");
-  if (!key || !task.inputs?.length && !task.after?.length) return key;
+  const key2 = task.prompt.trim().replace(/\s+/g, " ");
+  if (!key2 || !task.inputs?.length && !task.after?.length) return key2;
   return JSON.stringify([
-    key,
+    key2,
     task.inputs?.map((input) => [input.ref, input.revision, input.items?.slice().sort()]).sort(),
     [...new Set(task.after)].sort()
   ]);
 }
 var inputSchema = {
   type: "array",
-  description: "Select delivered results for THIS child only, from the current parent request. Copy ref and revision from a handoff. items selects complete sections by ID (omit for all). Required by default. Never forward private material to a public search.",
+  description: "For another child's evidence copy ref and revision from this request. items selects complete sections (omit for all). Never include the recipient's own result on resume. Never forward private material to a public search.",
   items: {
     type: "object",
     additionalProperties: false,
@@ -582,7 +583,8 @@ var Handoffs = class {
     const missing = /* @__PURE__ */ new Set();
     for (const [ref3] of prompt.matchAll(/R[a-f0-9]{11}-[1-9]\d?(?!\d)/g)) {
       if (!ref3.startsWith(this.prefix) || supplied.has(ref3)) continue;
-      if (prior && !prior.stale && prior.dependencies.includes(ref3)) continue;
+      if (prior && !prior.stale && (prior.dependencies.includes(ref3) || prior.ref === ref3 && prior.parts.length))
+        continue;
       missing.add(ref3);
     }
     if (!missing.size) return;
@@ -611,6 +613,10 @@ var Handoffs = class {
       seen.add(input.ref);
       const source = this.sources.get(input.ref);
       const prior = recipient && this.byChild.get(recipient);
+      if (prior && source === prior && !prior.stale && prior.parts.length && prior.revision === input.revision && allowed(prior.id) && input.required !== false)
+        throw Error(
+          "inputs[" + index + "] \u662F\u63A5\u6536\u8005\u81EA\u5DF1\u7684\u6210\u679C\u3002\u79FB\u9664\u6B64\u9879\uFF0C\u4FDD\u7559\u5176\u4ED6\u5FC5\u8981\u6388\u6743\uFF0C\u7528 session_id \u548C\u5F85\u590D\u6838\u7684\u95EE\u9898\u7EED\u63A5\uFF1B\u4E0D\u8981\u5EFA\u7ACB\u5FAA\u73AF\u4F9D\u8D56\u3002"
+        );
       if (!source?.parts.length || source.revision !== input.revision || !allowed(source.id) || prior && this.dependsOn(source, prior.ref) || input.items?.some((s) => Number(s.slice(1)) > source.parts.length)) {
         if (input.required !== false) {
           this.refused++;
@@ -775,13 +781,15 @@ async function runBatch(after, signal, run2, useRefs = false) {
 }
 
 // src/host/assignments.ts
-import { isAbsolute as isAbsolute3 } from "node:path";
-import { createHash as createHash3 } from "node:crypto";
+import { isAbsolute as isAbsolute4 } from "node:path";
+import { createHash as createHash5 } from "node:crypto";
 
 // src/host/permissions.ts
 import { isDeepStrictEqual } from "node:util";
 import { isAbsolute } from "node:path";
 function paths({ name: name2, arguments: args }) {
+  if (name2 === "omo_directory")
+    return typeof args.path === "string" ? [args.path] : [];
   if (name2 === "document_render" || name2 === "document_convert")
     return typeof args.input === "string" ? [args.input] : [];
   if (name2 === "read_image")
@@ -875,10 +883,10 @@ function matches(pattern, command) {
 }
 function toolPermission(permissions, name2, args = {}) {
   if (!permissions) return;
-  const key = family(name2);
-  const spec = permissions[name2] ?? permissions[key] ?? permissions["*"];
+  const key2 = family(name2);
+  const spec = permissions[name2] ?? permissions[key2] ?? permissions["*"];
   if (typeof spec === "string" || spec === void 0) return spec;
-  if (key !== "bash" || /^(?:user_)?terminal_/.test(name2) || typeof args.command !== "string")
+  if (key2 !== "bash" || /^(?:user_)?terminal_/.test(name2) || typeof args.command !== "string")
     return "deny";
   let action = typeof permissions["*"] === "string" ? permissions["*"] : void 0;
   for (const [pattern, value] of Object.entries(spec)) {
@@ -886,6 +894,197 @@ function toolPermission(permissions, name2, args = {}) {
   }
   return action;
 }
+
+// src/host/collaboration.ts
+import { createHash as createHash2 } from "node:crypto";
+
+// src/host/inspection.ts
+var measurementGuide = "Keep a unit and scope with each total. Count occurrences and distinct groups separately, including groups with zero or multiple matches. Reconcile partitions only in the same unit. When a claim is ambiguous, give both measures or flag the missing one. Preserve these distinctions in handoffs, corrections and the saved output.";
+function aggregateCheck(name2, command, body) {
+  if (!/^(?:pwsh|bash|shell|exec_command)$/.test(name2) || typeof command !== "string" || !/(?:\.count\b|\b(?:measure-object|group-object|sort-object\s+-unique|wc\s+-\w*l\b|uniq\b|count\s*\(|len\s*\())/i.test(command))
+    return;
+  const suspect = /(?:^|\n)\s*(?:\+\s*(?:CategoryInfo|FullyQualifiedErrorId)\s*:|Traceback \(most recent call last\)|[^\n]{0,150}: (?:Permission denied|Access is denied|No such file or directory))/i.test(body);
+  return {
+    suspect,
+    message: suspect ? "The counting command reported diagnostics despite a successful exit. Check whether enumeration or aggregation failed before accepting zeros or totals. Confirm only the affected scope with an independent check or mark it unknown." : measurementGuide
+  };
+}
+async function directoryPage(fs, cwd, path, offset, signal, childFileSuffix) {
+  signal.throwIfAborted();
+  if (!cwd || !path.trim() || path.length > 1024 || /^(?:[\\/~]|[a-z]:)|(?:^|[\\/])\.\.(?:[\\/]|$)|[\0-\x1f:*?]/i.test(path) || !Number.isSafeInteger(offset) || offset < 0) throw Error("Use a workspace-relative directory and a nonnegative offset.");
+  if (childFileSuffix !== void 0 && (typeof childFileSuffix !== "string" || !/^\.[\p{L}\p{N}_.+-]{1,63}$/u.test(childFileSuffix)))
+    throw Error("Use a literal file suffix such as .ts without a wildcard.");
+  const root = await fs.resolve(".", { cwd, signal });
+  const target = await fs.resolve(path, { cwd, signal });
+  if (target.targetKey !== root.targetKey && !fs.contains(root, target))
+    throw Error("Directory is outside the current workspace.");
+  signal.throwIfAborted();
+  const entries = await fs.listDir(target, signal);
+  signal.throwIfAborted();
+  const counts = { directories: 0, files: 0, other: 0 };
+  const list = entries.map(({ name: name2, type }) => {
+    const key2 = type === "directory" ? "directories" : type === "file" ? "files" : "other";
+    counts[key2]++;
+    return { name: name2, type };
+  }).sort((a, b) => a.name < b.name ? -1 : a.name === b.name ? 0 : 1);
+  const page = list.slice(offset, offset + 100);
+  const next = offset + page.length;
+  let grouped;
+  if (childFileSuffix) {
+    const suffix = childFileSuffix.toLowerCase();
+    let files = 0, matched = 0, inspected = 0, unknown = 0;
+    const groups = [];
+    for (const entry of page) {
+      if (entry.type !== "directory") continue;
+      signal.throwIfAborted();
+      const name2 = entry.name;
+      let count2 = null;
+      try {
+        if (!name2 || /[\\/:\0]/.test(name2) || name2 === "." || name2 === "..")
+          throw Error("Unexpected directory entry.");
+        const dir = await fs.resolve(path + "/" + name2, { cwd, signal });
+        if (dir.targetKey === target.targetKey || !fs.contains(target, dir))
+          throw Error("Out of scope.");
+        const children = await fs.listDir(dir, signal);
+        signal.throwIfAborted();
+        count2 = children.filter((e) => e.type === "file" && e.name.toLowerCase().endsWith(suffix)).length;
+        inspected++;
+        files += count2;
+        if (count2) matched++;
+      } catch {
+        signal.throwIfAborted();
+        unknown++;
+      }
+      if (count2 !== 1) groups.push({ name: name2, matchingFiles: count2 });
+    }
+    grouped = {
+      scope: "direct files in child directories on this page only, case insensitive, no links or deeper descendants",
+      suffix: childFileSuffix,
+      complete: offset === 0 && next === list.length && unknown === 0,
+      inspectedDirectories: inspected,
+      unknownDirectories: unknown,
+      matchingFiles: files,
+      directoriesWithMatches: matched,
+      directoriesWithoutDirectMatches: inspected - matched,
+      exceptionsToOneMatch: groups
+    };
+  }
+  return JSON.stringify({
+    scope: "direct entries visible to DSH, including dot names",
+    total: list.length,
+    ...counts,
+    offset,
+    entries: page,
+    nextOffset: next < list.length ? next : null,
+    grouped
+  });
+}
+function pathCounts(meta) {
+  if (meta?.shape !== "paths" || !Array.isArray(meta.paths) || !meta.paths.every((s) => typeof s === "string" && s.length) || typeof meta.total !== "number" || !Number.isSafeInteger(meta.total) || meta.total < meta.paths.length || typeof meta.truncated !== "boolean") return;
+  const parents = new Set(meta.paths.map((s) => {
+    const i = Math.max(s.lastIndexOf("/"), s.lastIndexOf("\\"));
+    return i < 0 ? "." : s.slice(0, i);
+  }));
+  const complete = !meta.truncated && meta.paths.length === meta.total;
+  return { matches: meta.total, visible: meta.paths.length, parents: parents.size, complete };
+}
+function countNote(count2) {
+  if (!count2.matches)
+    return "0 matching files. Directory existence, hidden entries and emptiness remain unknown.";
+  if (!count2.complete)
+    return `${count2.matches} file matches reported, ${count2.visible} shown. Partial listing. Do not extrapolate directory totals.`;
+  return `${count2.matches} file matches across ${count2.parents} distinct immediate parent paths. Other directories may exist.`;
+}
+
+// src/host/collaboration.ts
+var lookup = /^(read|glob|grep|omo_directory|web_fetch|webfetch|web_search|session_search|session_read)$/;
+var hash = (s) => createHash2("sha256").update(s).digest("hex");
+var Collaboration = class {
+  samples = /* @__PURE__ */ new Map();
+  notices = /* @__PURE__ */ new Set();
+  repeated = 0;
+  divergent = 0;
+  counted = 0;
+  lastEdit;
+  reset() {
+    this.samples.clear();
+    this.notices.clear();
+    this.lastEdit = void 0;
+  }
+  begin(owner) {
+    for (const [key2, sample] of this.samples)
+      if (sample.owner === owner) this.samples.delete(key2);
+  }
+  finish(owner, publish) {
+    if (!publish) return this.begin(owner);
+    for (const sample of this.samples.values())
+      if (sample.owner === owner) sample.released = true;
+  }
+  changed() {
+    this.samples.clear();
+  }
+  editing(owner, file) {
+    const current = hash(JSON.stringify([owner, file]));
+    const repeat = this.lastEdit === current;
+    this.lastEdit = current;
+    if (!file || !repeat || this.notices.has("edit")) return "";
+    this.notices.add("edit");
+    return "Consolidate remaining edits to the same file in one precise patch if safe. Check the final diff once. Do not rewrite unrelated sections.";
+  }
+  observe(owner, parent, cwd, name2, args, body, meta, allowed) {
+    if (!body || !cwd) return "";
+    const check = aggregateCheck(name2, args.command ?? args.cmd, body);
+    if (check) {
+      const tag = (check.suspect ? "diagnostics:" : "units:") + owner;
+      if (this.notices.has(tag)) return "";
+      this.notices.add(tag);
+      return check.message;
+    }
+    if (!lookup.test(name2)) return "";
+    const key2 = hash(JSON.stringify([cwd, name2, Object.entries(args).sort(([a], [b]) => a < b ? -1 : a === b ? 0 : 1)]));
+    const prior = this.samples.get(key2);
+    const count2 = name2 === "glob" ? pathCounts(meta) : void 0;
+    const pattern = count2 && typeof args.pattern === "string" && !args.path && /^[\w.*?/\\-]{1,128}$/.test(args.pattern) && args.pattern.includes("*") ? args.pattern : void 0;
+    const digest2 = hash(body + "\0" + JSON.stringify(count2));
+    if (this.samples.size >= 256 && !prior)
+      this.samples.delete(this.samples.keys().next().value);
+    this.samples.set(key2, { owner, digest: digest2, count: count2, pattern, released: false });
+    if (count2) this.counted++;
+    if (parent && prior?.released && prior.owner !== owner && allowed?.(prior.owner)) {
+      const same = prior.digest === digest2;
+      if (same) this.repeated++;
+      else this.divergent++;
+      const note = same ? "reuse" : "conflict";
+      if (!this.notices.has(note)) {
+        this.notices.add(note);
+        return same ? "This check matched a completed worker's exact lookup and output. Reuse its supported conclusions. Verify only unresolved or high-risk items with a different test." : "The same worker lookup returned a different result. Check freshness, scope or ordering before relying on it. Keep unresolved differences explicit.";
+      }
+    }
+    if (!count2) return "";
+    if (count2.matches === 0) {
+      if (this.notices.has("empty:" + owner)) return "";
+      this.notices.add("empty:" + owner);
+    } else if (count2.complete && count2.matches < 2) return "";
+    return countNote(count2);
+  }
+  // Attach only native counts identifiable in this worker's delivered report.
+  // Never forward source contents, arbitrary query text or other agents' data.
+  counts(owner, report) {
+    const rows = /* @__PURE__ */ new Map();
+    for (const s of this.samples.values()) {
+      if (s.owner !== owner || !s.released || !s.count || !s.pattern || !report.includes(s.pattern)) continue;
+      const fact = countNote(s.count);
+      const previous = rows.get(s.pattern);
+      rows.set(s.pattern, previous === void 0 || previous === fact ? fact : null);
+    }
+    const visible = [...rows].filter(([, v]) => v).slice(0, 4).map(([pattern, note]) => ({ pattern, note }));
+    return visible.length ? visible : void 0;
+  }
+  summary() {
+    if (!this.counted && !this.repeated && !this.divergent) return "";
+    return `\u53D6\u8BC1\u7EDF\u8BA1 \xB7 \u6587\u4EF6\u5339\u914D\u8BA1\u6570 ${this.counted} \u6B21\uFF0C\u4E3B\u4EE3\u7406\u91CD\u590D\u540C\u7ED3\u679C ${this.repeated} \u6B21\uFF0C\u540C\u67E5\u8BE2\u7ED3\u679C\u53D8\u5316 ${this.divergent} \u6B21`;
+  }
+};
 
 // src/host/request-limits.ts
 var terminal = /^(?:pwsh|bash|shell|exec_command)$/;
@@ -985,14 +1184,14 @@ function format(t) {
   return "\u8F93\u5165 " + (t.inputTokens ?? "\u672A\u4E0A\u62A5") + "\uFF0C\u8F93\u51FA " + (t.outputTokens ?? "\u672A\u4E0A\u62A5") + "\uFF0C\u7F13\u5B58\u8BFB\u53D6 " + (t.cacheReadTokens ?? "\u672A\u4E0A\u62A5");
 }
 function add(t, u) {
-  for (const key of [
+  for (const key2 of [
     "inputTokens",
     "outputTokens",
     "cacheReadTokens"
   ]) {
-    const value = u[key];
+    const value = u[key2];
     if (value !== void 0 && Number.isFinite(value))
-      t[key] = (t[key] ?? 0) + value;
+      t[key2] = (t[key2] ?? 0) + value;
   }
 }
 var lane = (number, role2) => ({
@@ -1017,6 +1216,22 @@ var Efficiency = class {
   first;
   waveEnded;
   handoff;
+  firstSave;
+  afterSave = totals();
+  userWaiting;
+  userWaited = 0;
+  questions = 0;
+  saved() {
+    this.firstSave ??= Date.now();
+  }
+  userWait(start) {
+    if (start) {
+      if (!this.questions++) this.userWaiting = Date.now();
+    } else if (this.questions && !--this.questions && this.userWaiting !== void 0) {
+      this.userWaited += Date.now() - this.userWaiting;
+      this.userWaiting = void 0;
+    }
+  }
   firstResult;
   modified;
   invalidated = 0;
@@ -1059,6 +1274,7 @@ var Efficiency = class {
     }
   }
   start(count2, id, role2 = "", recovery = false) {
+    this.stopped = void 0;
     this.first ??= Date.now();
     this.high = Math.max(this.high, count2);
     if (!id) return;
@@ -1123,6 +1339,8 @@ var Efficiency = class {
     if (!usage || !Number.isFinite(seq) || (this.seq.get(id) ?? -1) >= seq)
       return;
     this.seq.set(id, seq);
+    this.stopped = void 0;
+    if (this.firstSave !== void 0) add(this.afterSave, usage);
     const t = parent ? this.usage.parent : this.usage.children;
     add(t, usage);
     const l = this.lanes.get(id);
@@ -1178,6 +1396,10 @@ var Efficiency = class {
       "\u9996\u4EFD\u5B50\u56DE\u62A5 " + (this.firstResult ? seconds(this.started, this.firstResult) : "\u2014") + "\uFF0C\u6700\u8FD1\u6587\u4EF6\u53D8\u66F4 " + (this.modified ? seconds(this.started, this.modified) : "\u2014") + "\uFF0C\u8BFB\u53D6\u5931\u6548 " + this.invalidated + "\uFF0C\u53D7\u963B " + ([...this.blockers].join("\u3001") || "\u65E0"),
       "\u4E3B\u4EE3\u7406 Token \xB7 " + format(this.usage.parent),
       "\u5B50\u4EE3\u7406 Token \xB7 " + format(this.usage.children),
+      "\u9996\u6B21\u6587\u4EF6\u4FDD\u5B58 " + (this.firstSave === void 0 ? "\u2014" : seconds(this.started, this.firstSave)) + "\uFF0C\u4F5C\u8005\u7EC8\u6001 " + (this.handoff === void 0 ? "\u2014" : seconds(this.started, this.handoff)) + "\uFF0C\u63D0\u95EE\u7B49\u5F85 " + seconds(
+        0,
+        this.userWaited + (this.userWaiting === void 0 ? 0 : Math.max(0, now - this.userWaiting))
+      ) + "\uFF0C\u4FDD\u5B58\u540E Token \xB7 " + format(this.afterSave),
       "\u6709\u6548\u56DE\u62A5 " + delivered + "/" + this.final.size + "\uFF0C\u7F3A\u5931 " + this.missing + " \u6B21\uFF0C\u81EA\u52A8\u8865\u4EA4 " + this.fixes + " \u6B21",
       "\u5DE5\u5177\u8C03\u7528 " + this.tools + "\uFF0C\u76F8\u540C\u8303\u56F4\u590D\u8BFB " + this.repeats + " \u6B21\uFF0C\u590D\u7528\u6280\u80FD " + this.reused + " \u6B21",
       "\u538B\u7F29\u91CD\u590D\u6B63\u6587 " + this.compacted + " \u5B57\u7B26\uFF0C\u8FC7\u6EE4\u63A8\u7406\u5757 " + this.trimmed + " \u5B57\u7B26\uFF0C\u4EA4\u7A3F\u540E " + seconds(this.handoff) + "\uFF0C\u540E\u7EED\u5DE5\u5177 " + this.post + " \u6B21",
@@ -1494,6 +1716,10 @@ var Verification = class {
   uncertainDelivery;
   consultOnly;
   guide;
+  incident;
+  loadAnalysis;
+  obligationReview;
+  executionReview;
   coding;
   comparing;
   critical;
@@ -1511,7 +1737,11 @@ var Verification = class {
   constructor(text4) {
     const task = text4.replace(/\x60\x60\x60[^]*?\x60\x60\x60/g, " ").trim();
     this.atlasExecution = requiresApproval(task);
-    this.identifyingImage = visual.test(task) && /可见|看清|遮|挡|显示|辨认|识别|图中|图里|截图里|visible|covered|obscured|identify|shown/i.test(task) && !/测量|像素|坐标|尺寸|裁剪|编程|实现|修改|修复|代码|脚本|批量|渲染|布局|\b(?:measure|pixels?|coordinates?|crop|script|implement|fix|render|layout)\b/i.test(task);
+    this.identifyingImage = visual.test(task) && /可见|看清|遮|挡|显示|辨认|识别|图中|图里|截图里|visible|covered|obscured|identify|shown/i.test(
+      task
+    ) && !/测量|像素|坐标|尺寸|裁剪|编程|实现|修改|修复|代码|脚本|批量|渲染|布局|\b(?:measure|pixels?|coordinates?|crop|script|implement|fix|render|layout)\b/i.test(
+      task
+    );
     this.uncertainDelivery = uncertainty.test(task);
     this.consultOnly = /^(?:@\s*(?:momus|metis)\b|请?(?:仅|只)(?:审查|审核|评审|分析|检查|讨论))|\b(?:review only|audit only)\b/i.test(
       task
@@ -1522,7 +1752,39 @@ var Verification = class {
     this.comparing = compare.test(task);
     this.critical = this.comparing || decision.test(task);
     this.root = sourceRoot(task);
+    this.incident = /(?:排查|日志|故障|投诉|事故|审计|追踪|还原|incident|trace|event log)/i.test(
+      task
+    ) && /(?:记录|发生|日志|事故|时序|状态|经过|重复|超时|timeline|duplicate|event log)/i.test(
+      task
+    );
+    this.loadAnalysis = /(?:压测|峰值|吞吐|延迟|瓶颈|容量|负载|throughput|latency|QPS|P99)/i.test(
+      task
+    );
+    this.obligationReview = /(?:合同|约定|验收规则|既定条件|contract)/i.test(task) && /(?:上线|放行|审批|试运行|确认|签字|launch|go.live)/i.test(task);
+    this.executionReview = /验收|兼容|实测|承诺|回归|发布|交接|覆盖范围|是否.*(?:通过|执行|支持)|\b(?:coverage|compatibility|tested|rollout|handover|sign.off|release readiness)\b/i.test(task);
     this.guide = [
+      /复核|盘点|核查|核对|是否准确|是否属实|\b(?:verify|validate|audit|inventory)\b/i.test(task) && "Check the original wording, not just a worker's paraphrase. A filtered search can show the only matching type, never the only contents. Verify exclusive claims against the unfiltered scope or narrow the wording. Separate observed state from inferred cause.",
+      this.executionReview && "Distinguish declared intent, configured checks, actual executions and observed outcomes in handoffs and summaries. Bind each pass claim and test count to the same revision and environment as its run record. Historical results or a configured matrix alone cannot establish a current pass.",
+      /统计|总数|数量|多少|几个|几份|规模|占比|计数|去重|覆盖率|分布|计入|口径|\b(?:how many|counts?|totals?|distinct|breakdown|inventory|distribution)\b/i.test(task) && measurementGuide,
+      /(?:按|每|逐)(?:个|种|家|名|项|条|一)?(?:方案|渠道|组|包裹|门店|部门|区域|用户|类别|月份|版本|项目)|\b(?:per|group by|for each)\s+\w+/i.test(
+        task
+      ) && /(?:最[高低大小新]|统计|汇总|筛选|排名|极值|吞吐|top\b|max\b|min\b|latest)/i.test(
+        task
+      ) && "Preserve the requested grouping in the actual deliverable, including machine-readable output. Partition BEFORE selecting extrema. Check multiple groups with different winners, ties and groups with no eligible rows. A global winner plus a raw list is insufficient. Separate supplied thresholds from optional defaults.",
+      this.obligationReview && "Distinguish binding requirements, subsequent unsigned proposals, internal recommendations and unresolved items. Never turn a recommendation into an extra mandatory approval.",
+      /(?:支持下限|最低(?:支持)?版本|兼容性|向下兼容|minimum (?:supported )?version|backwards? compatib)/i.test(
+        task
+      ) && "Separate the declared support floor, installation constraints, build target and tested runtime. Missing coverage is unknown. Do not claim a version works or fails without a decisive check on that version or a documented hard constraint.",
+      /(?:看板|可视化|图表|折线图|仪表盘|dashboard|chart)/i.test(task) && /(?:\.html\b|网页|做一个|实现|编写|build|generate)/i.test(task) && "Verify visible labels as well as source data. Format displayed fractions, percentages and axis ticks with bounded precision. Check zero denominators and distinguish a script or data check from a browser rendering check.",
+      this.incident && "Separate observed events from projections. A missing record does not establish non-occurrence.",
+      this.loadAnalysis && "Separate measured performance from extrapolation. A failing point does not locate a breakpoint.",
+      /(?:文案|措辞|改写|替换文字|wording|copywriting)/i.test(task) && /(?:评审|建议|给出|看看|分析|找出|角度|review|suggest)/i.test(task) && !/(?:改动|修改|更新|替换|保存|写入|应用到|直接改).{0,9}(?:文件|代码|源码|实现|仓库|页面)|\.md\b|落盘/i.test(
+        task
+      ) && "This asks for editorial recommendations. Return usable proposed copy in the answer. Do not offer to edit code, ask about file format or change files unless explicitly requested.",
+      /(?:仓库|项目|repo|project)/i.test(task) && /(?:版本|验收|回归|历史|发布|release|benchmark|\d+\.\d+\.\d+)/i.test(
+        task
+      ) && "For project history or release evidence, first match exact versions and dates in the project index, docs and release records. Exclude generated copies, dependencies and sample fixtures unless requested. Check that a file is about the requested subject before reading siblings.",
+      /(?:\.csv|\.tsv|\.jsonl?|\.md|\.txt)\b/i.test(task) && "Use a scoped native read first for named text inputs. Stop discovery when the supplied data answers the question. Do not inspect unrelated neighbors.",
       this.consultOnly && "This is a consultation. Return findings directly, preserve a reviewer's substantive objections and distinguish policy requirements from implementation notes. No execution plan, exit_plan_mode, or file changes were requested.",
       this.root && "Keep local sources inside the named directory only. Start with the specified files. Never copy sibling solutions or scan the parent directory. This does not restrict external research requested separately.",
       research.test(task) && "Trace one connected question once, preferably with one Explore. Split only independent components. Search the narrowest source path; skip dependencies, bundles and unrelated fixtures. Trace each condition to the real use site and remaining host restrictions.",
@@ -1592,6 +1854,43 @@ var Verification = class {
   }
   block() {
     this.staticOnly = true;
+  }
+  // Emit only constant guidance, once per reader. Never copy untrusted file
+  // text, identifiers or figures from a tool result into an OMO instruction.
+  evidenceBoundary(owner, body) {
+    const hints = [];
+    if (this.executionReview && /^[ \t]*(?:\d+(?::|#[a-z0-9]+\|)[ \t]*)?(?:runs-on:|matrix:|stages:|jobs:|"scripts"\s*:\s*\{|cron\s*[:(])/im.test(body))
+      hints.push(
+        "\u8FD9\u662F\u914D\u7F6E\u8BC1\u636E\u3002\u9010\u9879\u6838\u5BF9\u5BF9\u5E94\u7248\u672C\u548C\u73AF\u5883\u7684\u5B9E\u9645\u8FD0\u884C\u8BB0\u5F55\u3002\u533A\u5206\u5DF2\u914D\u7F6E\u3001\u5DF2\u8FD0\u884C\u3001\u5DF2\u901A\u8FC7\u548C\u672A\u6838\u5B9E\u3002\u6CA1\u6709\u8FD0\u884C\u8BB0\u5F55\u65F6\u8BF4\u660E\u7F3A\u53E3\uFF0C\u65E0\u9700\u81EA\u884C\u89E6\u53D1\u6D41\u6C34\u7EBF\u3002"
+      );
+    if (this.obligationReview && /(?:签章|签署|双方|约定|书面|验收|签字|生效|signed|approval|agreement)/i.test(
+      body
+    )) {
+      hints.push(
+        "\u8349\u62DF\u524D\u9010\u9879\u6838\u6E05\u539F\u6587\u4F9D\u636E\u3001\u9002\u7528\u6761\u4EF6\u3001\u6700\u65B0\u72B6\u6001\u3001\u8FD8\u7F3A\u7684\u52A8\u4F5C\u3002\u53EA\u6709\u4F9D\u636E\u660E\u786E\u4E14\u5C1A\u672A\u6EE1\u8DB3\u7684\u6761\u4EF6\u624D\u80FD\u5217\u4E3A\u963B\u585E\u3002\u4E0D\u5F97\u628A\u4E00\u9879\u8981\u6C42\u7684\u4E66\u9762\u5F62\u5F0F\u6269\u5C55\u5230\u5176\u4ED6\u4E8B\u9879\u3002\u6309\u5DF2\u751F\u6548\u6761\u6B3E\u6267\u884C\u65E0\u9700\u53E6\u7B7E\u786E\u8BA4\uFF0C\u53D8\u66F4\u6761\u4EF6\u53EA\u5728\u5B9E\u9645\u53D8\u66F4\u65F6\u9002\u7528\u3002\u6CA1\u6709\u5DE5\u671F\u8BC1\u636E\u4E0D\u8981\u65AD\u8A00\u4E00\u5B9A\u8D76\u5F97\u4E0A\u6216\u8D76\u4E0D\u4E0A\u3002"
+      );
+    }
+    if (this.obligationReview && /(?:已(?:确认|完成|收到|提供|提交|交付|解决)|未收到|尚未|待补|delivered|confirmed|completed)/i.test(
+      body
+    ))
+      hints.push(
+        "\u7528\u6700\u65B0\u8FDB\u5C55\u6D88\u9664\u5DF2\u7ECF\u89E3\u51B3\u7684\u5F85\u529E\u3002\u5DF2\u786E\u8BA4\u3001\u5DF2\u4EA4\u4ED8\u7684\u4E8B\u9879\u653E\u5728\u80CC\u666F\u4E2D\uFF0C\u9664\u975E\u6709\u660E\u786E\u8981\u6C42\uFF0C\u4E0D\u518D\u8981\u6C42\u5BF9\u65B9\u91CD\u590D\u786E\u8BA4\u3002\u533A\u5206\u5DF2\u5B8C\u6210\u7684\u52A8\u4F5C\u548C\u4ECD\u7F3A\u5931\u7684\u51ED\u8BC1\uFF0C\u6309\u539F\u6587\u4FDD\u7559\u5EFA\u8BAE\u7684\u63D0\u51FA\u8005\u548C\u7B54\u590D\u72B6\u6001\u3002"
+      );
+    if (this.incident && /(?:^|[^a-z])(?:pending|unresolved|unknown|in[_ -]?doubt)(?=$|[^a-z])|待(?:确认|核对|对账|查明)|未(?:确认|决|核销)/i.test(
+      body
+    )) {
+      hints.push(
+        "\u6750\u6599\u4E2D\u6709\u672A\u51B3\u72B6\u6001\u3002\u9010\u9879\u6838\u5BF9\u662F\u5426\u6709\u540E\u7EED\u6743\u5A01\u8BB0\u5F55\u95ED\u73AF\u3002\u6CA1\u6709\u95ED\u73AF\u7684\u5355\u5217\u4E3A\u201C\u5F85\u6838\u5B9E\u201D\uFF0C\u7ED3\u8BBA\u8868\u548C\u6458\u8981\u540C\u6837\u4FDD\u7559\u7B2C\u4E09\u7C7B\uFF0C\u4E0D\u80FD\u5224\u5B9A\u5DF2\u53D1\u751F\u3001\u672A\u53D1\u751F\u6216\u4EC5\u663E\u793A\u5F02\u5E38\u3002\u8BF4\u660E\u4E0B\u4E00\u6B65\u67E5\u54EA\u6761\u539F\u59CB\u8BB0\u5F55\u3002\u53EA\u6709\u65E5\u5FD7\u6CA1\u663E\u793A\u7684\u6B65\u9AA4\u4E0D\u80FD\u636E\u6B64\u8BA4\u5B9A\u88AB\u8DF3\u8FC7\uFF0C\u6839\u56E0\u5047\u8BBE\u8981\u6807\u660E\u3002"
+      );
+    }
+    if (this.loadAnalysis && /(?:p(?:9[059]|50)\b|延迟|latency|吞吐|throughput|\b[qr]ps\b|每秒)/i.test(
+      body
+    ) && /\d[\d.]*\s*[,，;\t|]\s*\d/.test(body)) {
+      hints.push(
+        "\u6309\u65B9\u6848\u62A5\u544A\u6700\u9AD8\u5B9E\u6D4B\u8FBE\u6807\u70B9\u548C\u5DF2\u6D4B\u5931\u8D25\u70B9\u3002\u6700\u9AD8\u70B9\u901A\u8FC7\u53EA\u8BF4\u660E\u8BE5\u70B9\u8FBE\u6807\uFF0C\u66F4\u9AD8\u8D1F\u8F7D\u672A\u77E5\uFF0C\u4E24\u70B9\u4E4B\u95F4\u4E0D\u53EF\u63A8\u65AD\u62D0\u70B9\u3002\u6838\u5BF9\u7B49\u53F7\u3001\u5355\u4F4D\u4E0E\u7528\u6237\u660E\u786E\u95E8\u69DB\u3002\u989D\u5916\u6307\u6807\u53EA\u4F5C\u98CE\u9669\u63D0\u793A\uFF0C\u4E0D\u80FD\u628A\u6280\u672F\u9519\u8BEF\u7387\u76F4\u63A5\u5F53\u4F5C\u4E1A\u52A1\u635F\u5931\u7387\uFF0C\u56E0\u679C\u5224\u65AD\u9700\u6709\u72EC\u7ACB\u4F9D\u636E\u3002"
+      );
+    }
+    return this.fresh(owner, hints).join(" ");
   }
   testHint(body, owner, output3 = false) {
     if (!this.coding && !this.critical) return "";
@@ -1714,7 +2013,7 @@ var Verification = class {
 };
 
 // src/host/diagnostics.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 
 // src/host/pruning.ts
 var defaultProtectedTools = [
@@ -1763,9 +2062,9 @@ function duplicateResults(session, config) {
       for (const block of event.data.message.content) {
         if (block.type !== "tool-call" || keep.has(toolName(block.name)))
           continue;
-        const key = signature(block.name, block.arguments);
-        if (key !== void 0)
-          calls.set(block.id, { step, name: block.name, key });
+        const key2 = signature(block.name, block.arguments);
+        if (key2 !== void 0)
+          calls.set(block.id, { step, name: block.name, key: key2 });
       }
     } else if (event?.type === "tool/result") {
       const msg = event.data.message;
@@ -1845,14 +2144,14 @@ function foldShell(body) {
     const end = m.index + m[0].length;
     const block = body.slice(cursor, end);
     cursor = end;
-    const key = constrained.test(m[1]) && block.includes("CategoryInfo") ? block.trim() : "";
-    const group = key && groups.get(key);
+    const key2 = constrained.test(m[1]) && block.includes("CategoryInfo") ? block.trim() : "";
+    const group = key2 && groups.get(key2);
     if (group) {
       group.repeats++;
       continue;
     }
     chunks.push(block);
-    if (key) groups.set(key, { index: chunks.length - 1, repeats: 0 });
+    if (key2) groups.set(key2, { index: chunks.length - 1, repeats: 0 });
   }
   for (const { index, repeats } of groups.values()) {
     if (repeats)
@@ -1864,22 +2163,22 @@ function foldShell(body) {
 }
 function focusJson(body, pattern) {
   if (body.length < 6e3 || body.length > 1e6) return body;
-  const key = /^"[\w.-]{1,60}"(?=:|$)/.exec(pattern)?.[0];
-  if (!key) return body;
+  const key2 = /^"[\w.-]{1,60}"(?=:|$)/.exec(pattern)?.[0];
+  if (!key2) return body;
   const next = body.replace(
     /^Line \d+: [ \t]*[{[][^\r\n]{1400,}$/gm,
     (line2) => {
-      const at = line2.indexOf(key);
-      if (at < 0 || line2.indexOf(key, at + key.length) >= 0) return line2;
+      const at = line2.indexOf(key2);
+      if (at < 0 || line2.indexOf(key2, at + key2.length) >= 0) return line2;
       const start = Math.max(0, at - 140), end = Math.min(line2.length, at + 460);
       return (start ? line2.slice(0, line2.indexOf(":") + 1) + " \u2026" : "") + line2.slice(start, end) + (end < line2.length ? "\u2026" : "");
     }
   );
-  return next.length < body.length - 200 ? next + "\n[OMO \xB7 JSON excerpts around " + key + " only. Repeat the same grep for full lines or read the referenced range.]" : body;
+  return next.length < body.length - 200 ? next + "\n[OMO \xB7 JSON excerpts around " + key2 + " only. Repeat the same grep for full lines or read the referenced range.]" : body;
 }
 function fingerprint(name2, args) {
-  const key = name2 === "pwsh" ? args.command : name2 === "grep" ? [args.pattern, args.path, args.include] : args.pattern;
-  return createHash2("sha256").update(JSON.stringify([name2, key, args.path])).digest("hex");
+  const key2 = name2 === "pwsh" ? args.command : name2 === "grep" ? [args.pattern, args.path, args.include] : args.pattern;
+  return createHash3("sha256").update(JSON.stringify([name2, key2, args.path])).digest("hex");
 }
 function argumentsOf(raw) {
   try {
@@ -1889,7 +2188,7 @@ function argumentsOf(raw) {
     return {};
   }
 }
-var hash = (value) => createHash2("sha256").update(value).digest("hex");
+var hash2 = (value) => createHash3("sha256").update(value).digest("hex");
 var Diagnostics = class {
   events = /* @__PURE__ */ new Map();
   calls = /* @__PURE__ */ new Map();
@@ -1900,14 +2199,14 @@ var Diagnostics = class {
   begin(id, analysis) {
     if (analysis) this.enabled.add(id);
     else this.enabled.delete(id);
-    for (const key of this.failures.keys())
-      if (key.startsWith(id + "/")) this.failures.delete(key);
+    for (const key2 of this.failures.keys())
+      if (key2.startsWith(id + "/")) this.failures.delete(key2);
   }
   blocked(id, name2, args) {
     if (!this.enabled.has(id) || !["pwsh", "glob", "grep"].includes(name2))
       return;
-    const key = id + "/" + fingerprint(name2, args);
-    if ((this.failures.get(key) ?? 0) >= 2)
+    const key2 = id + "/" + fingerprint(name2, args);
+    if ((this.failures.get(key2) ?? 0) >= 2)
       return "\u8BE5\u53EA\u8BFB\u67E5\u8BE2\u5DF2\u8FDE\u7EED\u4E24\u6B21\u56E0\u76F8\u540C\u80FD\u529B\u9650\u5236\u6216\u8D85\u65F6\u672A\u53D6\u5F97\u6570\u636E\u3002\u7F29\u5C0F\u8303\u56F4\uFF0C\u6539\u7528\u83B7\u51C6\u7684\u539F\u751F\u5DE5\u5177\uFF0C\u6216\u62A5\u544A\u7F3A\u53E3\u3002";
   }
   observe(id, event, metrics, allow) {
@@ -1954,19 +2253,19 @@ var Diagnostics = class {
     let preview = body;
     let emptyError = false;
     if (info && allow && this.enabled.has(id) && body && m.id && ["pwsh", "glob", "grep"].includes(info.name)) {
-      const { name: name2, key, pattern } = info;
+      const { name: name2, key: key2, pattern } = info;
       const marker = name2 === "pwsh" && stderr.exec(body);
       emptyError = !!marker && !body.slice(0, marker.index).trim() && /FullyQualifiedErrorId\s*:\s*(?:MethodInvocationNotSupportedInConstrainedLanguage|ConversionSupportedOnlyToCoreTypes|CannotCreateTypeConstrainedLanguage)/.test(
         body
       );
       if (emptyError || timeout)
-        this.failures.set(key, (this.failures.get(key) ?? 0) + 1);
-      else this.failures.delete(key);
+        this.failures.set(key2, (this.failures.get(key2) ?? 0) + 1);
+      else this.failures.delete(key2);
       if (name2 === "pwsh") preview = foldShell(body);
       if (name2 === "grep" && !m.isError) {
-        if (!this.requested.delete(key)) {
+        if (!this.requested.delete(key2)) {
           preview = focusJson(body, pattern);
-          if (preview !== body) this.requested.add(key);
+          if (preview !== body) this.requested.add(key2);
         }
       }
       if (emptyError || timeout)
@@ -1975,7 +2274,7 @@ var Diagnostics = class {
         if (this.previews.size >= 64)
           this.previews.delete(this.previews.keys().next().value);
         this.previews.set(id + "/" + m.id, {
-          hash: hash(body),
+          hash: hash2(body),
           text: preview,
           seq
         });
@@ -1988,8 +2287,8 @@ var Diagnostics = class {
   flush(id, session, meter, freeze, metrics) {
     if (!this.previews.size || !this.enabled.has(id)) return;
     const live = new Set(session.surface.nodes);
-    for (const [key, entry] of this.previews) {
-      if (!key.startsWith(id + "/")) continue;
+    for (const [key2, entry] of this.previews) {
+      if (!key2.startsWith(id + "/")) continue;
       const seq = entry.seq;
       const event = live.has(seq) && session.eventAt(seq);
       if (event?.type === "tool/result") {
@@ -1999,7 +2298,7 @@ var Diagnostics = class {
           metrics.shrink(id, m.content[0].text.length - entry.text.length);
         }
       }
-      this.previews.delete(key);
+      this.previews.delete(key2);
     }
   }
   // Never mutate a stored event or cut a
@@ -2010,7 +2309,7 @@ var Diagnostics = class {
       if (m.role !== "tool" || m.content.length !== 1 || m.content[0].type !== "text")
         return m;
       const saved = this.previews.get(id + "/" + m.id);
-      if (!saved || saved.hash !== hash(m.content[0].text)) return m;
+      if (!saved || saved.hash !== hash2(m.content[0].text)) return m;
       return { ...m, content: [{ type: "text", text: saved.text }] };
     });
   }
@@ -2095,6 +2394,267 @@ var Evidence = class {
       return "";
     this.reviewed = true;
     return "Reconcile evidence before final synthesis. Read counts indicate tool activity only, not independently verified facts. " + JSON.stringify(this.refs) + "\n" + verificationGuide;
+  }
+};
+
+// src/host/file-delivery.ts
+import { homedir } from "node:os";
+import { createRequire } from "node:module";
+import {
+  join,
+  dirname,
+  basename,
+  isAbsolute as isAbsolute3,
+  normalize,
+  resolve as resolve2
+} from "node:path";
+import { createHash as createHash4, randomUUID as randomUUID2 } from "node:crypto";
+function desktopRequested(task) {
+  return !/(?:不要|禁止|不用|不必|别|不能|无需|暂不|不允许|不得|do not|don't|never)[^，。;；\n]{0,20}(?:桌面|desktop)|假设|如果|示例|提示词|[?？]/i.test(
+    task
+  ) && /(?:放[在到入]|存[在到入]|保存至|写[至入到]|输出[到至]|导出[到至]|拷[至到]|复制[到至]|交付[至到])\s*(?:我(?:的)?|当前用户的?|电脑的?|系统的?)?桌面|\b(?:save|put|copy|write|export)\b.{0,80}\b(?:to|on|into)\s+(?:(?:my|the)\s+)?desktop\b/i.test(
+    task
+  );
+}
+function desktopPath() {
+  if (process.versions.electron && process.type === "browser") {
+    try {
+      const path = createRequire(import.meta.url)("electron").app.getPath(
+        "desktop"
+      );
+      if (typeof path === "string" && isAbsolute3(path))
+        return { path, known: true };
+    } catch {
+    }
+  }
+  const home = homedir();
+  if (isAbsolute3(home)) return { path: join(home, "Desktop"), known: false };
+}
+var key = (path) => process.platform === "win32" ? normalize(path).toLowerCase() : normalize(path);
+var digest = (s) => createHash4("sha256").update(s).digest("hex");
+var textVersion = (s) => digest(s.replace(/\r\n/g, "\n").replace(/\n$/, ""));
+var failed = /access denied|permission denied|file access denied|approval (?:denied|rejected)|EACCES|EPERM|拒绝|无权限|权限不足/i;
+var transient = /timed? out|timeout|ETIMEDOUT|temporarily unavailable|超时/i;
+var FileDelivery = class {
+  cwd = "";
+  target;
+  known = false;
+  receipts = /* @__PURE__ */ new Map();
+  failures = /* @__PURE__ */ new Map();
+  next = 0;
+  announced = false;
+  pending = false;
+  blocked = 0;
+  saved = false;
+  transferring;
+  approvalFor;
+  attempted = /* @__PURE__ */ new Set();
+  requested;
+  constructor(requested) {
+    this.requested = requested;
+  }
+  async prepare(fs, cwd, signal, local2, folder = desktopPath) {
+    if (!this.requested || this.announced) return;
+    this.announced = true;
+    this.cwd = cwd;
+    if (!fs || !local2 || !isAbsolute3(cwd)) return;
+    try {
+      const candidate2 = folder();
+      if (!candidate2 || !isAbsolute3(candidate2.path)) return;
+      const dir = await fs.resolve(candidate2.path, { cwd, signal });
+      if ((await fs.stat(dir, signal))?.type !== "directory") return;
+      this.target = candidate2.path;
+      this.known = candidate2.known;
+    } catch {
+      signal.throwIfAborted();
+    }
+  }
+  path(value) {
+    if (typeof value !== "string" || !value || !this.cwd) return;
+    return key(resolve2(this.cwd, value));
+  }
+  onTarget(path) {
+    return !!this.target && key(dirname(path)) === key(this.target);
+  }
+  guide(canTransfer = false) {
+    if (!this.requested) return "";
+    const destination = this.target ? (this.known ? "OS desktop" : "Existing conventional desktop directory (check redirection if uncertain)") + " = " + JSON.stringify(this.target) : "Desktop not resolved. Use a permitted native known-folder lookup once if available.";
+    return destination + " Never guess accounts or scan user profiles. This is not a permission grant. Keep paths out of public queries. " + (canTransfer && this.target ? "For a new Markdown/text document, stage one file under an unused name in the workspace. Preserve earlier reports even on the same topic. The lead can then call omo_deliver with the saved path. This composes native DSH file operations without a shell, verifies the copy and preserves existing files. " : "") + "One author saves once. If the destination is restricted, stage in the workspace. Transfer the saved file via an authorized native copy without overwrite, then verify the destination and matching version. Never generate another full write to move it. A present card is not delivery to the desktop. If blocked, present the local file and explicitly report the missing delivery.";
+  }
+  attempt(name2, args) {
+    if (!this.requested) return;
+    if (name2 === "write") {
+      const file = this.path(args.file_path);
+      if (!file || typeof args.content !== "string") return;
+      return JSON.stringify([
+        name2,
+        file,
+        digest(args.content),
+        args.sandbox_permissions || "default"
+      ]);
+    }
+    if (name2 === "glob" && typeof args.pattern === "string")
+      return JSON.stringify([name2, this.path(args.path || "."), args.pattern]);
+  }
+  guard(name2, args, callId) {
+    if (!this.requested) return;
+    const attempt = this.attempt(name2, args);
+    if (attempt && (this.failures.get(attempt) ?? 0) >= 2) {
+      this.blocked++;
+      return "\u76F8\u540C\u64CD\u4F5C\u5DF2\u88AB\u62D2\u7EDD\u6216\u8FDE\u7EED\u8D85\u65F6\u3002\u8BF7\u4FDD\u7559\u5DF2\u4FDD\u5B58\u7684\u7248\u672C\uFF0C\u62A5\u544A\u5177\u4F53\u963B\u585E\uFF0C\u4E0D\u8981\u539F\u6837\u91CD\u8BD5\u3002";
+    }
+    if (name2 !== "write" || typeof args.content !== "string" || callId && callId === this.transferring)
+      return;
+    const file = this.path(args.file_path);
+    if (!file || !this.onTarget(file)) return;
+    const hash3 = textVersion(args.content);
+    for (const [prior, record2] of this.receipts)
+      if (prior !== file && basename(prior) === basename(file) && record2.digest === hash3) {
+        this.blocked++;
+        return "\u5DE5\u4F5C\u533A\u5DF2\u6709\u76F8\u540C\u6587\u4EF6\u3002\u8BF7\u4F7F\u7528 DSH \u5141\u8BB8\u7684\u6587\u4EF6\u590D\u5236\u6216\u5BFC\u51FA\u80FD\u529B\u5E76\u9A8C\u8BC1\u76EE\u6807\uFF0C\u4E0D\u8981\u91CD\u5199\u5168\u6587\u3002\u65E0\u6CD5\u590D\u5236\u65F6\u5C55\u793A\u539F\u4EF6\u5E76\u62A5\u544A\u672A\u9001\u8FBE\u3002";
+      }
+  }
+  failure(name2, args, body) {
+    const attempt = this.attempt(name2, args);
+    if (!attempt) return;
+    if (failed.test(body)) {
+      this.failures.set(attempt, 2);
+      const deniedMode = body.match(
+        /under (workspace-write|read-only) mode/i
+      )?.[1];
+      if (deniedMode) {
+        const same = this.attempt(name2, {
+          ...args,
+          sandbox_permissions: deniedMode
+        });
+        if (same) this.failures.set(same, 2);
+      }
+    } else if (transient.test(body))
+      this.failures.set(attempt, (this.failures.get(attempt) ?? 0) + 1);
+    else return;
+    this.pending = true;
+  }
+  change(path, body) {
+    if (!this.requested) return;
+    const file = this.path(path);
+    if (!file) return;
+    this.saved = true;
+    this.receipts.set(file, {
+      digest: body === void 0 ? void 0 : textVersion(body),
+      raw: body === void 0 ? void 0 : digest(body),
+      version: ++this.next,
+      checked: false
+    });
+    this.pending = true;
+  }
+  // Only the current request's own saved text is eligible. The model cannot
+  // supply new contents or a destination. All I/O runs through DSH policies.
+  async transfer(path, ask, fs, signal, invoke, active) {
+    const source = this.path(path);
+    const record2 = source && this.receipts.get(source);
+    if (!this.requested || !this.target || !source || !record2 || !record2.raw || this.onTarget(source) || !/\.(md|markdown|txt|csv)$/i.test(source) || /[<>:"|?*\x00-\x1f]/.test(basename(source)))
+      throw Error("\u53EA\u652F\u6301\u672C\u6B21\u8BF7\u6C42\u5DF2\u4FDD\u5B58\u7684\u5DE5\u4F5C\u533A Markdown\u3001TXT \u6216 CSV \u6587\u4EF6\u3002");
+    const version = record2.version;
+    if (this.transferring || (ask ? this.approvalFor !== version : this.attempted.has(version)))
+      throw Error(
+        "\u91CD\u590D\u4EA4\u4ED8\u6216\u5F53\u524D\u7248\u672C\u65E0\u9002\u7528\u7684 DSH \u5BA1\u6279\u8BF7\u6C42\u3002\u4FDD\u7559\u539F\u4EF6\uFF0C\u52FF\u91CD\u8BD5\u3002"
+      );
+    const id = randomUUID2();
+    this.transferring = id;
+    this.attempted.add(version);
+    this.approvalFor = void 0;
+    const check = () => {
+      signal.throwIfAborted();
+      if (!active() || this.receipts.get(source) !== record2)
+        throw Error("\u4EFB\u52A1\u6216\u6587\u4EF6\u7248\u672C\u53D8\u5316\uFF0C\u5DF2\u505C\u6B62\u4EA4\u4ED8\u3002");
+    };
+    const dest = join(this.target, basename(path));
+    try {
+      check();
+      const [root, src, folder, target] = await Promise.all(
+        [this.cwd, resolve2(this.cwd, path), this.target, dest].map(
+          (file) => fs.resolve(file, { cwd: this.cwd, signal })
+        )
+      );
+      if (!fs.contains(root, src) || !fs.contains(folder, target) || src.targetKey === target.targetKey || key(target.targetKey) !== key(join(folder.targetKey, basename(dest))) || (await fs.stat(src, signal))?.type !== "file" || await fs.stat(target, signal))
+        throw Error("\u6E90\u6587\u4EF6\u8D8A\u754C\u3001\u76EE\u6807\u5DF2\u5B58\u5728\u6216\u65E0\u6CD5\u786E\u8BA4\u8DEF\u5F84\uFF0C\u5DF2\u4FDD\u7559\u539F\u4EF6\u3002");
+      const read = async (file) => {
+        check();
+        const r = await invoke(randomUUID2(), "read", { file_path: file });
+        const value = r.value;
+        if (r.error || !value || value.offset !== 1 || !Array.isArray(value.lines) || value.totalLines !== value.lines.length || !value.lines.every(
+          (l, i) => l?.number === i + 1 && typeof l.text === "string"
+        ))
+          return;
+        for (const eol of ["\n", "\r\n"]) {
+          const body = value.lines.map((l) => l.text).join(eol);
+          for (const text4 of [body, body + eol])
+            if (text4.trim() && digest(text4) === record2.raw) return text4;
+        }
+      };
+      const content = await read(resolve2(this.cwd, path));
+      if (!content)
+        throw Error("\u539F\u751F\u8BFB\u56DE\u4E0E\u672C\u6B21\u4FDD\u5B58\u7684\u7248\u672C\u4E0D\u7B26\u6216\u5185\u5BB9\u4E0D\u5B8C\u6574\uFF0C\u672A\u4EA4\u4ED8\u3002");
+      check();
+      const result = await invoke(id, "write", {
+        file_path: dest,
+        content,
+        ...ask ? {
+          sandbox_permissions: "danger-full-access",
+          justification: "\u4EC5\u5C06\u672C\u6B21\u5DF2\u4FDD\u5B58\u7684\u6587\u6863\u539F\u6837\u5199\u5165 " + JSON.stringify(dest) + "\uFF0C\u4E0D\u8986\u76D6\u65E2\u6709\u6587\u4EF6\u3002"
+        } : {}
+      });
+      if (result.error) {
+        if (!ask && /sandbox: escalation available/i.test(result.error) && /under workspace-write mode/i.test(result.error)) {
+          this.approvalFor = version;
+          return "Desktop copy was NOT made. DSH offers a one-shot approval for this exact file. To ask via DSH call omo_deliver with the same file_path and request_approval=true once. Never retry a rejected approval.";
+        }
+        throw Error(
+          "DSH \u672A\u5141\u8BB8\u6216\u672A\u5B8C\u6210\u684C\u9762\u5199\u5165\uFF0C\u8BF7\u5C55\u793A\u5DE5\u4F5C\u533A\u539F\u4EF6\u5E76\u8BF4\u660E\u672A\u9001\u8FBE\uFF0C\u4E0D\u8981\u91CD\u8BD5\u3002"
+        );
+      }
+      if (result.value?.after !== content || await read(dest) !== content)
+        return "DSH \u5199\u5165\u540E\u65E0\u6CD5\u6838\u5BF9\u5B8C\u6574\u7248\u672C\uFF0C\u8BF7\u6807\u660E\u672A\u9A8C\u8BC1\u3002\u4E0D\u8981\u91CD\u5199\u3002";
+      return "DSH \u5DF2\u5199\u5165\u5E76\u6838\u5BF9\u76F8\u540C\u5185\u5BB9\uFF0C\u53EF\u5C55\u793A\u76EE\u6807\u6587\u4EF6\uFF1A" + JSON.stringify(dest);
+    } finally {
+      this.transferring = void 0;
+    }
+  }
+  readback(path, value) {
+    if (!this.requested || !value || value.offset !== 1 || !Array.isArray(value.lines) || value.totalLines !== value.lines.length || !value.lines.every(
+      (l, i) => l?.number === i + 1 && typeof l.text === "string"
+    ))
+      return;
+    const file = this.path(path);
+    if (!file) return;
+    const version = textVersion(value.lines.map((l) => l.text).join("\n"));
+    const record2 = this.receipts.get(file);
+    if (record2) record2.checked = record2.digest === version;
+    else if (this.onTarget(file) && this.receipts.size) {
+      for (const [prior, source] of this.receipts) {
+        if (!this.onTarget(prior) && basename(prior) === basename(file) && source.digest === version) {
+          this.receipts.set(file, { ...source, checked: true });
+          this.pending = true;
+          break;
+        }
+      }
+    }
+  }
+  notice() {
+    if (!this.pending) return "";
+    this.pending = false;
+    const files = [...this.receipts].slice(-4).map(([path, f]) => ({
+      path,
+      revision: f.version,
+      desktop: this.onTarget(path),
+      matchingText: f.checked
+    }));
+    return "Delivery check: " + JSON.stringify(files) + ". Verify only outstanding requirements. For a native copy use its verified destination, not the staging receipt. No repeated full writes, guessed paths or permission retries after denial. Distinguish saved, verified and actually delivered. If still blocked offer the saved file with the exact limitation.";
+  }
+  summary() {
+    if (!this.requested) return "";
+    const target = [...this.receipts].filter(([file]) => this.onTarget(file));
+    return "\u684C\u9762\u4EA4\u4ED8 \xB7 " + (this.saved ? "\u5DF2\u89C2\u5BDF\u5230\u6587\u4EF6\u53D8\u66F4" : "\u672A\u89C2\u5BDF\u5230\u6587\u4EF6\u53D8\u66F4") + "\uFF0C\u76EE\u6807\u76EE\u5F55" + (!this.target ? "\u672A\u89E3\u6790" : this.known ? "\u5DF2\u786E\u8BA4" : "\u4E3A\u5E38\u89C4\u8DEF\u5F84") + "\uFF0C\u76EE\u6807\u6587\u4EF6 " + target.length + "\uFF0C\u540C\u7248\u8BFB\u56DE " + target.filter(([, r]) => r.checked).length + "\uFF0C\u62E6\u622A\u91CD\u590D\u64CD\u4F5C " + this.blocked + " \u6B21\u3002\u5916\u90E8\u590D\u5236\u4EE5\u5B9E\u9645\u76EE\u6807\u6838\u9A8C\u4E3A\u51C6\u3002";
   }
 };
 
@@ -2268,13 +2828,21 @@ var deep = /深度|全面|深入|多角度|并行|并发|综合|架构|优化|�
 var corpus = /(?:本地|目录|文件夹|多份|多篇|批量).{0,32}(?:文档|资料|报告|\.md)|(?:文档|资料).{0,24}(?:筛选|合并|归纳)|\b(?:local documents|folder|corpus)\b/i;
 var repository = /当前(?:项目|目录|工程)|本地|仓库|源码|源代码|代码库|依赖版本|\b(?:this project|local|repo|codebase)\b/i;
 var publicSurvey = /(?:调研|研究|检索|比较|对比|选型|survey|compare|research)/i;
+function publicQuery(task) {
+  return /(?:github|npm|pypi|开源社区|公开项目)/i.test(task) && /检索|搜[索集]|调研|热点|热门|最新|榜单|trending|research/i.test(task) && !/(?:本地|本仓库|当前项目|离线).{0,12}(?:github|npm|pypi)/i.test(task);
+}
+var trendGuide = "For trend claims separate totals, gains, ranking windows and hypotheses. Verify important comparisons at original sources. Disjoint observations do not support continuous leadership. State sampling limits in the summary. A fallback such as newly created repositories sorted by stars is a different sample, never an equivalent Trending ranking. Qualify missing evidence instead of repeating searches.";
+var trendQuery = /趋势|热门|热点|增速|增量|排名|排行|trending|fastest.growing/i;
 function width(c) {
   return Math.max(0, c.limit - c.running);
 }
 var lookupGuide = "Read named inputs directly. Start discovery in the smallest relevant directory. Narrow broad or timed-out searches before retrying. Avoid repeated page lookups.";
 var deliveryGuide = "Check the final answer against the actual deliverable and source evidence. Keep version and permission conditions. Derive totals and test counts from observed data, round only at the end and omit unsupported numbers. Distinguish unverified facts from confirmed absence.";
 function ulwDirective(s, task, c) {
-  const roles = auxiliaryRoles(s);
+  const localOnly = offline(task);
+  const roles = auxiliaryRoles(s).filter(
+    (name2) => !localOnly || name2 !== "librarian"
+  );
   if (!width(c) || !roles.some((role2) => role2 !== "plan"))
     return [
       "ULW \xB7 This user turn only. Delegation is unavailable. Complete permitted work directly, respecting the user's scope and restrictions.",
@@ -2285,17 +2853,20 @@ function ulwDirective(s, task, c) {
   const custom = roles.flatMap(
     (id) => s.roles[id]?.description ? [id + " = " + s.roles[id].description?.slice(0, 160)] : []
   );
-  const guidance = corpus.test(task) ? "Narrow relevant sections locally; split by non-overlapping corpus, check missing and outdated evidence. Keep a single owner for the final file." : !offline(task) && publicSurvey.test(task) && !repository.test(task) && /主流|行业|全网|公开|各大网站|产品|平台|插件|工具|platforms/i.test(task) ? "Compare public sources by distinct questions, without a local code survey. Use enabled researchers for primary evidence, independent limitations and version checks. Reserve decisions until evidence exists." : offline(task) ? "Use local evidence only." : roles.includes("librarian") && broadNews.test(task) && !code2.test(task) ? "This is a current-events request. Prefer Librarian for public sources. Split independent topics when useful; no local code survey. Require source URLs, dates and the requested time window." : roles.includes("explore") && code2.test(task) && deep.test(task) ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Use Explore for independent traces where it helps." : "";
+  const guidance = corpus.test(task) ? "Narrow relevant sections locally; split by non-overlapping corpus, check missing and outdated evidence. Keep a single owner for the final file." : !localOnly && publicQuery(task) && !repository.test(task) ? "Compare public sources by independent questions, no local code survey. Prefer the enabled external research specialist. Identify the selection window, cite original evidence and expose gaps before writing." : !localOnly && publicSurvey.test(task) && !repository.test(task) && /主流|行业|全网|公开|各大网站|产品|平台|插件|工具|platforms/i.test(
+    task
+  ) ? "Compare public sources by distinct questions, without a local code survey. Use enabled researchers for primary evidence, independent limitations and version checks. Reserve decisions until evidence exists." : offline(task) ? "Use local evidence only." : roles.includes("librarian") && broadNews.test(task) && !code2.test(task) ? "This is a current-events request. Prefer Librarian for public sources. Split independent topics when useful; no local code survey. Require source URLs, dates and the requested time window." : roles.includes("explore") && code2.test(task) && deep.test(task) ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Use Explore for independent traces where it helps." : "";
   const categories = auxiliaryRole(s, "sisyphus-junior") ? categoryIds(s).filter((k) => activeCategory(s, k)) : [];
   return [
     "ULW \xB7 This user turn only. Strongly prefer DSH native subagents for every useful, separable assignment. There is no minimum number of workers.",
     "Classify the actual intent: explanation, investigation, evaluation, planning, implementation, or repair. Distinguish what must be produced from what needs evidence. Use the current request and prior context to infer the intended deliverable, scope, constraints and success checks. Briefly state your approach in the user's language. Do not turn a review into edits.",
-    "Delegate when a specialist, separate context or parallel work improves the outcome. For a simple task, answer or act directly. A single specialist can own a complete task. Split independent scopes concurrently when useful. Never invent a second assignment or repeat a source to increase the count.",
+    "Delegate when a specialist, separate context or parallel work improves the outcome. For a simple task, answer or act directly. A single specialist can own a complete task. Split independent scopes concurrently when useful. Balance by expected work: separate a heavy investigation from unrelated checks, batch tiny related checks. Never invent a second assignment or repeat a source to increase the count.",
     "DSH currently has " + width(c) + " free slot(s). Excess independent calls queue. For concurrent work, put the first job at top level and only additional jobs in parallel. Omit parallel for one job. Split by unique scope and output, not by agent name. Reuse the same specialist concurrently for distinct scopes. One subagent_type OR category per assignment. Enabled roles: " + roles.join(", ") + ". Categories: " + categories.join(", ") + ".",
     "Match each assignment to an enabled specialist first. Use a category only for work outside the specialists' scope. Keep evidence gathering separate from subsequent analysis and writing. Use relevant skills and custom agents. For implementation agree interfaces before parallel edits. Declare disjoint write_scopes. Serialize shared resources and final integration checks.",
     "For code changes verify observable behavior, including failure and cancellation paths when relevant. If execution is unavailable, trace critical state transitions and label that as inspection. Do not claim a test passed without a run.",
     "When the user asks for one worker per independent source, dispatch all named sources in the SAME first batch. Job 0 belongs at top level only. Give each child one source boundary and forbid reading siblings' files. For local Office data partition by document or worksheet. For parallel edits use file tools, then have one owner run the shared verification after all edits finish.",
     localAddition(task) ? deltaGuide : guidance,
+    ...!localOnly && trendQuery.test(task) && (publicQuery(task) || publicSurvey.test(task) || broadNews.test(task)) ? [trendGuide] : [],
     ...sources2.length >= 2 ? [
       "For local histories, consider separate Explore scopes for " + sources2.join(", ") + ". Limit each assignment to its own source. Report unavailable sources without widening permissions."
     ] : [],
@@ -2341,21 +2912,21 @@ var UlwRound = class {
     signal.throwIfAborted();
     if (!this.slots)
       throw Error("\u5F53\u524D DSH \u5B50\u4EE3\u7406\u540D\u989D\u5DF2\u6EE1\uFF0C\u8BF7\u76F4\u63A5\u5904\u7406\u53EF\u72EC\u7ACB\u5B8C\u6210\u7684\u5DE5\u4F5C\u3002");
-    const key = prompt.trim().replace(/\s+/g, " ");
-    if (!key || this.seen.has(key))
+    const key2 = prompt.trim().replace(/\s+/g, " ");
+    if (!key2 || this.seen.has(key2))
       throw Error(
         "ULW \u4EFB\u52A1\u91CD\u590D\u6216\u4E3A\u7A7A\u3002\u590D\u7528\u5DF2\u542F\u52A8\u7684\u4F1A\u8BDD\uFF0C\u53EA\u8865\u5145\u5C1A\u672A\u6D3E\u53D1\u7684\u72EC\u7ACB\u8303\u56F4\u3002"
       );
-    this.seen.add(key);
+    this.seen.add(key2);
     if (this.active >= this.slots) {
-      await new Promise((resolve5, reject) => {
+      await new Promise((resolve6, reject) => {
         const grant = () => {
           signal.removeEventListener("abort", cancel);
-          resolve5();
+          resolve6();
         };
         const cancel = () => {
           this.waiting.delete(grant);
-          this.seen.delete(key);
+          this.seen.delete(key2);
           reject(signal.reason);
         };
         this.waiting.add(grant);
@@ -2371,7 +2942,7 @@ var UlwRound = class {
     };
     let pending2;
     try {
-      if (signal.aborted) this.seen.delete(key);
+      if (signal.aborted) this.seen.delete(key2);
       signal.throwIfAborted();
       const child = await launch();
       if (backgroundRun && child.output === void 0) {
@@ -2505,9 +3076,16 @@ function deliveryIntent(text4) {
   const solo = noDelegate.test(task) || noDelegationInList.test(task);
   const explicit = /^\s*[@/]/.test(task);
   const quiet = explicit || solo || skip.test(task.replace(/(?:不要|禁止|不用|无需)联网[，,。；\s]*/g, ""));
-  const web = !offlineOnly && external.test(task);
+  const clauses = task.split(/[，,。；;\n]/);
+  const affirmative = clauses.some(
+    (part) => !skip.test(part) && /(?:生成|撰写|整理成|编写|汇总为|保存为|输出为|导出|写成)/.test(part) && document.test(part)
+  );
+  const requestedReport = affirmative && !/["“”「」]|提示词|举例|示例|假设|如果|如何|怎么|能否|是否|只读|[?？]|先.{0,9}(?:确认|审阅)|(?:不要|不得|不用|禁止|无需|不必|别|暂不|仅|只需|只要)(?!联网|上网|委派|调用)/i.test(
+    task
+  );
+  const web = !offlineOnly && (external.test(task) || publicQuery(task));
   const code3 = !quiet && implementation.test(task);
-  const report = !quiet && document.test(task) && produce.test(task) && !/(?:简短|简要|一句话|一两句|几句话|brief|short)\s*(?:的|版|technical)?\s*(?:核对|检查|验证)?(?:报告|总结|说明|report|summary)/i.test(
+  const report = (!quiet || !explicit && !solo && requestedReport) && document.test(task) && produce.test(task) && !/(?:简短|简要|一句话|一两句|几句话|brief|short)\s*(?:的|版|technical)?\s*(?:核对|检查|验证)?(?:报告|总结|说明|report|summary)/i.test(
     task
   );
   const selection3 = discovery.test(task);
@@ -2519,7 +3097,7 @@ function deliveryIntent(text4) {
   const followUp = !quiet && /(?:继续|刚才|上述|上次|之前|原来|基于|接着|上一版|那份|补充|追加|修订|重写|continue|revise|amend)/i.test(
     task
   );
-  const direct = bundle && !followUp && text4.trim() === task && task.length <= 900 && localMarkdown(task);
+  const direct = !quiet && bundle && !followUp && text4.trim() === task && task.length <= 900 && localMarkdown(task);
   return {
     direct,
     complex,
@@ -2532,7 +3110,9 @@ function deliveryIntent(text4) {
     bundle,
     mixed,
     web,
-    followUp
+    followUp,
+    desktop: !explicit && (!quiet || requestedReport) && desktopRequested(task),
+    trends: web && trendQuery.test(task)
   };
 }
 async function tinyCollection(task, fs, cwd, signal) {
@@ -2595,10 +3175,11 @@ function initialAdvice(i, c, prior) {
     parts.push(
       "Have Explore narrow the corpus by names, headings and relevant sections. Partition by distinct scope, check omissions, return locations and limitations. Do not load the whole corpus into the parent."
     );
-  if (i.web && i.report && c.librarian)
+  if (i.web && i.report && !i.mixed && c.librarian)
     parts.push(
       "Partition public evidence by independent questions among Librarians. Check provenance and version conflicts before writing. Use one owner per topic. Pass only selected facts, precise source locations, unresolved conflicts and acceptance checks downstream."
     );
+  if (i.trends) parts.push(trendGuide);
   if (i.complex) parts.push(codeTask);
   if (i.report && c.writing && !i.code)
     parts.push(
@@ -2624,7 +3205,9 @@ function testCommand(name2, command) {
   return /^(?:pwsh|bash|shell|exec_command)$/.test(name2) && typeof command === "string" && checks.test(command);
 }
 var Delivery = class {
+  collaboration = new Collaboration();
   limits;
+  files;
   verification;
   executionBlocked = /* @__PURE__ */ new Set();
   sandboxBlocked(id, cwd) {
@@ -2640,10 +3223,13 @@ var Delivery = class {
   close() {
     this.lifetime.abort();
     this.handoffs.clear();
+    this.collaboration.reset();
   }
   summary() {
     return [
       this.metrics.summary(),
+      this.collaboration.summary(),
+      this.files.summary(),
       this.handoffs.summary(),
       this.limits.summary()
     ].filter(Boolean).join("\n");
@@ -2690,7 +3276,7 @@ var Delivery = class {
     }
     if (this.receipts.size) {
       notes.push(
-        "Results just delivered by " + Array.from(this.receipts).join(", ") + ". Reuse an exact supported result, including version and original URL. Check only missing, disputed, stale or high-risk facts. Do not reopen the whole input set or fetch the same version URL again for routine confirmation."
+        "Results just delivered by " + Array.from(this.receipts).join(", ") + ". Reuse an exact supported result, including version and original URL. Check only missing, disputed, stale or high-risk facts. Keep deductions and unknowns separate. Repeating the same lookup is not independent evidence. For a gap use a different test or continue its owner. Preserve uncertainty in the deliverable."
       );
       this.receipts.clear();
     }
@@ -2739,6 +3325,9 @@ var Delivery = class {
       previous?.scopeKey === scopeKey ? previous.evidenceLog : void 0
     );
     this.intent = deliveryIntent(task);
+    this.files = new FileDelivery(
+      this.intent.desktop && !this.limits.inspection
+    );
     if (this.evidenceLog.supplement && previous?.scopeKey === scopeKey && previous.intent.offlineOnly)
       this.intent.offlineOnly = true;
     this.preserveOutput = /原样输出|完整(?:输出|日志|原文)|逐字|不要(?:压缩|省略)|verbatim|full (?:output|logs?)/i.test(
@@ -2754,6 +3343,7 @@ var Delivery = class {
   reports = /* @__PURE__ */ new Map();
   restored = /* @__PURE__ */ new Map();
   start(id, role2 = "", category, recovery = false) {
+    this.collaboration.begin(id);
     this.specialists.add(category ?? role2);
     this.diagnostics.begin(
       id,
@@ -2820,7 +3410,9 @@ var Delivery = class {
       ))
         status = "partial";
     }
-    if (status === "delivered" && !this.denied.has(worker.id)) {
+    const publish = status === "delivered" && !this.denied.has(worker.id);
+    this.collaboration.finish(worker.id, publish);
+    if (publish) {
       this.receipts.add(worker.category ?? worker.role);
       this.handoffs.publish(worker.id, final);
     }
@@ -2853,7 +3445,10 @@ var Delivery = class {
   }
   observe(name2, args, ok, checkRevision, owner, after, readBody) {
     this.metrics.tool(name2, args, ok);
+    if (/^(pwsh|bash|shell|exec_command|run_code|interactive_bash|compress)$/.test(name2))
+      this.collaboration.changed();
     if (ok && changedTools.has(name2)) {
+      this.collaboration.changed();
       this.revision++;
       this.checksFailed.clear();
       this.reviewOffered = false;
@@ -2870,6 +3465,8 @@ var Delivery = class {
           f,
           typeof body === "string" ? body : void 0
         );
+        this.files.change(f, typeof body === "string" ? body : void 0);
+        this.metrics.saved();
         if (/\.m(?:d|arkdown)$/i.test(f) && typeof body === "string") {
           this.issues.set(f, [
             ...markdownIssues(body),
@@ -2988,7 +3585,7 @@ async function targets(fs, cwd, names, signal, relative4) {
   const dir = relative4 ? await fs.resolve(".", options) : void 0;
   const resolved = await Promise.all(
     names.map(async (path) => {
-      if (relative4 && (isAbsolute3(path) || /^(?:[a-z]:|~|[\\/])|(?:^|[\\/])\.\.(?:[\\/]|$)|[*?]/i.test(path)))
+      if (relative4 && (isAbsolute4(path) || /^(?:[a-z]:|~|[\\/])|(?:^|[\\/])\.\.(?:[\\/]|$)|[*?]/i.test(path)))
         throw Error(
           "write_scopes \u53EA\u63A5\u53D7\u5DE5\u4F5C\u533A\u5185\u7684\u76F8\u5BF9\u6587\u4EF6\u6216\u76EE\u5F55\uFF0C\u4E0D\u80FD\u4F7F\u7528\u901A\u914D\u7B26\u3002"
         );
@@ -3070,12 +3667,12 @@ var Assignments = class {
     const pending2 = [];
     const seen = /* @__PURE__ */ new Set();
     for (const task of items) {
-      const key = assignmentKey(task);
-      if (seen.has(key))
+      const key2 = assignmentKey(task);
+      if (seen.has(key2))
         throw Error(
           "ULW \u4EFB\u52A1\u91CD\u590D\u6216\u4E3A\u7A7A\u3002\u6574\u6279\u5C1A\u672A\u6D3E\u53D1\u3002\u9876\u5C42\u662F\u7B2C 1 \u9879\uFF0Cparallel \u4ECE\u7B2C 2 \u9879\u5F00\u59CB\u3002\u8BF7\u6309\u72EC\u7ACB\u8BC1\u636E\u8303\u56F4\u4FEE\u6B63\u540E\u4E00\u6B21\u63D0\u4EA4\u3002"
         );
-      seen.add(key);
+      seen.add(key2);
       const entry = {
         owner: "pending:" + pending2.length,
         root: this.root(parent),
@@ -3098,8 +3695,8 @@ var Assignments = class {
     const request2 = this.current(parent);
     const resolved = await this.resolve(fs, cwd, signal, scope);
     signal.throwIfAborted();
-    const key = prompt.trim().replace(/\s+/g, " ");
-    const fingerprint2 = request2 && !recovery && deduplicate ? createHash3("sha256").update(
+    const key2 = prompt.trim().replace(/\s+/g, " ");
+    const fingerprint2 = request2 && !recovery && deduplicate ? createHash5("sha256").update(
       JSON.stringify([
         parent,
         worker.role,
@@ -3124,7 +3721,7 @@ var Assignments = class {
     const root = this.root(parent);
     for (const other of this.active.values()) {
       if (other.id === worker.id) throw Error("\u8BE5\u5B50\u4F1A\u8BDD\u4ECD\u5728\u8FD0\u884C\u3002");
-      if (!recovery && other.parent === parent && other.key === key && !other.recovery)
+      if (!recovery && other.parent === parent && other.key === key2 && !other.recovery)
         throw Error("\u540C\u4E00\u4EFB\u52A1\u5DF2\u5728\u6267\u884C\uFF0C\u8BF7\u7B49\u5F85\u5DF2\u542F\u52A8\u7684\u5B50\u4F1A\u8BDD\u3002");
       if (other.root === root && worker.category === "writing" && other.category === "writing" && (!resolved.files.length || !other.files.length))
         throw Error("\u5DF2\u6709 Writing \u5728\u6267\u884C\u3002\u4E0D\u540C\u6587\u6863\u9700\u5206\u522B\u6307\u5B9A write_scopes\u3002");
@@ -3138,7 +3735,7 @@ var Assignments = class {
       recovery,
       fingerprint: fingerprint2,
       selection: selection3,
-      key,
+      key: key2,
       ...resolved,
       offline: !!request2?.intent.offlineOnly || !!this.active.get(parent)?.offline,
       declared: scope.write_scopes !== void 0,
@@ -3248,7 +3845,7 @@ var Assignments = class {
 
 // src/host/platform.ts
 import { statSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir as homedir2 } from "node:os";
 import { posix, win32 } from "node:path";
 function hostShell(platform = process.platform) {
   return platform === "win32" ? "pwsh" : "bash";
@@ -3291,7 +3888,7 @@ function resolvePlaywrightCli(configured) {
   const paths2 = configured ? [configured] : playwrightCandidates(
     process.platform,
     process.env,
-    homedir(),
+    homedir2(),
     process.execPath
   );
   return paths2.find((file) => {
@@ -3323,13 +3920,13 @@ function analysisGuide(tools, office) {
 function analysisDocument(name2, args) {
   if (name2 === "document_render")
     return !args || Object.keys(args).every(
-      (key) => ["input", "pages", "sheet", "range", "dpi", "renderer"].includes(key)
+      (key2) => ["input", "pages", "sheet", "range", "dpi", "renderer"].includes(key2)
     );
   if (name2 !== "document_convert") return false;
   if (!args) return true;
   if (typeof args.input !== "string") return false;
   return Object.keys(args).every(
-    (key) => ["input", "format", "sheet"].includes(key)
+    (key2) => ["input", "format", "sheet"].includes(key2)
   ) && (args.format === "txt" && /\.(docx?|odt)$/i.test(args.input) || args.format === "csv" && /\.(xlsx?|ods)$/i.test(args.input));
 }
 function bindAnalysisShell(session, parent, services, definition) {
@@ -3740,17 +4337,17 @@ var promptFields = {
   "system.locale": "\u5BBF\u4E3B\u533A\u57DF\u8BBE\u7F6E",
   "system.timezone": "\u5BBF\u4E3B\u65F6\u533A"
 };
-function variableKey(key) {
-  return /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(key) && !["constructor", "prototype", "__proto__"].includes(key);
+function variableKey(key2) {
+  return /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(key2) && !["constructor", "prototype", "__proto__"].includes(key2);
 }
 function renderTemplate(text4, values, variables) {
   return text4.replace(
     /\\?\{\{\s*([a-z]+)\.([a-zA-Z][\w-]*)\s*\}\}/g,
-    (match, group, key) => {
+    (match, group, key2) => {
       if (match.startsWith("\\")) return match.slice(1);
       if (group === "var")
-        return variables && variableKey(key) && Object.hasOwn(variables, key) ? variables[key] : match;
-      const field = group + "." + key;
+        return variables && variableKey(key2) && Object.hasOwn(variables, key2) ? variables[key2] : match;
+      const field = group + "." + key2;
       return Object.hasOwn(promptFields, field) ? values[field] : match;
     }
   );
@@ -3965,7 +4562,7 @@ function goalCreationPolicy(declined, ulw) {
 }
 
 // src/host/project-rules.ts
-import { dirname, join, relative as relative2, resolve as resolve2, isAbsolute as isAbsolute4, sep as sep2 } from "node:path";
+import { dirname as dirname2, join as join2, relative as relative2, resolve as resolve3, isAbsolute as isAbsolute5, sep as sep2 } from "node:path";
 import {
   PROJECT_MARKERS,
   EXCLUDED_DIRS,
@@ -3983,10 +4580,10 @@ var standalone = ".github/copilot-instructions.md";
 var dirs = PROJECT_RULE_SUBDIRS.filter(
   ([prefix]) => prefix !== ".omo" && prefix !== ".sisyphus"
 );
-var normalize = (name2) => name2.replaceAll("\\", "/");
+var normalize2 = (name2) => name2.replaceAll("\\", "/");
 function inside(dir, file) {
   const rel = relative2(dir, file);
-  return !isAbsolute4(rel) && rel !== ".." && !rel.startsWith(".." + sep2);
+  return !isAbsolute5(rel) && rel !== ".." && !rel.startsWith(".." + sep2);
 }
 function rulePaths(name2, args, meta) {
   if (name2 === "apply_patch") return getApplyPatchTargetPaths(meta, args);
@@ -4041,10 +4638,10 @@ var ProjectRules = class {
       }
     };
     const parents = [];
-    for (let dir = folder; inside(cwd, dir); dir = dirname(dir)) {
+    for (let dir = folder; inside(cwd, dir); dir = dirname2(dir)) {
       parents.push(dir);
-      if (dir === cwd || dirname(dir) === dir) break;
-      if ((await Promise.all(PROJECT_MARKERS.map((m) => locate(join(dir, m))))).some(Boolean))
+      if (dir === cwd || dirname2(dir) === dir) break;
+      if ((await Promise.all(PROJECT_MARKERS.map((m) => locate(join2(dir, m))))).some(Boolean))
         break;
     }
     const root = parents.at(-1) ?? cwd;
@@ -4052,7 +4649,7 @@ var ProjectRules = class {
     const items = [];
     const scanned = /* @__PURE__ */ new Set();
     const add2 = (file, realPath, source, distance) => {
-      const relativePath = normalize(relative2(cwd, file));
+      const relativePath = normalize2(relative2(cwd, file));
       if (!/[\r\n]/.test(relativePath))
         items.push({
           file,
@@ -4079,7 +4676,7 @@ var ProjectRules = class {
         if (items.length >= 256) break;
         if (!e.name || /[\\/\r\n]/.test(e.name) || e.name === ".." || e.name === "." || !fs.contains(boundary, e.target))
           continue;
-        const path = join(dir, e.name);
+        const path = join2(dir, e.name);
         if (e.type === "directory" && !EXCLUDED_DIRS.has(e.name))
           await collect2(path, source, distance);
         else if (e.type === "file" && (source === ".github/instructions" ? GITHUB_INSTRUCTIONS_PATTERN.test(e.name) : RULE_EXTENSIONS.some((ext) => e.name.endsWith(ext))))
@@ -4088,11 +4685,11 @@ var ProjectRules = class {
     };
     for (const [distance, parent] of parents.entries()) {
       for (const [top, sub] of dirs)
-        await collect2(join(parent, top, sub), top + "/" + sub, distance);
+        await collect2(join2(parent, top, sub), top + "/" + sub, distance);
     }
-    const single = await locate(join(root, standalone));
+    const single = await locate(join2(root, standalone));
     if (single?.type === "file" && fs.contains(boundary, single.t))
-      add2(join(root, standalone), single.t.targetKey, standalone, 0);
+      add2(join2(root, standalone), single.t.targetKey, standalone, 0);
     const scan = { root, items: sortCandidates(items) };
     if (this.scans.size >= 64)
       this.scans.delete(this.scans.keys().next().value);
@@ -4104,7 +4701,7 @@ var ProjectRules = class {
     let remaining = 12e3;
     const output3 = [];
     for (const path of files.slice(0, 64)) {
-      const absolute = resolve2(cwd, path);
+      const absolute = resolve3(cwd, path);
       if (!inside(cwd, absolute) || absolute === cwd || !remaining) continue;
       try {
         const base = await fs.resolve(".", { cwd, signal });
@@ -4113,7 +4710,7 @@ var ProjectRules = class {
         const { root, items } = await this.candidates(
           fs,
           cwd,
-          dirname(absolute),
+          dirname2(absolute),
           signal
         );
         if (!items.length) continue;
@@ -4136,10 +4733,10 @@ var ProjectRules = class {
             if (parseError || !body.trim() || body.includes("\0")) continue;
             const reason = source === standalone ? "copilot-instructions (always apply)" : shouldApplyRule(data, absolute, root).reason;
             if (!reason || /[\r\n]/.test(reason)) continue;
-            const hash2 = createContentHash(body);
-            if (this.paths.has(relativePath) || this.hashes.has(hash2)) continue;
+            const hash3 = createContentHash(body);
+            if (this.paths.has(relativePath) || this.hashes.has(hash3)) continue;
             this.paths.add(relativePath);
-            this.hashes.add(hash2);
+            this.hashes.add(hash3);
             const out = { output: "" };
             await appendInjectedRulesToOutput(
               out,
@@ -4247,14 +4844,14 @@ var HashlineReads = class {
       );
     const end = w.offset + w.lines.length - 1;
     const anchor = (id) => {
-      const { line: line2, hash: hash2 } = parseLineRef(id);
+      const { line: line2, hash: hash3 } = parseLineRef(id);
       const n = line2 - w.offset + 1;
       const row = w.lines[n - 1];
       if (!row)
         throw Error(
           "Anchor is outside the last read window. Re-read all affected lines."
         );
-      if (computeLineHash(line2, row.text) !== hash2)
+      if (computeLineHash(line2, row.text) !== hash3)
         throw Error(
           "LINE#ID mismatch. Re-read before editing. Current anchor: " + ref(line2, row.text)
         );
@@ -4363,7 +4960,7 @@ function fallbackMode(settings) {
     return "model";
   return "off";
 }
-async function* watchSilence(source, signal, timeouts, trigger, failed) {
+async function* watchSilence(source, signal, timeouts, trigger, failed2) {
   let revision = 0, timer;
   const disarm = () => {
     ++revision;
@@ -4376,7 +4973,7 @@ async function* watchSilence(source, signal, timeouts, trigger, failed) {
     timer = setTimeout(
       () => {
         const current = () => generation === revision && !signal.aborted;
-        if (current()) void trigger(current).catch(failed);
+        if (current()) void trigger(current).catch(failed2);
       },
       Math.max(1, seconds * 1e3)
     );
@@ -4463,6 +5060,7 @@ var SearchCheckpoint = class {
   seen = /* @__PURE__ */ new Set();
   recent = [];
   scanned = 0;
+  scanSize = 0;
   data = 0;
   touched = false;
   fresh = false;
@@ -4489,38 +5087,39 @@ var SearchCheckpoint = class {
   observe(name2, args, size) {
     if (this.finished || size <= 0) return;
     const local2 = this.role === "explore";
-    let key;
+    let key2;
     if (local2) {
       if (name2 === "grep" || name2 === "glob") {
         this.scanned++;
+        this.scanSize += size;
         this.touched = true;
         return;
       }
       if (name2 !== "read" || typeof args.file_path !== "string") return;
-      key = args.file_path;
+      key2 = args.file_path;
       const from = Math.max(1, Number(args.offset) || 1);
       const to = from + Math.max(1, Number(args.limit) || 1);
-      const ranges = this.coverage.get(key) ?? [];
+      const ranges = this.coverage.get(key2) ?? [];
       if (ranges.some(([lo, hi]) => lo <= from && hi >= to)) this.repeats++;
       else if (ranges.length < 32 && this.coverage.size < 96) {
         if (ranges.some(([, end]) => end === from)) this.fresh = true;
         ranges.push([from, to]);
-        this.coverage.set(key, ranges);
+        this.coverage.set(key2, ranges);
       }
     } else {
       this.response = true;
       const provider = /__query[-_]docs$/i.test(name2);
       const target = provider ? args.libraryId ?? args.library_id ?? args.context7CompatibleLibraryID : args.url;
       if (typeof target !== "string" || !target.length) return;
-      key = name2 + ":" + target;
+      key2 = name2 + ":" + target;
       if (provider) this.lookups++;
       if (name2 === "web_fetch") this.pages++;
     }
     this.touched = true;
     this.data += size;
-    if (!this.seen.has(key)) {
+    if (!this.seen.has(key2)) {
       this.fresh = true;
-      if (this.seen.size < 96) this.seen.add(key);
+      if (this.seen.size < 96) this.seen.add(key2);
     }
   }
   // A checkpoint asks the specialist to deliver its current evidence in
@@ -4540,7 +5139,7 @@ var SearchCheckpoint = class {
     this.batches++;
     const local2 = this.role === "explore";
     const stall = this.recent.length === 7 && !this.recent.some(Boolean);
-    const returning = local2 ? this.batches >= 12 && (this.scanned >= 5 || this.repeats >= 3) && this.seen.size >= 2 && this.data >= 24e3 : this.lookups >= 7 && this.batches >= 7 && this.data >= 4e3 || this.pages >= 8 && this.batches >= 3 && this.data >= 24e3;
+    const returning = local2 ? (this.batches >= 12 || this.batches >= 5 && this.seen.size >= 3 && this.data + this.scanSize >= 48e3) && (this.scanned >= 5 || this.repeats >= 3) && this.seen.size >= 2 && this.data >= 24e3 : this.lookups >= 7 && this.batches >= 7 && this.data >= 4e3 || this.pages >= 8 && this.batches >= 3 && this.data >= 24e3;
     if (!returning) return false;
     if (!this.advised) {
       this.advised = this.pending = true;
@@ -4556,7 +5155,7 @@ var SearchCheckpoint = class {
       return "Return the evidence gathered so far to your parent NOW. Include precise locations or source links, the answer and any unverified point. Distinguish gaps from negative findings. Do not claim completion of missing checks.";
     if (!this.pending) return "";
     this.pending = false;
-    return "Time to hand back findings. Answer the original question with evidence now, including specific unresolved gaps. Avoid broadening scope or pursuing optional details. If a critical fact is missing, use only a targeted check before returning.";
+    return "Time to hand back findings. Your parent receives this answer as your result. Include concrete findings, sources and unresolved gaps in this response, never just a progress update or promise to send the report. If a critical fact is missing, use only a targeted check before returning." + (this.role === "explore" ? " An ignored, hidden or timed-out path is not evidence of absence. Skip generated copies, dependency trees and unrelated samples. Cite only the decisive files and lines." : "");
   }
 };
 
@@ -4597,7 +5196,7 @@ var ResumeWatch = class {
   async wait(messageId, signal, ms = 18e5, interval = 1e3) {
     const deadline = Date.now() + ms;
     const host = this.host;
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve6, reject) => {
       let timer;
       let finished = false;
       let checking = false;
@@ -4623,7 +5222,7 @@ var ResumeWatch = class {
           if (this.terminal) {
             cleanup();
             if (consumed || this.terminal.stopReason !== "completed")
-              resolve5(this.terminal);
+              resolve6(this.terminal);
             else
               reject(
                 Error("\u5B50\u4F1A\u8BDD\u5DF2\u7ED3\u675F\uFF0C\u65E0\u6CD5\u786E\u8BA4\u672C\u6B21\u6D88\u606F\u5DF2\u6D88\u8D39\uFF0C\u7ED3\u679C\u5F85\u6838\u5BF9\u3002")
@@ -4697,9 +5296,9 @@ var ChildResumeGate = class {
     if (this.pending.has(id)) throw Error("\u8BE5\u5B50\u4F1A\u8BDD\u6B63\u5728\u7EED\u63A5\u3002");
     if (step) {
       const seen = this.submitted.get(step) ?? /* @__PURE__ */ new Set();
-      const key = JSON.stringify([id, prompt]);
-      if (seen.has(key)) throw Error("\u672C\u8F6E\u5DF2\u63D0\u4EA4\u76F8\u540C\u7684\u5B50\u4F1A\u8BDD\u7EED\u63A5\u8BF7\u6C42\u3002");
-      seen.add(key);
+      const key2 = JSON.stringify([id, prompt]);
+      if (seen.has(key2)) throw Error("\u672C\u8F6E\u5DF2\u63D0\u4EA4\u76F8\u540C\u7684\u5B50\u4F1A\u8BDD\u7EED\u63A5\u8BF7\u6C42\u3002");
+      seen.add(key2);
       this.submitted.set(step, seen);
     }
     this.pending.add(id);
@@ -4733,13 +5332,13 @@ function scopedTools(register, limit, trim, blocked) {
     add(tool) {
       if (blocked?.(tool.name)) return () => {
       };
-      const key = tool.name === "subagent" ? "task" : tool.name;
-      if (candidates.has(key)) throw Error("Duplicate OMO tool: " + tool.name);
-      candidates.set(key, tool);
+      const key2 = tool.name === "subagent" ? "task" : tool.name;
+      if (candidates.has(key2)) throw Error("Duplicate OMO tool: " + tool.name);
+      candidates.set(key2, tool);
       sync();
       return () => {
-        if (candidates.get(key) !== tool) return;
-        candidates.delete(key);
+        if (candidates.get(key2) !== tool) return;
+        candidates.delete(key2);
         sync();
       };
     },
@@ -4762,8 +5361,8 @@ function scopedTools(register, limit, trim, blocked) {
 }
 
 // src/host/look-at.ts
-import { randomUUID as randomUUID2 } from "node:crypto";
-import { basename, extname } from "node:path";
+import { randomUUID as randomUUID3 } from "node:crypto";
+import { basename as basename2, extname } from "node:path";
 import { ToolCallId } from "@deepseek-ai/dsh-llm";
 import {
   defineTool
@@ -4777,7 +5376,7 @@ import {
   LOOK_AT_DESCRIPTION
 } from "./upstream.js";
 var renderable = /\.(?:docx?|odt|xlsx?|ods|pptx?|odp|pdf)$/i;
-async function run(agent, signal, name2, args, id = ToolCallId("omo-" + randomUUID2())) {
+async function run(agent, signal, name2, args, id = ToolCallId("omo-" + randomUUID3())) {
   signal.throwIfAborted();
   const { results } = await agent.ctx.tools.execute({
     agent,
@@ -4863,7 +5462,7 @@ var VisualDelegation = class {
           await read("skill", { name: "office" });
         for (const file of paths2) {
           const extension = extname(file).toLowerCase();
-          const filename = basename(file);
+          const filename = basename2(file);
           if (extension === ".json") {
             const output4 = await read("read", { file_path: file });
             const text4 = output4.content.flatMap((b) => b.type === "text" ? [b.text] : []).join("\n");
@@ -4918,7 +5517,7 @@ var VisualDelegation = class {
           buildLookAtPrompt(args.goal, labels),
           ...locations
         ].join("\n");
-        const id = ToolCallId("omo-" + randomUUID2());
+        const id = ToolCallId("omo-" + randomUUID3());
         this.waiting.set(id, { parent, parts });
         try {
           const child = await run(
@@ -5343,7 +5942,7 @@ async function orphaned(host, team) {
 }
 
 // src/host/team.ts
-import { randomUUID as randomUUID3 } from "node:crypto";
+import { randomUUID as randomUUID4 } from "node:crypto";
 import { z as z3 } from "zod";
 import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
 import { ToolCallId as ToolCallId2 } from "@deepseek-ai/dsh-llm";
@@ -5564,7 +6163,7 @@ function createTeams(runs, children, settings, stop, warn, pendingMail = () => [
     }).catch((e) => warn(String(e)));
   }
   async function spawn(agent, m, prompt, skills, exec) {
-    const id = ToolCallId2("omo-team-" + randomUUID3());
+    const id = ToolCallId2("omo-team-" + randomUUID4());
     slots.set(id, { owner: agent.id, member: m });
     try {
       const result = await agent.ctx.tools.execute({
@@ -5698,7 +6297,7 @@ function createTeams(runs, children, settings, stop, warn, pendingMail = () => [
         (await children.listDescendants(rootId, exec.signal)).filter((row) => row.parentId === rootId).map((row) => row.name)
       );
       const members = plan.members.map((m) => {
-        const sessionId = m.lead ? rootId : randomUUID3();
+        const sessionId = m.lead ? rootId : randomUUID4();
         const base = /^[a-z]/.test(m.name) ? m.name : "m-" + m.name;
         let address = base.slice(0, 32);
         if (address === "lead" || addresses.has(address))
@@ -5713,7 +6312,7 @@ function createTeams(runs, children, settings, stop, warn, pendingMail = () => [
         };
       });
       const run2 = {
-        teamRunId: randomUUID3(),
+        teamRunId: randomUUID4(),
         leadSessionId: rootId,
         lead: plan.lead,
         createdAt: Date.now(),
@@ -5863,7 +6462,7 @@ function createTeams(runs, children, settings, stop, warn, pendingMail = () => [
           calls: [
             {
               type: "tool-call",
-              id: ToolCallId2("omo-notice-" + randomUUID3()),
+              id: ToolCallId2("omo-notice-" + randomUUID4()),
               name: "send_message",
               arguments: json({ agent: address, message: json(notice2) })
             }
@@ -6156,8 +6755,8 @@ function extendBoardTool(native, table, board, rootOf) {
       if (!caller || !board.isEnabled(caller))
         throw Error("The DSH shared task board is not active.");
       const root = rootOf(caller).id;
-      const key = (id) => JSON.stringify([root, id]);
-      const view = (task2) => ({ ...task2, ...table.get(key(task2.id)) });
+      const key2 = (id) => JSON.stringify([root, id]);
+      const view = (task2) => ({ ...task2, ...table.get(key2(task2.id)) });
       const args = { ...input };
       if (list) {
         if (args.status !== void 0) {
@@ -6231,7 +6830,7 @@ function extendBoardTool(native, table, board, rootOf) {
       }
       const delta = annotations.parse(extensions);
       const task = await native.execute(args, exec);
-      const storeKey = key(task.id);
+      const storeKey = key2(task.id);
       try {
         if (task.status === "deleted") await table.delete(storeKey);
         else if (create) await table.put(storeKey, delta);
@@ -6261,18 +6860,18 @@ var RequestControls = class {
     const result = { ...seed };
     const previous = this.values.get(id) ?? {};
     this.clear(id);
-    for (const key of keys) {
-      const prior = previous[key];
-      if (prior && seed[key] === prior.assigned) {
-        if (prior.before === void 0) delete result[key];
-        else result[key] = prior.before;
+    for (const key2 of keys) {
+      const prior = previous[key2];
+      if (prior && seed[key2] === prior.assigned) {
+        if (prior.before === void 0) delete result[key2];
+        else result[key2] = prior.before;
       }
-      const value = desired?.[key];
+      const value = desired?.[key2];
       if (value === void 0) continue;
       const state2 = this.values.get(id) ?? {};
-      state2[key] = { before: result[key], assigned: value };
+      state2[key2] = { before: result[key2], assigned: value };
       this.values.set(id, state2);
-      result[key] = value;
+      result[key2] = value;
     }
     return result;
   }
@@ -6326,7 +6925,7 @@ function selectControls(def, selection3) {
 
 // src/host/mcp-presets.ts
 import { existsSync } from "node:fs";
-import { isAbsolute as isAbsolute5 } from "node:path";
+import { isAbsolute as isAbsolute6 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // src/host/native-tools.ts
@@ -6394,6 +6993,10 @@ function fetchProviderUnavailable(name2, body) {
   );
 }
 var workspaceRunners = ["pwsh", "bash", "cua_run_code"];
+function replacementUncertain(name2, body) {
+  return /^(?:write|edit|multiedit|apply_patch|write_file|edit_file)$/.test(name2) && /\b(?:ReplaceFileW|MoveFileExW|rename)\b/i.test(body) && /\b(?:EIO|EBUSY|ETIMEDOUT|Win32 (?:32|117[567]))\b/i.test(body) && !/(?:denied|rejected|EACCES|EPERM|Win32 5\b|拒绝|无权限)/i.test(body);
+}
+var replacementGuide = "File replacement failed. Read the affected file again before acting. If already correct, verify and stop. If unchanged and still authorized, try one contextual native edit or patch, then verify the saved revision. If changed unexpectedly, unreadable or still failing, preserve the file and report the gap. Never delete, change permissions, use a shell or delegate to bypass this failure.";
 function workspaceGrantFailed(name2, body) {
   if (!workspaceRunners.some((tool) => name2 === tool)) return false;
   let error = body.trim().replace(/^Error:\s*/i, "");
@@ -6409,8 +7012,8 @@ function incompleteLocalSearch(name2, body) {
   const error = body.trim().replace(/^Error:\s*/i, "");
   return /^tool call timed out after \d+ms$/i.test(error) || error.startsWith(name2 + " produced more raw output than the subprocess seam retained");
 }
-function sandboxDenial(name2, decision2, failed, cwd) {
-  if ((decision2 === "ask" || decision2 === "allow") && failed?.has(cwd) && workspaceRunners.some((runner) => name2 === runner))
+function sandboxDenial(name2, decision2, failed2, cwd) {
+  if ((decision2 === "ask" || decision2 === "allow") && failed2?.has(cwd) && workspaceRunners.some((runner) => name2 === runner))
     return { kind: "deny", reason: sandboxFailureGuide };
 }
 function searchRateLimit(name2, body) {
@@ -6435,8 +7038,12 @@ function nativeToolGuide(names, presets = [], provider = "exa") {
   const lines = [];
   if (names.includes("glob"))
     lines.push(
-      "DSH glob searches hidden and ignored files. Even * and *.ts recurse. Prefer a known file or set path to the smallest relevant directory before searching."
+      "DSH glob matches files. Even * and *.ts recurse. Narrow path first. For a known root file use read directly. Avoid broad recursive file searches through dependencies or build outputs. No matches cannot establish absence, directory emptiness or complete coverage."
     );
+  if (names.includes("omo_directory"))
+    lines.push("Use omo_directory for direct entries, dot names and empty folders. For files grouped by immediate subdirectory prefer child_file_suffix over a script. Count matchingFiles and directoriesWithMatches separately, check unknowns and nextOffset.");
+  if (names.includes("edit") || names.includes("apply_patch"))
+    lines.push("For existing files prefer a targeted native edit or one contextual patch over a full overwrite. Batch related changes to the same file. After a mismatch refresh only the affected range. Check the final diff and decisive facts once.");
   const search = searchTool(available, provider);
   if (search && !names.includes("web_search"))
     lines.push(
@@ -6531,9 +7138,9 @@ function presetConfig(name2, s, cwd, credentialConfigured = false) {
       return remote("https://mcp.grep.app");
     case "lsp":
     case "playwright": {
-      if (!cwd || !isAbsolute5(cwd)) throw Error("\u8BF7\u9009\u62E9 DSH \u672C\u5730\u5DE5\u4F5C\u533A\u3002");
+      if (!cwd || !isAbsolute6(cwd)) throw Error("\u8BF7\u9009\u62E9 DSH \u672C\u5730\u5DE5\u4F5C\u533A\u3002");
       const cli = name2 === "lsp" ? fileURLToPath(new URL("./omo-lsp.mjs", import.meta.url)) : resolvePlaywrightCli(s.playwrightMcpCli);
-      if (!cli || !isAbsolute5(cli) || !existsSync(cli))
+      if (!cli || !isAbsolute6(cli) || !existsSync(cli))
         throw Error(
           name2 === "lsp" ? "\u7F3A\u5C11\u968F\u5305 LSP\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5 OMO\u3002" : "\u7F3A\u5C11 Playwright MCP\u3002\u8BF7\u5728 DSH \u914D\u7F6E playwright \u670D\u52A1\uFF0C\u6216\u8BBE\u7F6E playwrightMcpCli \u4E3A\u5DF2\u5B89\u88C5\u7684 @playwright/mcp/cli.js \u7EDD\u5BF9\u8DEF\u5F84\u3002"
         );
@@ -6596,8 +7203,8 @@ function managedPresets(o) {
             retire(name2);
             return;
           }
-          const key = JSON.stringify([ref3, configured]);
-          if (owned.get(name2)?.key === key) return;
+          const key2 = JSON.stringify([ref3, configured]);
+          if (owned.get(name2)?.key === key2) return;
           retire(name2);
           const config = presetConfig(name2, s, "", configured);
           if (!("url" in config)) return;
@@ -6608,7 +7215,7 @@ function managedPresets(o) {
             headers,
             startupTimeoutMs
           });
-          owned.set(name2, { key, remove });
+          owned.set(name2, { key: key2, remove });
           o.changed();
         } catch {
           if (!closed && version === generation)
@@ -6693,16 +7300,16 @@ function presetScope(o) {
   }
   return {
     async load(n, signal) {
-      const key = presetNames.find((k) => k === n);
-      if (!key) throw Error("\u672A\u77E5 OMO MCP \u670D\u52A1\u3002");
-      check(key, signal);
-      let wait = running2.get(key);
+      const key2 = presetNames.find((k) => k === n);
+      if (!key2) throw Error("\u672A\u77E5 OMO MCP \u670D\u52A1\u3002");
+      check(key2, signal);
+      let wait = running2.get(key2);
       if (!wait) {
-        wait = connect(key, signal).finally(() => running2.delete(key));
-        running2.set(key, wait);
+        wait = connect(key2, signal).finally(() => running2.delete(key2));
+        running2.set(key2, wait);
       }
       const result = await wait;
-      check(key, signal);
+      check(key2, signal);
       return result;
     },
     dispose() {
@@ -6715,7 +7322,7 @@ function presetScope(o) {
 }
 
 // src/host/skill-mcp.ts
-import { randomUUID as randomUUID4 } from "node:crypto";
+import { randomUUID as randomUUID5 } from "node:crypto";
 import { ToolCallId as ToolCallId3 } from "@deepseek-ai/dsh-llm";
 import {
   defineTool as defineTool3
@@ -6727,7 +7334,7 @@ import {
 } from "./upstream.js";
 
 // src/host/skill-mcp-routing.ts
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 import { createContext, Script } from "node:vm";
 var valid = (s) => /^[A-Za-z0-9_-]{1,32}$/.test(s) && !s.includes("__") && !s.endsWith("_");
 function mcpToolName(server, raw) {
@@ -6736,7 +7343,7 @@ function mcpToolName(server, raw) {
   const full = "mcp__" + server + "__" + raw;
   const normalized = full.replace(/[^A-Za-z0-9_-]/g, "_");
   if (normalized === full && full.length <= 64) return full;
-  const suffix = createHash4("sha256").update(server + "\0" + raw).digest("hex").slice(0, 12);
+  const suffix = createHash6("sha256").update(server + "\0" + raw).digest("hex").slice(0, 12);
   return normalized.slice(0, 51) + "_" + suffix;
 }
 function skillBindings(s, registered, role2) {
@@ -6792,7 +7399,7 @@ function routeSkillOperation(input, target, args, disabled) {
     payload = {
       name: prompt_name,
       arguments: Object.fromEntries(
-        Object.entries(args).map(([key, v]) => [key, String(v)])
+        Object.entries(args).map(([key2, v]) => [key2, String(v)])
       )
     };
   } else {
@@ -6837,7 +7444,7 @@ var readOnlyRoles = /* @__PURE__ */ new Set([
 var readTool = /^(read($|_)|grep($|_)|glob($|_)|list($|_)|search($|_)|web_search$|web_fetch$|webfetch$|session_(list|read|search|info)$|look_at$|lsp_(symbols|goto_definition|find_references|diagnostics|hover)$|skill$|question$)/i;
 var isNativeSpawn = (name2) => /^(?:subagent(?:$|_spawn|_fork|_acp)|spawn_agent$)/.test(name2);
 function canRead(name2) {
-  return readTool.test(name2) || readOnlyMcp(name2);
+  return name2 === "omo_directory" || readTool.test(name2) || readOnlyMcp(name2);
 }
 function canDelegate(role2, planningChild = false) {
   return role2 !== "off" && role2 !== "sisyphus-junior" && !planningChild && !readOnlyRoles.has(role2);
@@ -6891,7 +7498,7 @@ function skillMcpTool(opts) {
   };
   const entries = [...bindings()];
   if (!entries.length) return;
-  const catalog = entries.map(([key, { skill }]) => key + " (" + skill + ")").join(", ");
+  const catalog = entries.map(([key2, { skill }]) => key2 + " (" + skill + ")").join(", ");
   async function run2(input, exec) {
     exec.signal.throwIfAborted();
     if (!opts.current() || exec.agent !== agent)
@@ -6931,7 +7538,7 @@ function skillMcpTool(opts) {
       toolStep: exec.toolStep,
       calls: [
         {
-          id: ToolCallId3("omo-skill-mcp-" + randomUUID4()),
+          id: ToolCallId3("omo-skill-mcp-" + randomUUID5()),
           type: "tool-call",
           name: name2,
           arguments: JSON.stringify(payload)
@@ -7012,7 +7619,7 @@ function skillMcpTool(opts) {
 import { defineTool as defineTool4 } from "@deepseek-ai/dsh-tools";
 
 // src/host/session-query.ts
-import { resolve as resolve3 } from "node:path";
+import { resolve as resolve4 } from "node:path";
 function transcript(events) {
   return events.flatMap((event) => {
     const input = event.type === "user/message" && event.data.source?.kind === "user";
@@ -7037,12 +7644,12 @@ function date(value, fallback) {
   return stamp;
 }
 function workspace(path) {
-  const abs = resolve3(path);
+  const abs = resolve4(path);
   return process.platform === "win32" ? abs.toLowerCase() : abs;
 }
 async function readSessions(service, owner, operation, args, signal) {
   const cwd = workspace(owner.cwd);
-  if (args.project_path && workspace(resolve3(owner.cwd, args.project_path)) !== cwd)
+  if (args.project_path && workspace(resolve4(owner.cwd, args.project_path)) !== cwd)
     throw Error("\u4EC5\u652F\u6301\u5F53\u524D DSH \u5DE5\u4F5C\u533A\u3002");
   const limit = Math.min(200, Math.max(1, args.limit ?? 50));
   const since = date(args.from_date, -Infinity), until = date(args.to_date, Infinity);
@@ -7131,8 +7738,8 @@ async function readSessions(service, owner, operation, args, signal) {
   if (operation === "session_list")
     return rows.filter((r) => !r.header.parentSession).slice(offset, offset + limit).map(({ header, live }) => ({ ...summarize(header), live }));
   const matches3 = [];
-  const normalize2 = (s) => args.case_sensitive ? s : s.toLowerCase();
-  const needle = normalize2(args.query?.trim() ?? "");
+  const normalize3 = (s) => args.case_sensitive ? s : s.toLowerCase();
+  const needle = normalize3(args.query?.trim() ?? "");
   if (operation === "session_search" && !needle)
     throw Error("\u641C\u7D22\u8BCD\u4E0D\u80FD\u4E3A\u7A7A\u3002");
   for (const { header } of rows) {
@@ -7163,7 +7770,7 @@ async function readSessions(service, owner, operation, args, signal) {
         } : {}
       };
     for (const message of messages) {
-      const at = normalize2(message.text).indexOf(needle);
+      const at = normalize3(message.text).indexOf(needle);
       if (at < 0) continue;
       matches3.push({
         session_id: header.id,
@@ -7271,9 +7878,9 @@ var stringOutput = {
   schema: { type: "string" },
   render: (_args, text4) => [{ type: "text", text: text4 }]
 };
-function backgroundTools(ctx, parent, query, lookup, stop, details) {
+function backgroundTools(ctx, parent, query, lookup2, stop, details) {
   const rows = async (signal) => (await ctx.subagents.listDescendants(parent.id, signal)).filter(
-    (c) => c.kind === "child" && c.parentId === parent.id && lookup(c.id)?.parent === parent.id
+    (c) => c.kind === "child" && c.parentId === parent.id && lookup2(c.id)?.parent === parent.id
   );
   async function get(id, signal) {
     const entry = (await rows(signal)).find((c) => c.id === id);
@@ -7310,7 +7917,7 @@ function backgroundTools(ctx, parent, query, lookup, stop, details) {
       const messages = transcript(events);
       const last = events.findLast((e) => e.type === "turn/end")?.data.reason?.kind;
       const answer = messages.findLast((m) => m.role === "assistant")?.text;
-      const link = lookup(row.id);
+      const link = lookup2(row.id);
       return JSON.stringify({
         task_id: row.id,
         agent: link?.role,
@@ -7542,9 +8149,9 @@ var BackgroundLifecycle = class {
         },
         client: {
           exists,
-          expired: (task, key, reason, minutes, suffix) => expired.set(
+          expired: (task, key2, reason, minutes, suffix) => expired.set(
             task.id,
-            "Stale timeout (" + reason + " for " + minutes + "min" + suffix + "). This is a FINAL cancellation - do NOT create a replacement task. If the timeout is too short, increase 'backgroundTask." + key + "' in the DSH plugin settings."
+            "Stale timeout (" + reason + " for " + minutes + "min" + suffix + "). This is a FINAL cancellation - do NOT create a replacement task. If the timeout is too short, increase 'backgroundTask." + key2 + "' in the DSH plugin settings."
           )
         }
       });
@@ -7583,7 +8190,7 @@ var BackgroundLifecycle = class {
 };
 
 // src/host/monitor.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
+import { randomUUID as randomUUID6 } from "node:crypto";
 import { createUserMessage, ToolCallId as ToolCallId4 } from "@deepseek-ai/dsh-llm";
 import {
   defineTool as defineTool6
@@ -7692,9 +8299,9 @@ var MonitorStream = class {
       const channel = chunk.channel === "stderr" ? "stderr" : "stdout";
       if (loss || chunk.gapBefore) {
         this.loss = true;
-        for (const key of ["stdout", "stderr"])
-          if (loss || key === channel)
-            this.decoders[key] = new LineStream(this.opts);
+        for (const key2 of ["stdout", "stderr"])
+          if (loss || key2 === channel)
+            this.decoders[key2] = new LineStream(this.opts);
         loss = false;
       }
       this.consume(
@@ -7889,7 +8496,7 @@ function bindMonitors(agent, jobs, shell, settings, owners, warn) {
         calls: [
           {
             type: "tool-call",
-            id: ToolCallId4("omo-" + randomUUID5()),
+            id: ToolCallId4("omo-" + randomUUID6()),
             name: shell,
             arguments: JSON.stringify({
               command: args.command,
@@ -8084,8 +8691,8 @@ function bindMonitors(agent, jobs, shell, settings, owners, warn) {
 }
 
 // src/host/gateway.ts
-import { basename as basename2 } from "node:path";
-import { randomUUID as randomUUID6 } from "node:crypto";
+import { basename as basename3 } from "node:path";
+import { randomUUID as randomUUID7 } from "node:crypto";
 import { ToolCallId as ToolCallId5 } from "@deepseek-ai/dsh-llm";
 import {
   resolveGateway,
@@ -8126,7 +8733,7 @@ function bindGateway(gateway, warn) {
       sessionId: String(agent.id),
       projectPath: agent.session.header.cwd
     };
-    const projectName = context.projectPath ? basename2(context.projectPath) : void 0;
+    const projectName = context.projectPath ? basename3(context.projectPath) : void 0;
     const timestamp = (/* @__PURE__ */ new Date()).toISOString();
     const variables = { ...context, projectName, timestamp, event };
     const instruction = interpolateInstruction(route.instruction, variables);
@@ -8152,7 +8759,7 @@ function bindGateway(gateway, warn) {
           calls: [
             {
               type: "tool-call",
-              id: ToolCallId5("omo-" + randomUUID6()),
+              id: ToolCallId5("omo-" + randomUUID7()),
               name: shell,
               arguments: JSON.stringify({
                 command,
@@ -8210,14 +8817,14 @@ function bindGateway(gateway, warn) {
 
 // src/host/files.ts
 import { realpathSync, statSync as statSync2 } from "node:fs";
-import { relative as relative3, resolve as resolve4, isAbsolute as isAbsolute6, sep as sep3 } from "node:path";
+import { relative as relative3, resolve as resolve5, isAbsolute as isAbsolute7, sep as sep3 } from "node:path";
 var inside2 = (file, dir) => {
   const path = relative3(dir, file);
-  return !isAbsolute6(path) && path !== ".." && !path.startsWith(".." + sep3);
+  return !isAbsolute7(path) && path !== ".." && !path.startsWith(".." + sep3);
 };
 function existing(workspace2, file) {
   if (!workspace2 || typeof file !== "string" || !file) return;
-  const abs = resolve4(workspace2, file);
+  const abs = resolve5(workspace2, file);
   if (!inside2(abs, workspace2)) return;
   try {
     const root = realpathSync.native(workspace2);
@@ -8398,6 +9005,7 @@ function initial() {
     search: 0,
     work: 0,
     shown: false,
+    suggested: /* @__PURE__ */ new Set(),
     local: false,
     external: false,
     offline: false,
@@ -8425,6 +9033,7 @@ var UsageReminders = class {
     const state2 = this.state(id);
     state2.local = state2.external = false;
     state2.offline = offline2;
+    state2.suggested.clear();
     state2.mentioned.clear();
     state2.loaded.clear();
     if (state2.delegated || state2.shown) return;
@@ -8443,7 +9052,8 @@ var UsageReminders = class {
     const local2 = localSearch.has(alias);
     if (local2) state2.local = true;
     else if (search) state2.external = true;
-    const usageDue = search && state2.search < 3 && !disabled.includes("agent-usage-reminder");
+    const channel = local2 ? "local" : "external";
+    const usageDue = search && !state2.suggested.has(channel) && state2.search < 3 && !disabled.includes("agent-usage-reminder");
     const workDue = !state2.shown && (role2 === "sisyphus" || role2 === "atlas") && workTools.has(name2) && !disabled.includes("category-skill-reminder") && ++state2.work >= 3;
     if (!usageDue && !workDue) return "";
     const hints = [];
@@ -8458,10 +9068,13 @@ var UsageReminders = class {
     const messages = [];
     if (usageDue && (local2 ? explore : librarian)) {
       state2.search++;
+      state2.suggested.add(channel);
       messages.push("[Agent Usage Reminder]");
     }
     if (workDue) {
       state2.shown = true;
+      if (!usageDue && state2.suggested.size && !state2.mentioned.size && !state2.loaded.size && (!state2.local || state2.suggested.has("local")) && (!state2.external || state2.suggested.has("external")))
+        return context.canUseSkill ? "[Category+Skill Reminder]\nUse the current DSH skill catalog only for a clear match." : "";
       messages.push("[Category+Skill Reminder]");
       const skills = [...state2.mentioned].filter(
         (n) => !state2.loaded.has(skillId(n)) && context.canUseSkill?.(n)
@@ -8546,7 +9159,7 @@ function expansions(raw, s, role2, model2, stopped, detect) {
 }
 
 // src/host/index.ts
-import { createHash as createHash6, randomUUID as randomUUID7 } from "node:crypto";
+import { createHash as createHash8, randomUUID as randomUUID8 } from "node:crypto";
 import { z as z6 } from "zod";
 import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 
@@ -8718,10 +9331,10 @@ import {
   categoryCallerGuidance,
   categoryDescriptions
 } from "./upstream.js";
-function delegationCatalog(s, parent) {
+function delegationCatalog(s, parent, restrictions = {}) {
   const alias = planAlias(s);
   const available = auxiliaryRoles(s).filter(
-    (id) => parent !== "prometheus" || id !== "prometheus" && !(alias && id === "plan")
+    (id) => !restrictions.solo && !(restrictions.offlineOnly && id === "librarian") && (parent !== "prometheus" || id !== "prometheus" && !(alias && id === "plan"))
   ).map((name2) => {
     const plan = alias && name2 === "plan";
     const description = plan ? "Consult Prometheus for a plan. No implementation or file changes." : s.roles[name2]?.description?.trim() || agentDescriptions[name2] || ROLE_DESCRIPTIONS[name2] || name2;
@@ -8737,7 +9350,7 @@ function delegationCatalog(s, parent) {
       }
     };
   });
-  const categories = available.some((a) => a.name === "sisyphus-junior") ? categoryIds(s).filter((id) => activeCategory(s, id)).map((name2) => ({
+  const categories = !restrictions.planning && available.some((a) => a.name === "sisyphus-junior") ? categoryIds(s).filter((id) => activeCategory(s, id)).map((name2) => ({
     name: name2,
     description: s.categories[name2]?.description?.trim() || categoryDescriptions[name2] || name2,
     model: s.categories[name2]?.model?.model
@@ -8768,7 +9381,7 @@ function delegationToolText({ available, categories }, limit) {
     "Delegate to a fixed OmO auxiliary agent or task category. Choose exactly one of subagent_type, category or session_id. Active child limit: " + limit + ".",
     "Direct agents (subagent_type). Check for a specialist match before choosing a category.",
     "Use one owner per independent source. With a shared directory, enumerate immediate entries once to map business labels to real paths. Put exact file or subfolder boundaries in prompts. A separate reviewer should receive selected evidence and check concrete discrepancies only. Reuse delivered Word/Excel conversions and request visual help only for still-unreadable material.",
-    'Batch layout: {subagent_type:"explore",description:"A",prompt:"inspect A",parallel:[{subagent_type:"explore",description:"B",prompt:"inspect B"}]}. The top-level job is index 0. Start parallel at job 1. For a new author supply category="writing" alone as the route. For a continuation supply only session_id as the route and explicitly attach current inputs for every still-required source.',
+    "The top-level job is index 0. Start parallel at job 1. For corrections resume the owner with session_id and the specific gap. Its own result is already in context: never send it back in inputs. Supply only authorized evidence from OTHER workers. After a revision return a consolidated correction that preserves still-valid evidence.",
     ...agents,
     ...groups.length ? [
       "Categories (category) spawn Sisyphus-Junior with the category model and prompt. Apply these selection gates only after checking specialists:",
@@ -8776,7 +9389,7 @@ function delegationToolText({ available, categories }, limit) {
     ] : ["No task categories are enabled."],
     "Foreground parallel accepts new jobs. When only some evidence is required, use after:[0] on a sibling to start it after job 0, without waiting for unrelated jobs. Never share unrelated/private evidence or start a final writer before resolving its prerequisites.",
     'For a later child or continuation, explicitly select only needed results with inputs:[{"ref":"<copy handoff.ref>","revision":1,"items":["A1","A3"]}]. Use actual revision. Sections follow ## headings in order, including any preamble. Omit items for all. Limit 24000 serialized characters. Pass conflicts with evidence, keep internal material out of web searches. Reuse these results before messaging or waking another agent.',
-    "For incomplete work or follow-up questions, continue the same direct child with session_id and omit both routes and skills. Use a concise description and detailed instructions with the goal, scope, evidence and acceptance criteria."
+    "Omit both routes and skills on resume. For a new receiver, references in prose do not grant access. Attach inputs in that same call."
   ].join("\n");
 }
 function delegationLabel(s, role2, category, description) {
@@ -8787,10 +9400,10 @@ function delegationLabel(s, role2, category, description) {
 }
 
 // src/host/comment-checker.ts
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import { constants, createReadStream, existsSync as existsSync2 } from "node:fs";
 import { access, realpath, stat } from "node:fs/promises";
-import { basename as basename3, dirname as dirname2, isAbsolute as isAbsolute7 } from "node:path";
+import { basename as basename4, dirname as dirname3, isAbsolute as isAbsolute8 } from "node:path";
 import { Readable } from "node:stream";
 import {
   DEDUP_WINDOW_MS,
@@ -8854,17 +9467,17 @@ async function verified(runtime, signal) {
     void 0,
     signal
   );
-  const local2 = (path) => process.platform === "win32" ? /^[A-Za-z]:\\.*\\comment-checker\.exe$/i.test(path) : isAbsolute7(path) && basename3(path) === approved2.name;
+  const local2 = (path) => process.platform === "win32" ? /^[A-Za-z]:\\.*\\comment-checker\.exe$/i.test(path) : isAbsolute8(path) && basename4(path) === approved2.name;
   if (!local2(resolved)) return;
   const file = await realpath(resolved);
   if (!local2(file)) return;
   const info = await stat(file);
   if (!info.isFile() || info.size !== approved2.size) return;
   if (process.platform !== "win32") await access(file, constants.X_OK);
-  const digest = createHash5("sha256");
+  const digest2 = createHash7("sha256");
   for await (const block of createReadStream(file, { signal }))
-    digest.update(block);
-  return digest.digest("hex") === approved2.sha256 ? file : void 0;
+    digest2.update(block);
+  return digest2.digest("hex") === approved2.sha256 ? file : void 0;
 }
 function editsFor(tool, args, meta) {
   if (tool === "apply_patch") return extractApplyPatchEdits(meta, args);
@@ -8914,7 +9527,7 @@ var CommentChecks = class {
             spawn(argv) {
               const child = runtime.spawn({
                 argv,
-                cwd: dirname2(binaryPath),
+                cwd: dirname3(binaryPath),
                 signal,
                 graceMs: 1e3,
                 stdio: { stdin: "pipe", stdout: "pipe", stderr: "pipe" }
@@ -9243,12 +9856,14 @@ var textOf = (msg) => (msg?.content ?? []).filter((c) => c.type === "text").map(
 var retiredRole = "OMO disabled. Retire all earlier OMO roles, mode instructions, delegation rules and automatic continuation. Use the native DSH agent.";
 var retiredTeam = "The previous OMO team instructions no longer apply.";
 var retiredMonitors = "No active OMO monitors.";
+var retiredTools = "Earlier OMO tool availability notes have expired.";
 async function apply(ctx, config) {
   var _select_dec, _a, _init;
   for (const [name2, offset, notice] of [
     ["dsh-omo-role", 1, retiredRole],
     ["dsh-omo-monitors", 2, retiredMonitors],
-    ["dsh-omo-team", 3, retiredTeam]
+    ["dsh-omo-team", 3, retiredTeam],
+    ["dsh-omo-tools", 4, retiredTools]
   ]) {
     ctx.systemPrompt.section({
       name: name2,
@@ -9285,6 +9900,7 @@ async function apply(ctx, config) {
   const controls = new RequestControls();
   const reminders = new UsageReminders();
   const assignments = new Assignments();
+  const refreshDeliveryTool = /* @__PURE__ */ new Map();
   const finalSteps = /* @__PURE__ */ new Map();
   function releaseFinalStep(agent) {
     finalSteps.get(agent)?.();
@@ -9480,7 +10096,7 @@ async function apply(ctx, config) {
     const signal = shutdown.signal;
     signal.throwIfAborted();
     const result = plan?.definitionId === "@deepseek-ai/dsh-plan-mode" && agent.status === "idle" ? await plan.handler({
-      commandId: randomUUID7(),
+      commandId: randomUUID8(),
       agent,
       rawInput: enabled ? "" : " off",
       attachments: [],
@@ -9620,7 +10236,7 @@ async function apply(ctx, config) {
   const workspace2 = (agent) => ctx.get("workingDirectory")?.get(agent.session) ?? agent.session.header.cwd;
   function requestScope(agent, role2) {
     const s = settings();
-    return createHash6("sha256").update(
+    return createHash8("sha256").update(
       JSON.stringify([
         workspace2(agent),
         role2,
@@ -9781,9 +10397,9 @@ async function apply(ctx, config) {
             denied.push(...workspaceRunners);
           denied.push(...limited);
         }
-        const key = denied.sort().join(",");
-        if (key === maskKey) return;
-        maskKey = key;
+        const key2 = denied.sort().join(",");
+        if (key2 === maskKey) return;
+        maskKey = key2;
         mask?.();
         mask = denied.length ? agent.ctx.tools.restrict({ deny: denied }) : void 0;
       } finally {
@@ -9847,13 +10463,21 @@ async function apply(ctx, config) {
   };
   const promptInput = (agent, r, current) => {
     const s = settings();
-    const { available, categories } = delegationCatalog(s, r.role);
+    const tools = toolsFor(agent);
+    const intent = assignments.current(agent.id)?.intent;
+    const { available, categories } = delegationCatalog(s, r.role, {
+      offlineOnly: intent?.offlineOnly,
+      solo: intent?.solo || !tools.includes("subagent") || !canDelegate(r.role, r.planningChild) || awaitingPlan(agent, r) || toolPermission(
+        roleDefinition(s, r.role, r.category)?.permission,
+        "subagent"
+      ) === "deny",
+      planning: inPlan(agent) || !!r.planningChild
+    });
     const skills = enabledSkills().filter((s2) => s2.name !== "git-master" && !skillExcluded(s2.name)).map((skill) => ({
       name: skill.name,
       description: skill.description,
       location: "plugin"
     }));
-    const tools = toolsFor(agent);
     const board = !!s.taskSystem && supportsBoard(tools);
     return {
       settings: s,
@@ -9874,7 +10498,7 @@ async function apply(ctx, config) {
     const input = promptInput(agent, r, current);
     const { settings: s, tools, board, categories, skills } = input;
     const content = promptContent(input, promptApi);
-    const delegates = !awaitingPlan(agent, r) && canDelegate(r.role, r.planningChild) && tools.includes("subagent");
+    const delegates = input.available.length > 0 && !awaitingPlan(agent, r) && canDelegate(r.role, r.planningChild) && tools.includes("subagent");
     const planning = !r.parent && inPlan(agent);
     const verification = assignments.current(agent.id)?.verification;
     if (planning && r.role !== "prometheus") return verification?.guide ?? "";
@@ -9892,20 +10516,12 @@ async function apply(ctx, config) {
       r.planningChild || r.parent && r.role === "prometheus" ? consultContract : void 0,
       content.categoryText,
       verification?.guide,
+      r.parent && (r.role === "librarian" || r.category === "writing") && assignments.current(agent.id)?.intent.trends ? trendGuide : "",
       r.parent && r.role === "librarian" ? "Answer just the assigned external questions. Use the strongest direct source per claim and stop when covered. Group lookups. For differences verify BOTH versions or mark the difference unknown. When a source fails, try a distinct source, never enumerate search permutations." : "",
-      r.parent && r.role === "explore" ? "Local investigator: cover only your assigned scope. Leave external lookups to Librarian when available. Return a concise answer with file:line evidence as soon as the requested facts are supported. Prefer one batched symbol search then targeted reads. Skip unrelated architecture, generated code, tests, UI and docs unless essential. Do not inventory the repository." : "",
+      r.parent && r.role === "explore" ? "Local investigator: cover only your assigned scope. Leave external lookups to Librarian when available. Return findings with file:line evidence directly, never a promise to report later. Prefer one batched symbol search then targeted reads. Empty glob results and restricted tools cannot rule out hidden files or version history. Skip unrelated modules and generated code. Do not inventory the repository." : "",
       awaitingPlan(agent, r) && !r.parent && assignments.current(agent.id)?.verification.atlasExecution ? "No approved native plan. For this execution request explain the approval step immediately. Do not look for a goal or plan files, inspect business data or use tools." : "",
       r.parent ? "If a required action is blocked, report what is verified and what remains directly to your parent. Never ask the user from a managed child or retry the same unavailable capability." : "",
-      assignments.current(agent.id)?.failedSandboxWorkspaces.has(workspace2(agent)) ? sandboxFailureGuide : "",
-      nativeToolGuide(
-        tools.filter((tool) => !isDisabledMcp(tool, s.disabledMcps)),
-        availablePresets(
-          s,
-          readOnlyRoles.has(r.role) || !!r.planningChild,
-          !!activeSkills.get(agent.id)?.has("playwright") && !skillExcluded("playwright")
-        ),
-        s.websearch?.provider
-      ),
+      r.parent || delegates ? "For evidence-producing work, distinguish verified observations, inferences, unresolved gaps and conflicts. Give compact deltas with source locators. For totals use structured counts or computation and state the unit and coverage. Preserve uncertainty downstream. Verify only consequential gaps, changed facts and conflicts." : "",
       r.parent && analysisRole(r.role) && !r.visualInput ? analysisGuide(
         tools,
         knownSkill(agent.id, "office") && !s.disabledSkills?.includes("office") && !skillExcluded("office")
@@ -9917,7 +10533,7 @@ async function apply(ctx, config) {
       r.parent ? childGuide(r.role, r.category) : "",
       r.parent && r.role === "explore" ? assignments.current(agent.id)?.evidenceLog.windowGuide() ?? "" : "",
       auto,
-      !r.parent && auto && (r.automatic || autoPrompts.has(agent.id)) ? "DSH ULW transport: prefer relevant specialists where useful. Direct work and a single child are both valid. For concurrent scopes put additional jobs in parallel. Use run_in_background=false for a foreground batch. Reuse session_id for gaps and verify the final deliverable." : "",
+      delegates && !r.parent && auto && (r.automatic || autoPrompts.has(agent.id)) ? "DSH ULW transport: prefer relevant specialists where useful. Direct work and a single child are both valid. For concurrent scopes put additional jobs in parallel. Use run_in_background=false for a foreground batch. Reuse session_id for gaps and verify the final deliverable." : "",
       delegates ? "DSH integration: only call tools declared in this request. OmO task(...) and call_omo_agent(...) examples mean subagent. Always supply description and prompt. For a new child choose exactly one enabled subagent_type or category. Optional load_skills takes an array of available skill names. To continue a direct child use session_id instead of task_id, omitting route and skills. For a single independent assignment run_in_background=true returns an activation, then DSH notifies you. Do independent work immediately. Dependent parallel batches wait in the foreground. Do not declare final delivery while a required result is pending. " + (tools.includes("background_output") ? "Use the returned background_task_id for background_output." : "Skip background_output examples and rely on native completion notices.") + " Respect role permissions. Host configuration belongs to DSH Settings. Ignore OpenCode setup, legacy OmO files, provider registration and standalone CLI setup." : "DSH integration: use the native tools declared in this request. This role cannot delegate further. Respect the configured tool permissions.",
       delegates ? delegationPolicy(
         input,
@@ -10019,6 +10635,30 @@ async function apply(ctx, config) {
           }
         })
       );
+      disposers.push(agent.ctx.systemPrompt.section({
+        name: "dsh-omo-tools",
+        order: agent.ctx.systemPrompt.getSectionOrder("DEPLOYMENT_PERSONA_SUFFIX") + 4,
+        interpolate: false,
+        retirement: retiredTools,
+        replacement: retiredTools,
+        text: () => {
+          const current = roleFor(agent);
+          if (!current || current.role === "off" || !current.parent && inPlan(agent) && current.role !== "prometheus") return "";
+          const s = settings();
+          return [
+            assignments.current(agent.id)?.failedSandboxWorkspaces.has(workspace2(agent)) ? sandboxFailureGuide : "",
+            nativeToolGuide(
+              toolsFor(agent).filter((tool) => !isDisabledMcp(tool, s.disabledMcps)),
+              availablePresets(
+                s,
+                readOnlyRoles.has(current.role) || !!current.planningChild,
+                !!activeSkills.get(agent.id)?.has("playwright") && !skillExcluded("playwright")
+              ),
+              s.websearch?.provider
+            )
+          ].filter(Boolean).join("\n");
+        }
+      }));
       const known = toolsFor(agent);
       const waiting = awaitingPlan(agent, r);
       const planning = r.role === "prometheus";
@@ -10156,6 +10796,7 @@ async function apply(ctx, config) {
             projectRules?.reset();
             snapshots?.forget();
             recentBodies.clear();
+            assignments.current(agent.id)?.collaboration.reset();
           }
         })
       );
@@ -10165,11 +10806,11 @@ async function apply(ctx, config) {
           async (exec, next) => {
             const prior = await next();
             if (exec.agent !== agent) return prior;
-            const failed = assignments.current(
+            const failed2 = assignments.current(
               agent.id
             )?.failedSandboxWorkspaces;
-            if (!failed?.size) return prior;
-            return sandboxDenial(exec.name, prior.kind, failed, workspace2(agent)) ?? prior;
+            if (!failed2?.size) return prior;
+            return sandboxDenial(exec.name, prior.kind, failed2, workspace2(agent)) ?? prior;
           }
         )
       );
@@ -10243,6 +10884,10 @@ async function apply(ctx, config) {
           const formatting = assignments.owned(agent.id)?.limits.guard(name2, execution.arguments, !!limit);
           if (formatting) return formatting;
           if (limit) return limit;
+          if (!execution.host) {
+            const blocked2 = assignments.current(agent.id)?.files.guard(name2, execution.arguments ?? {}, execution.callId);
+            if (blocked2) return blocked2;
+          }
           if (!settings().disabledHooks?.includes("tool-output-truncator")) {
             const stop = assignments.current(agent.id)?.diagnostics.blocked(agent.id, name2, execution.arguments);
             if (stop) return stop;
@@ -10334,6 +10979,8 @@ async function apply(ctx, config) {
               exec
             );
             const revision = work && testCommand(exec.name, exec.arguments?.command) ? work.version : void 0;
+            const waiting2 = !r.parent && ["ask_user_question", "question", "ask_user"].includes(exec.name);
+            if (waiting2) work?.metrics.userWait(true);
             try {
               const result = await next();
               if (work && assignments.localFilesOnly(agent.id) && exec.name === "document_convert" && !result.isError && analysisDocument(exec.name, exec.arguments)) {
@@ -10358,11 +11005,14 @@ async function apply(ctx, config) {
                   result.value?.after,
                   exec.name === "read" && (work.verification.critical || work.verification.coding) && ok ? textOf(result) : void 0
                 );
+                if (!exec.host && ok && exec.name === "read")
+                  work.files.readback(exec.arguments.file_path, result.value);
                 if (ok && r.parent && exec.name === "send_message" && ["lead", r.parent].includes(exec.arguments?.agent))
                   work.deliveredMessage(agent.id, exec.arguments.message);
               }
               return result;
             } finally {
+              if (waiting2) work?.metrics.userWait(false);
               release?.();
             }
           }
@@ -10400,6 +11050,8 @@ async function apply(ctx, config) {
               return decision2;
             const content = decision2.content ?? outcome.content;
             const body = textOf({ content });
+            if (!exec.host && outcome.isError)
+              assignments.current(agent.id)?.files.failure(exec.name, exec.arguments ?? {}, body);
             const ignore = settings().disabledHooks ?? [];
             const progress = r.parent && r.role === "librarian" && networkAccess(exec.name, exec.arguments ?? {}) ? assignments.current(agent.id)?.verification.research.observe(
               agent.id,
@@ -10442,11 +11094,38 @@ async function apply(ctx, config) {
                 );
               };
               add2(progress, "OMO \xB7 \u68C0\u7D22\u8FDB\u5EA6");
-              const review = assignments.current(agent.id)?.verification;
+              const request2 = assignments.current(agent.id);
+              const review = request2?.verification;
+              let lookupNote = "";
+              if (request2 && !exec.host && !ignore.includes("recent-result-reuse") && !("value" in decision2) && !decision2.content && !r.teamMember) {
+                if (exec.name === "edit" && typeof exec.arguments?.file_path === "string")
+                  add2(request2.collaboration.editing(agent.id, exec.arguments.file_path), "OMO \xB7 \u5408\u5E76\u4FEE\u6539");
+                const observation = request2.collaboration.observe(
+                  agent.id,
+                  !r.parent,
+                  workspace2(agent),
+                  exec.name,
+                  exec.arguments ?? {},
+                  body,
+                  outcome.meta,
+                  (id) => sourceAllowed(agent, id) && acceptsInputs(agent) === request2
+                );
+                if (exec.name === "glob" && content.length === 1 && content[0]?.type === "text")
+                  lookupNote = observation;
+                else add2(observation, "OMO \xB7 \u53D6\u8BC1\u6838\u5BF9");
+              }
               if (exec.name === "read_image" || exec.name === "look_at")
                 add2(review?.imageEvidence(agent.id) ?? "", "OMO \xB7 \u56FE\u50CF\u8BC1\u636E");
               if (exec.name === "read") {
-                add2(review?.reviewClaim(agent.id, body) ?? "", "OMO \xB7 \u5BA1\u6279\u4F9D\u636E");
+                if (!exec.host && !outcome.isError && review && !review.isOutput(exec.arguments?.file_path))
+                  add2(
+                    review.evidenceBoundary(agent.id, body),
+                    "OMO \xB7 \u8BC1\u636E\u8FB9\u754C"
+                  );
+                add2(
+                  review?.reviewClaim(agent.id, body) ?? "",
+                  "OMO \xB7 \u5BA1\u6279\u4F9D\u636E"
+                );
                 add2(
                   review?.testHint(
                     body,
@@ -10563,11 +11242,20 @@ async function apply(ctx, config) {
                 if (text4 !== body)
                   return { ...accepted, content: [{ type: "text", text: text4 }] };
               }
+              if (lookupNote)
+                return { ...accepted, content: [...content, { type: "text", text: "OMO \xB7 " + lookupNote }] };
               return accepted;
             }
             if ("value" in decision2) return decision2;
             let note = "";
-            if (workspaceGrantFailed(exec.name, body)) {
+            if (replacementUncertain(exec.name, body)) {
+              recentBodies.clear();
+              snapshots?.forget();
+              assignments.current(agent.id)?.collaboration.changed();
+              if (!ignore.includes("edit-error-recovery")) note = replacementGuide;
+            } else if (exec.name === "apply_patch" && /rejected before any change/i.test(body)) {
+              note = "No changes applied. Refresh the mismatched hunk only. Retry the grouped edits using exact context once, then use targeted edits if needed.";
+            } else if (workspaceGrantFailed(exec.name, body)) {
               note = sandboxFailureGuide;
             } else if (incompleteLocalSearch(exec.name, body)) {
               note = "Incomplete search, not evidence of absence. Use a known file or narrow path to a relevant subdirectory. Avoid repeating the same tree scan through a shell or another agent. Report any unchecked scope.";
@@ -10599,6 +11287,103 @@ async function apply(ctx, config) {
         )
       );
       if (delegates) disposers.push(pool.add(delegateTool(agent)));
+      const canList = () => {
+        const available = toolsFor(agent);
+        const allowed = skillTurns.get(agent.id)?.allowedTools;
+        return !ctx.get("workingDirectory")?.host?.(agent.session) && !available.some((n) => ["list_dir", "list_directory", "list_files"].includes(n)) && ["glob", "read"].every((n) => available.includes(n) && !disabled.has(n) && (!r.skillTools || r.skillTools.includes(n)) && (!allowed || allowed.includes(n)) && (toolPermission(permission, n) ?? "allow") === "allow");
+      };
+      if (!disabled.has("omo_directory") && !blockedTool("omo_directory") && typeof ctx.get("fs")?.listDir === "function" && canList()) {
+        disposers.push(pool.add(defineTool7({
+          name: "omo_directory",
+          host: "independent",
+          description: "List direct DSH workspace entries including dot names and totals. Relative path, '.' for root. For grouped counts supply child_file_suffix: '.ts' to also count direct matching files in each child directory. No deeper traversal. Group counts cover this page only, use nextOffset for further groups.",
+          parameters: {
+            path: { type: "string", required: true },
+            offset: { type: "number" },
+            child_file_suffix: { type: "string" }
+          },
+          output: {
+            schema: { type: "string" },
+            render: (_, value) => [{ type: "text", text: value }]
+          },
+          async execute(args, exec) {
+            if (exec.agent !== agent || !canList()) throw Error("\u5F53\u524D\u89D2\u8272\u6216\u5DE5\u4F5C\u533A\u4E0D\u5141\u8BB8\u5217\u51FA\u76EE\u5F55\u3002");
+            return directoryPage(
+              ctx.get("fs"),
+              workspace2(agent),
+              args.path,
+              args.offset ?? 0,
+              exec.signal,
+              args.child_file_suffix
+            );
+          }
+        })));
+      }
+      if (!r.parent && !planning && !waiting && !readOnly && !disabled.has("omo_deliver") && !known.includes("copy_file") && typeof agent.ctx.tools.execute === "function" && ctx.get("fs")) {
+        let release;
+        const canTransfer = () => !inPlan(agent) && !awaitingPlan(agent, r) && !ctx.get("workingDirectory")?.host?.(agent.session) && ["read", "write"].every(
+          (n) => known.includes(n) && !disabled.has(n) && (!r.skillTools || r.skillTools.includes(n)) && (!skillTurns.get(agent.id)?.allowedTools || skillTurns.get(agent.id).allowedTools.includes(n)) && toolPermission(permission, n) !== "deny"
+        );
+        const refresh = () => {
+          release?.();
+          release = void 0;
+          const work = assignments.owned(agent.id);
+          if (!work?.intent.desktop || work.limits.inspection || !canTransfer())
+            return;
+          const cwd = workspace2(agent);
+          const valid2 = () => assignments.owned(agent.id) === work && !work.lifetime.signal.aborted && !work.running.size && workspace2(agent) === cwd && canTransfer();
+          release = pool.add(
+            defineTool7({
+              name: "omo_deliver",
+              host: "independent",
+              description: "Deliver a finished workspace .md/.txt/.csv to the requested desktop with the same name via DSH read/write, without overwrite. Call only after the author finishes. No new content, no shell. Set request_approval only if this tool explicitly offered a DSH approval for the same file.",
+              parameters: {
+                file_path: { type: "string", required: true },
+                request_approval: { type: "boolean" }
+              },
+              output: {
+                schema: { type: "string" },
+                render: (_, value) => [{ type: "text", text: value }]
+              },
+              async execute(args, exec) {
+                if (exec.agent !== agent || !valid2())
+                  throw Error("\u5F53\u524D\u8BF7\u6C42\u65E0\u6CD5\u4EA4\u4ED8\uFF0C\u7B49\u5F85\u4F5C\u8005\u7ED3\u675F\u5E76\u786E\u8BA4\u6743\u9650\u3002");
+                return work.files.transfer(
+                  args.file_path,
+                  !!args.request_approval,
+                  ctx.get("fs"),
+                  exec.signal,
+                  async (id, name2, input) => {
+                    if (!valid2()) throw Error("\u5F53\u524D\u4EA4\u4ED8\u4E0A\u4E0B\u6587\u5DF2\u5931\u6548\u3002");
+                    const result = await agent.ctx.tools.execute({
+                      agent,
+                      signal: exec.signal,
+                      toolStep: exec.toolStep,
+                      calls: [
+                        {
+                          type: "tool-call",
+                          id,
+                          name: name2,
+                          arguments: JSON.stringify(input)
+                        }
+                      ]
+                    });
+                    const out = result.results[0]?.result;
+                    return !out || out.isError ? { error: out && textOf(out) || "failed" } : { value: out.value };
+                  },
+                  valid2
+                );
+              }
+            })
+          );
+        };
+        refreshDeliveryTool.set(agent.id, refresh);
+        refresh();
+        disposers.push(() => {
+          refreshDeliveryTool.delete(agent.id);
+          release?.();
+        });
+      }
       const attachments = ctx.get("attachments");
       if (delegates && attachments && auxiliaryRole(settings(), "multimodal-looker") && !known.includes("look_at") && !disabled.has("look_at")) {
         disposers.push(
@@ -11159,11 +11944,13 @@ async function apply(ctx, config) {
           request2?.metrics.filter(part.text.length);
     }
     const output3 = request2?.resolve(id, result.stopReason, result.output) ?? result.output;
+    const evidence2 = result.stopReason === "completed" && sourceAllowed(parent, id) ? acceptsInputs(parent) : void 0;
     return publicResult(
       { ...result, output: output3 },
       request2?.hasMessage(id),
       request2?.wasDenied(id),
-      result.stopReason === "completed" && sourceAllowed(parent, id) ? acceptsInputs(parent)?.handoffs.receipt(id, output3) : void 0
+      evidence2?.handoffs.receipt(id, output3),
+      evidence2?.collaboration.counts(id, formalText(output3))
     );
   }
   const resumes = new ChildResumeGate();
@@ -11413,7 +12200,7 @@ async function apply(ctx, config) {
         def.maxPromptTokens
       ) ?? ""
     } : void 0;
-    const childId = slot?.member.sessionId ?? randomUUID7();
+    const childId = slot?.member.sessionId ?? randomUUID8();
     const claim = await assignments.reserve(
       ctx.get("fs"),
       workspace2(parent),
@@ -12514,6 +13301,7 @@ background_task_id: ${value.session_id}`;
       requestScope(agent, r.role)
     );
     refreshCatalogs.get(agent.id)?.();
+    refreshDeliveryTool.get(agent.id)?.();
     if (inPlan(agent) || awaitingPlan(agent, r)) return;
     const original = temporaryModel.get(agent.id);
     if (original && Date.now() >= (retryAfter.get(agent.id) ?? 0)) {
@@ -12670,6 +13458,31 @@ background_task_id: ${value.session_id}`;
       const incoming = result.messages.filter(
         (m) => m.source?.kind === "user"
       );
+      if (work && !inPlan(agent) && !awaitingPlan(agent, r)) {
+        const files = work.files;
+        if (incoming.length && work.intent.desktop) {
+          await files.prepare(
+            ctx.get("fs"),
+            workspace2(agent),
+            signal,
+            !ctx.get("workingDirectory")?.host?.(agent.session)
+          );
+        }
+        const note = incoming.length ? files.guide(
+          work.intent.desktop && toolsFor(agent).includes("omo_deliver")
+        ) : !work.running.size ? files.notice() : "";
+        if (note)
+          messages.push(
+            createUserMessage2({
+              content: [{ type: "text", text: note }],
+              source: {
+                kind: "dsh-omo",
+                form: "notice",
+                summary: "OMO \xB7 \u4EA4\u4ED8\u4F4D\u7F6E"
+              }
+            })
+          );
+      }
       if (work?.limits.hint && !incoming.length && !pendingWave && !rounds.has(agent) && !work.running.size && !inPlan(agent) && !activeGoal(ctx.get("goals")?.get(agent))) {
         messages.push(
           createUserMessage2({
@@ -12780,7 +13593,8 @@ background_task_id: ${value.session_id}`;
         if (source?.kind === "subagent-settled" && sessions.get(source.senderSessionId)?.parent === agent.id) {
           let content = source.stopReason === "completed" && work ? work.notification(source.senderSessionId, message.content) : message.content.filter((p) => p.type !== "reasoning");
           if (source.stopReason === "completed" && content[1]?.text === "Its closing message:" && sourceAllowed(agent, source.senderSessionId)) {
-            const handoff = acceptsInputs(agent)?.handoffs.receipt(
+            const evidence2 = acceptsInputs(agent);
+            const handoff = evidence2?.handoffs.receipt(
               source.senderSessionId,
               content.slice(2)
             );
@@ -12790,7 +13604,14 @@ background_task_id: ${value.session_id}`;
                 {
                   type: "text",
                   text: "OMO handoff " + JSON.stringify(handoff)
-                }
+                },
+                ...(evidence2?.collaboration.counts(
+                  source.senderSessionId,
+                  formalText(content.slice(2))
+                ) ?? []).map((count2) => ({
+                  type: "text",
+                  text: "DSH file matches " + JSON.stringify(count2)
+                }))
               ];
           }
           if (content.length !== message.content.length || content.some((v, i) => v !== message.content[i]))
@@ -12807,7 +13628,7 @@ background_task_id: ${value.session_id}`;
           const task = source?.kind === "goal" ? ctx.get("goals")?.get(agent)?.objective ?? textOf(message) : textOf(message);
           const s = settings();
           const allowed = skillTurns.get(agent.id)?.allowedTools;
-          const available = toolsFor(agent).includes("subagent") && (!r.skillTools || r.skillTools.includes("subagent")) && (!allowed || allowed.includes("subagent")) && toolPermission(
+          const available = !work?.intent.solo && toolsFor(agent).includes("subagent") && (!r.skillTools || r.skillTools.includes("subagent")) && (!allowed || allowed.includes("subagent")) && toolPermission(
             roleDefinition(s, r.role, r.category)?.permission,
             "subagent"
           ) !== "deny";
@@ -12871,7 +13692,7 @@ background_task_id: ${value.session_id}`;
                 calls: [
                   {
                     type: "tool-call",
-                    id: randomUUID7(),
+                    id: randomUUID8(),
                     name: "subagent",
                     arguments: JSON.stringify({
                       category: "writing",
@@ -13081,7 +13902,7 @@ background_task_id: ${value.session_id}`;
             category,
             model: model2
           } = z6.object({
-            field: z6.string().refine((key) => Object.hasOwn(promptFields, key)),
+            field: z6.string().refine((key2) => Object.hasOwn(promptFields, key2)),
             role: z6.string().max(32),
             category: z6.string().max(32).optional(),
             model: selection2.nullable().optional()

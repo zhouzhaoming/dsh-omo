@@ -80,6 +80,17 @@ export function fetchProviderUnavailable(name: string, body: string) {
 // Both native commands and the code worker use the Windows workspace grant.
 // A user command's nonzero exit status or a normal file error is insufficient.
 export const workspaceRunners = ["pwsh", "bash", "cua_run_code"] as const;
+// A native file replacement can fail after preparing the new version. Its
+// error does not prove which revision remains. Never advise bypassing a denial.
+export function replacementUncertain(name: string, body: string) {
+  return /^(?:write|edit|multiedit|apply_patch|write_file|edit_file)$/.test(name) &&
+    /\b(?:ReplaceFileW|MoveFileExW|rename)\b/i.test(body) &&
+    /\b(?:EIO|EBUSY|ETIMEDOUT|Win32 (?:32|117[567]))\b/i.test(body) &&
+    !/(?:denied|rejected|EACCES|EPERM|Win32 5\b|拒绝|无权限)/i.test(body);
+}
+export const replacementGuide =
+  "File replacement failed. Read the affected file again before acting. If already correct, verify and stop. If unchanged and still authorized, try one contextual native edit or patch, then verify the saved revision. If changed unexpectedly, unreadable or still failing, preserve the file and report the gap. Never delete, change permissions, use a shell or delegate to bypass this failure.";
+
 export function workspaceGrantFailed(name: string, body: string) {
   if (!workspaceRunners.some((tool) => name === tool)) return false;
   let error = body.trim().replace(/^Error:\s*/i, "");
@@ -154,8 +165,12 @@ export function nativeToolGuide(
   const lines = [];
   if (names.includes("glob"))
     lines.push(
-      "DSH glob searches hidden and ignored files. Even * and *.ts recurse. Prefer a known file or set path to the smallest relevant directory before searching.",
+      "DSH glob matches files. Even * and *.ts recurse. Narrow path first. For a known root file use read directly. Avoid broad recursive file searches through dependencies or build outputs. No matches cannot establish absence, directory emptiness or complete coverage.",
     );
+  if (names.includes("omo_directory"))
+    lines.push("Use omo_directory for direct entries, dot names and empty folders. For files grouped by immediate subdirectory prefer child_file_suffix over a script. Count matchingFiles and directoriesWithMatches separately, check unknowns and nextOffset.");
+  if (names.includes("edit") || names.includes("apply_patch"))
+    lines.push("For existing files prefer a targeted native edit or one contextual patch over a full overwrite. Batch related changes to the same file. After a mismatch refresh only the affected range. Check the final diff and decisive facts once.");
   const search = searchTool(available, provider);
   if (search && !names.includes("web_search"))
     lines.push(

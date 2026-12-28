@@ -1,5 +1,6 @@
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { WorkspaceFS } from "./files.ts";
+import { measurementGuide } from "./inspection.ts";
 import {
   Exploration,
   ResearchProgress,
@@ -113,6 +114,10 @@ export class Verification {
   readonly uncertainDelivery: boolean;
   readonly consultOnly: boolean;
   readonly guide: string;
+  private readonly incident: boolean;
+  private readonly loadAnalysis: boolean;
+  private readonly obligationReview: boolean;
+  private readonly executionReview: boolean;
   readonly coding: boolean;
   readonly comparing: boolean;
   readonly critical: boolean;
@@ -132,8 +137,12 @@ export class Verification {
     this.atlasExecution = requiresApproval(task);
     this.identifyingImage =
       visual.test(task) &&
-      /可见|看清|遮|挡|显示|辨认|识别|图中|图里|截图里|visible|covered|obscured|identify|shown/i.test(task) &&
-      !/测量|像素|坐标|尺寸|裁剪|编程|实现|修改|修复|代码|脚本|批量|渲染|布局|\b(?:measure|pixels?|coordinates?|crop|script|implement|fix|render|layout)\b/i.test(task);
+      /可见|看清|遮|挡|显示|辨认|识别|图中|图里|截图里|visible|covered|obscured|identify|shown/i.test(
+        task,
+      ) &&
+      !/测量|像素|坐标|尺寸|裁剪|编程|实现|修改|修复|代码|脚本|批量|渲染|布局|\b(?:measure|pixels?|coordinates?|crop|script|implement|fix|render|layout)\b/i.test(
+        task,
+      );
     this.uncertainDelivery = uncertainty.test(task);
     this.consultOnly =
       /^(?:@\s*(?:momus|metis)\b|请?(?:仅|只)(?:审查|审核|评审|分析|检查|讨论))|\b(?:review only|audit only)\b/i.test(
@@ -146,7 +155,62 @@ export class Verification {
     this.comparing = compare.test(task);
     this.critical = this.comparing || decision.test(task);
     this.root = sourceRoot(task);
+    this.incident =
+      /(?:排查|日志|故障|投诉|事故|审计|追踪|还原|incident|trace|event log)/i.test(
+        task,
+      ) &&
+      /(?:记录|发生|日志|事故|时序|状态|经过|重复|超时|timeline|duplicate|event log)/i.test(
+        task,
+      );
+    this.loadAnalysis =
+      /(?:压测|峰值|吞吐|延迟|瓶颈|容量|负载|throughput|latency|QPS|P99)/i.test(
+        task,
+      );
+    this.obligationReview =
+      /(?:合同|约定|验收规则|既定条件|contract)/i.test(task) &&
+      /(?:上线|放行|审批|试运行|确认|签字|launch|go.live)/i.test(task);
+    this.executionReview =
+      /验收|兼容|实测|承诺|回归|发布|交接|覆盖范围|是否.*(?:通过|执行|支持)|\b(?:coverage|compatibility|tested|rollout|handover|sign.off|release readiness)\b/i.test(task);
     this.guide = [
+      /复核|盘点|核查|核对|是否准确|是否属实|\b(?:verify|validate|audit|inventory)\b/i.test(task) &&
+        "Check the original wording, not just a worker's paraphrase. A filtered search can show the only matching type, never the only contents. Verify exclusive claims against the unfiltered scope or narrow the wording. Separate observed state from inferred cause.",
+      this.executionReview &&
+        "Distinguish declared intent, configured checks, actual executions and observed outcomes in handoffs and summaries. Bind each pass claim and test count to the same revision and environment as its run record. Historical results or a configured matrix alone cannot establish a current pass.",
+      /统计|总数|数量|多少|几个|几份|规模|占比|计数|去重|覆盖率|分布|计入|口径|\b(?:how many|counts?|totals?|distinct|breakdown|inventory|distribution)\b/i.test(task) &&
+        measurementGuide,
+      /(?:按|每|逐)(?:个|种|家|名|项|条|一)?(?:方案|渠道|组|包裹|门店|部门|区域|用户|类别|月份|版本|项目)|\b(?:per|group by|for each)\s+\w+/i.test(
+        task,
+      ) &&
+        /(?:最[高低大小新]|统计|汇总|筛选|排名|极值|吞吐|top\b|max\b|min\b|latest)/i.test(
+          task,
+        ) &&
+        "Preserve the requested grouping in the actual deliverable, including machine-readable output. Partition BEFORE selecting extrema. Check multiple groups with different winners, ties and groups with no eligible rows. A global winner plus a raw list is insufficient. Separate supplied thresholds from optional defaults.",
+      this.obligationReview &&
+        "Distinguish binding requirements, subsequent unsigned proposals, internal recommendations and unresolved items. Never turn a recommendation into an extra mandatory approval.",
+      /(?:支持下限|最低(?:支持)?版本|兼容性|向下兼容|minimum (?:supported )?version|backwards? compatib)/i.test(
+        task,
+      ) &&
+        "Separate the declared support floor, installation constraints, build target and tested runtime. Missing coverage is unknown. Do not claim a version works or fails without a decisive check on that version or a documented hard constraint.",
+      /(?:看板|可视化|图表|折线图|仪表盘|dashboard|chart)/i.test(task) &&
+        /(?:\.html\b|网页|做一个|实现|编写|build|generate)/i.test(task) &&
+        "Verify visible labels as well as source data. Format displayed fractions, percentages and axis ticks with bounded precision. Check zero denominators and distinguish a script or data check from a browser rendering check.",
+      this.incident &&
+        "Separate observed events from projections. A missing record does not establish non-occurrence.",
+      this.loadAnalysis &&
+        "Separate measured performance from extrapolation. A failing point does not locate a breakpoint.",
+      /(?:文案|措辞|改写|替换文字|wording|copywriting)/i.test(task) &&
+        /(?:评审|建议|给出|看看|分析|找出|角度|review|suggest)/i.test(task) &&
+        !/(?:改动|修改|更新|替换|保存|写入|应用到|直接改).{0,9}(?:文件|代码|源码|实现|仓库|页面)|\.md\b|落盘/i.test(
+          task,
+        ) &&
+        "This asks for editorial recommendations. Return usable proposed copy in the answer. Do not offer to edit code, ask about file format or change files unless explicitly requested.",
+      /(?:仓库|项目|repo|project)/i.test(task) &&
+        /(?:版本|验收|回归|历史|发布|release|benchmark|\d+\.\d+\.\d+)/i.test(
+          task,
+        ) &&
+        "For project history or release evidence, first match exact versions and dates in the project index, docs and release records. Exclude generated copies, dependencies and sample fixtures unless requested. Check that a file is about the requested subject before reading siblings.",
+      /(?:\.csv|\.tsv|\.jsonl?|\.md|\.txt)\b/i.test(task) &&
+        "Use a scoped native read first for named text inputs. Stop discovery when the supplied data answers the question. Do not inspect unrelated neighbors.",
       this.consultOnly &&
         "This is a consultation. Return findings directly, preserve a reviewer's substantive objections and distinguish policy requirements from implementation notes. No execution plan, exit_plan_mode, or file changes were requested.",
       this.root &&
@@ -261,6 +325,59 @@ export class Verification {
 
   block() {
     this.staticOnly = true;
+  }
+  // Emit only constant guidance, once per reader. Never copy untrusted file
+  // text, identifiers or figures from a tool result into an OMO instruction.
+  evidenceBoundary(owner: string, body: string) {
+    const hints: string[] = [];
+    // Inspect the authorized rendering. DSH prefixes read lines with a number,
+    // and hashline-enabled reads can instead include a numbered anchor.
+    if (this.executionReview &&
+        /^[ \t]*(?:\d+(?::|#[a-z0-9]+\|)[ \t]*)?(?:runs-on:|matrix:|stages:|jobs:|"scripts"\s*:\s*\{|cron\s*[:(])/im.test(body))
+      hints.push(
+        "这是配置证据。逐项核对对应版本和环境的实际运行记录。区分已配置、已运行、已通过和未核实。没有运行记录时说明缺口，无需自行触发流水线。",
+      );
+    if (
+      this.obligationReview &&
+      /(?:签章|签署|双方|约定|书面|验收|签字|生效|signed|approval|agreement)/i.test(
+        body,
+      )
+    ) {
+      hints.push(
+        "草拟前逐项核清原文依据、适用条件、最新状态、还缺的动作。只有依据明确且尚未满足的条件才能列为阻塞。不得把一项要求的书面形式扩展到其他事项。按已生效条款执行无需另签确认，变更条件只在实际变更时适用。没有工期证据不要断言一定赶得上或赶不上。",
+      );
+    }
+    if (
+      this.obligationReview &&
+      /(?:已(?:确认|完成|收到|提供|提交|交付|解决)|未收到|尚未|待补|delivered|confirmed|completed)/i.test(
+        body,
+      )
+    )
+      hints.push(
+        "用最新进展消除已经解决的待办。已确认、已交付的事项放在背景中，除非有明确要求，不再要求对方重复确认。区分已完成的动作和仍缺失的凭证，按原文保留建议的提出者和答复状态。",
+      );
+    if (
+      this.incident &&
+      /(?:^|[^a-z])(?:pending|unresolved|unknown|in[_ -]?doubt)(?=$|[^a-z])|待(?:确认|核对|对账|查明)|未(?:确认|决|核销)/i.test(
+        body,
+      )
+    ) {
+      hints.push(
+        "材料中有未决状态。逐项核对是否有后续权威记录闭环。没有闭环的单列为“待核实”，结论表和摘要同样保留第三类，不能判定已发生、未发生或仅显示异常。说明下一步查哪条原始记录。只有日志没显示的步骤不能据此认定被跳过，根因假设要标明。",
+      );
+    }
+    if (
+      this.loadAnalysis &&
+      /(?:p(?:9[059]|50)\b|延迟|latency|吞吐|throughput|\b[qr]ps\b|每秒)/i.test(
+        body,
+      ) &&
+      /\d[\d.]*\s*[,，;\t|]\s*\d/.test(body)
+    ) {
+      hints.push(
+        "按方案报告最高实测达标点和已测失败点。最高点通过只说明该点达标，更高负载未知，两点之间不可推断拐点。核对等号、单位与用户明确门槛。额外指标只作风险提示，不能把技术错误率直接当作业务损失率，因果判断需有独立依据。",
+      );
+    }
+    return this.fresh(owner, hints).join(" ");
   }
   testHint(body: string, owner?: string, output = false) {
     if (!this.coding && !this.critical) return "";

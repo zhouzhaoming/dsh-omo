@@ -25,6 +25,19 @@ hooks.deregister();
 
 const defaults = { roles: {}, categories: {} };
 const catalog = delegationCatalog(defaults, "sisyphus");
+test("request restrictions narrow the effective routing policy", () => {
+  const offline = delegationCatalog(defaults, "sisyphus", {
+    offlineOnly: true,
+  });
+  assert.ok(!offline.available.some((x) => x.name === "librarian"));
+  assert.doesNotMatch(delegationPolicy(offline), /subagent_type="librarian"/);
+  const solo = delegationCatalog(defaults, "sisyphus", { solo: true });
+  assert.deepEqual(solo, { available: [], categories: [] });
+  assert.deepEqual(
+    delegationCatalog(defaults, "prometheus", { planning: true }).categories,
+    [],
+  );
+});
 
 test("Writer stays an input shortcut to the configured Writing category", () => {
   const model = { provider: "local", model: "author", reasoningEffort: "high" };

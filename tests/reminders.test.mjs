@@ -76,17 +76,27 @@ test("only known, permitted, unloaded skill names can enter the hint", () => {
   assert.doesNotMatch(hint, /debugging|git-master|blocked|unknown-skill/);
 });
 
-test("direct searches suggest only the relevant specialist and retain the session cap", () => {
+test("suggest a specialist once per channel, retaining the session cap", () => {
   const { run } = session("hephaestus");
-  for (const name of ["web_search", "web_fetch", "mcp__context7__query-docs"]) {
-    const hint = run(name);
-    assert.match(hint, /Librarian/);
-    assert.doesNotMatch(hint, /Explore|subagent\(/);
-  }
-  assert.equal(run("grep"), "");
+  const hint = run("web_search");
+  assert.match(hint, /Librarian/);
+  assert.doesNotMatch(hint, /Explore|subagent\(/);
+  assert.equal(run("web_fetch"), "");
+  assert.equal(run("mcp__context7__query-docs"), "");
+  assert.match(run("grep"), /Explore/);
+  assert.equal(run("glob"), "");
   const local = session().run("glob");
   assert.match(local, /Explore/);
   assert.doesNotMatch(local, /Librarian/);
+});
+
+test("parallel local searches do not echo the same reminder into the next context", () => {
+  const { run } = session();
+  assert.match(run("glob"), /Agent Usage Reminder/);
+  assert.equal(run("glob"), "");
+  const third = run("read");
+  assert.match(third, /Category\+Skill Reminder/);
+  assert.doesNotMatch(third, /Explore|Agent Usage Reminder/);
 });
 
 test("no skill lookup guidance when the skill tool is unavailable", () => {

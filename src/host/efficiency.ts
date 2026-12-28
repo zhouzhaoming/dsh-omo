@@ -58,6 +58,26 @@ export class Efficiency {
   private first?: number;
   private waveEnded?: number;
   private handoff?: number;
+  private firstSave?: number;
+  private afterSave = totals();
+  private userWaiting?: number;
+  private userWaited = 0;
+  private questions = 0;
+  saved() {
+    this.firstSave ??= Date.now();
+  }
+  userWait(start: boolean) {
+    if (start) {
+      if (!this.questions++) this.userWaiting = Date.now();
+    } else if (
+      this.questions &&
+      !--this.questions &&
+      this.userWaiting !== undefined
+    ) {
+      this.userWaited += Date.now() - this.userWaiting;
+      this.userWaiting = undefined;
+    }
+  }
   private firstResult?: number;
   private modified?: number;
   private invalidated = 0;
@@ -100,6 +120,7 @@ export class Efficiency {
     }
   }
   start(count: number, id?: string, role = "", recovery = false) {
+    this.stopped = undefined;
     this.first ??= Date.now();
     this.high = Math.max(this.high, count);
     if (!id) return;
@@ -164,6 +185,8 @@ export class Efficiency {
     if (!usage || !Number.isFinite(seq) || (this.seq.get(id) ?? -1) >= seq)
       return;
     this.seq.set(id, seq);
+    this.stopped = undefined;
+    if (this.firstSave !== undefined) add(this.afterSave, usage);
     const t = parent ? this.usage.parent : this.usage.children;
     add(t, usage);
     const l = this.lanes.get(id);
@@ -233,6 +256,24 @@ export class Efficiency {
         ([...this.blockers].join("、") || "无"),
       "主代理 Token · " + format(this.usage.parent),
       "子代理 Token · " + format(this.usage.children),
+      "首次文件保存 " +
+        (this.firstSave === undefined
+          ? "—"
+          : seconds(this.started, this.firstSave)) +
+        "，作者终态 " +
+        (this.handoff === undefined
+          ? "—"
+          : seconds(this.started, this.handoff)) +
+        "，提问等待 " +
+        seconds(
+          0,
+          this.userWaited +
+            (this.userWaiting === undefined
+              ? 0
+              : Math.max(0, now - this.userWaiting)),
+        ) +
+        "，保存后 Token · " +
+        format(this.afterSave),
       "有效回报 " +
         delivered +
         "/" +

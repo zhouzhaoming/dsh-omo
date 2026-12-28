@@ -4,58 +4,7 @@
 
 把 [oh-my-openagent（OmO，原名 oh-my-opencode）](https://github.com/code-yeongyu/oh-my-openagent/tree/47bb0e9d769837029f81b6f54f094d7c3ff85bdd) 的角色、分类和并行委派移植到 DeepSeek Harness（DSH）。你可以给主智能体和辅助智能体分配不同的模型，在 DSH 原有的子会话和任务管理里跟踪工作，审批计划后再执行。
 
-**已发布版本 [0.8.24](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.24)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.24/dsh-omo-0.8.24.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
-
-## 0.8.24 更新
-
-ULW 优先采用有用的并行分工。Explore 和 Librarian 长时间重复查询同一批来源时，先交回证据和缺口，可按需续查。点名调用失败时明确报告。若子代理在首条回复前发生传输错误且 DSH 多次重试仍失败，同一请求不会换个工具名再次启动相同角色和模型。新请求可正常重试。读图标明被遮挡的内容。总结可靠性方案时，分别核实防重复、实际送达和待核对状态。评审区分原始规则、独立基准与待审稿。写作复核结论和行动清单，区分准入条件与放行后的操作步骤，代码交付核对并发状态、测试入口及异步时序。沿用 DSH 的审批、任务树和模型级别。
-
-**主智能体权限**　Prometheus 规划期间隐藏写入工具。Atlas 等待审批时隐藏执行和委派工具，获批后恢复。四个主智能体均可用普通输入单独验证，不需要开启 ULW。
-
-## 0.8.14 更新
-
-后台任务超时后并行请求 DSH 停止，确认成功后才补记失联任务结束，失败可重试。取消排队的 ULW 任务后可重新委派。重复读取与裁剪同时生效时保留一份正文。关键词提示不会重复触发，显式设置 `enabledExpansions: []` 可禁用全部扩展。设置页保存模型期间会暂时锁定选择，避免丢失推理等级。
-
-ULW 优先使用有帮助的 DSH 原生子代理，不设人数下限。简单任务可直接完成，单一职责可委派一名，多个独立任务可并行执行。子代理数量不限制 Goal 完成。
-
-ULW 提醒代理直接读取用户指定的输入文件，交付前对照原始数据和产物检查总数、测试结果、版本与权限条件。原生文件搜索超时或输出超限时，OMO 会提示主代理和子代理缩小搜索目录、标明未查范围。统计时应核对分组和缺失值，无法验证的数字应当省略。这些提示不能代替实际运行和核验。
-
-Windows 下，若 DSH 明确报告工作区授权失败且命令未运行，OMO 会在同一请求、同一工作区内暂停依赖该沙箱的 Shell 和代码运行工具。对仍在工具列表中的代码工具，审批前也会检查，避免重复尝试。仍可用已授权的文件工具继续，并说明无法执行的验证。新请求重新判断。插件不会调整工作区权限或代为审批。
-
-**0.8.6**　用 `@角色` 点名的只读子代理如果只回了进度，OMO 会在条件允许时请原会话补交一次。并行取证会合并符合条件的重复 Explore 派单。DSH 明确报告网页获取服务不可用时，本轮暂停该工具。单个网页提取失败不影响其他网址。使用 `session_id` 续接直属子会话可省略描述。
-
-**0.8.4 分工和收尾**　开启自动模式时，点名 `@explore` 等辅助代理只派给指定负责人。显式 `ulw` 优先考虑按需委派。并发取证按来源划分，并行改代码后由主代理统一验收。只读离线核对 Word、Excel 时优先使用 DSH 原生 Office 工具。短答复连续两次测量草稿长度后直接收尾。
-
-主代理可以选择已完成子任务的整份结果或指定章节，直接交给下一位写作者、开发者或审查者。沿用 DSH 任务树、模型与权限。旧版本的引用会失效。输入 `/omo stats` 可查看交接与续接补核次数。
-
-例如，发送“查本地接口与官方规范，生成对比报告，保留每条来源链接和文件位置”。主代理可以并行分工，等结果到齐后用 `inputs` 交给 Writing。写入 Markdown 时会提示来源链接缺失，结论仍需核对。详见[交接范围与示例](docs/configuration.md#成果交接与效率统计)。
-
-## 0.8.2 成果交接与检索
-
-- 只读子代理在正式回答后收到后台作业成功通知，若最后一句只确认原结论，OMO 会复用同次委派的正文。正常结束却只承诺提交时，可在原会话补交一次。失败、取消和拒绝不会触发自动补交。
-- 在 DSH 支持上下文裁剪时，合并同一条 PowerShell 输出中重复的受限语言诊断。长 JSON 搜索结果保留命中位置，可重复同一查询查看原始行。原始事件仍保留在 DSH 中。
-- 追加本地资料时，ULW 会提醒核对新增内容和覆盖范围。输入 `/omo stats` 查看各分支用量、耗时和补交情况。输入 `/omo status` 核对会话查询入口及范围。
-
-## 0.8.1 编排优化
-
-- 子代理回报只转发正式正文。只读子代理没有交付内容时，允许原会话利用已有材料补交一次。失败、取消、拒绝和写入操作不自动重放。
-- 独立任务继续并行。依赖其他结果的任务可以填写 `parallel[].after`，只等待它需要的前序任务。每个子会话仍在 DSH 原生任务树中显示。
-- Writing 交稿后返回文件操作和检查记录。修改后对应文件的旧检查失效。输入 `/omo stats` 查看最近一次请求的本地统计。
-- [查看配置、使用方法和限制](docs/configuration.md#成果交接与效率统计) · [设计与验收方案](docs/orchestration-optimization.md)
-
-## 文档分析
-
-Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimodal-Looker 负责查看扫描页、图表和版式。直接委派时，三者都能加载获准的技能，使用 DSH 的 `office` 工具提取文档内容，必要时在宿主只读沙箱中运行本地前台分析脚本。详见[文档分析与权限](docs/configuration.md#多媒体委派)。
-
-## 0.8.0 更新
-
-**按任务分工**　新版沿用 DSH 原生子会话，根据资料规模、任务依赖和写入范围决定如何分工。升级后继续使用现有的角色、分类模型和 DSH 并发设置。
-
-- Sisyphus 收到明确的本地多稿合并请求时，可在读取全文前交给 Writing。作者读取原稿、写入新 Markdown、回读并返回摘要。小稿可由主代理直接完成。手动指定仍用 `@writer`。
-- 大量资料先筛选。项目证据和公开资料可独立查证时，优先分给 Explore 和 Librarian。查特定版本时先确认本地版本。
-- 多模块开发可声明互不重叠的文件或目录和独占资源。派发、完成和验证分别判断。修改后缺少有效检查时提醒一次。
-
-在五次较大三稿合并测试中，耗时中位数从 45.16 秒降至 21.05 秒。小稿合并的总 Token 中位数有所增加，单个分页缺陷修复也略慢。详见[测试条件与完整对照](docs/delivery-results.md)及[分工与边界](docs/architecture.md)。
+**[GitHub 发布页](https://github.com/zhouzhaoming/dsh-omo/releases/tag/v0.8.31)** · DSH `0.3.0-rc.4` 及以上 · [安装包](https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.31/dsh-omo-0.8.31.tgz) · [常用指令](#常用指令) · [配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md) · [逐项验收](https://github.com/zhouzhaoming/dsh-omo/blob/main/FEATURE_CHECKLIST.md)
 
 ## 试用示例
 
@@ -65,10 +14,12 @@ Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimod
 
 **快捷写作**　使用 `@writer 根据 notes.md 撰写报告，保存到 report.md` 直接调用 Writing 分类。主智能体完成调研后，会按任务需要将长文交给 Writing 撰写。沿用现有分类的模型、推理等级和提示词，无需单独配置 Writer。
 
-**切换主角色**　主角色选择器直接切换当前会话的角色，不再发送聊天指令。
+**切换主角色**　主角色选择器直接切换当前会话的角色，不会向对话追加命令。
 
 ## 主要功能
 
+- **文档分析**　Explore 检索本地资料，Librarian 核对外部来源，Multimodal-Looker 查看扫描页、图表和版式。详见[文档分析与权限](docs/configuration.md#多媒体委派)。
+- **交付核查**　处理统计任务时区分记录总数、去重对象和未知项。修改文件后核对实际内容，验收时分别确认配置、执行记录与通过结果。
 - **按任务委派**　主智能体和 DSH 原生子代理工具共用角色与分类列表。先检查适合的专业角色，再考虑任务分类。委派提醒区分本地代码和外部资料，跳过已经加载的技能。
 - **按需创建 Goal**　「自动工作模式 → 自动创建 Goal」默认开启。简单问题可直接完成，ULW 按任务需要分工并判断是否需要持续跟进。关闭开关后可用 `/goal` 手动创建，已有目标可以继续。
 - **切换模型时保留角色**　主角色菜单显示英文职责。角色、分类和 ULW 使用通用基础指令，切换模型时保留当前角色和手动编辑的模板。模型和推理等级仍由 DSH 配置。
@@ -90,7 +41,7 @@ Explore 负责检索本地资料，Librarian 负责核对外部来源，Multimod
 
 ```powershell
 $profileName = "omo-test"
-$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.24/dsh-omo-0.8.24.tgz"
+$bundle = "https://github.com/zhouzhaoming/dsh-omo/releases/download/v0.8.31/dsh-omo-0.8.31.tgz"
 dsh --profile $profileName --from-default-profile web --dump-config | Out-Null
 dsh plugin --profile $profileName add $bundle
 dsh --profile $profileName --no-open
@@ -180,7 +131,7 @@ dsh --profile $profileName --no-open
 
 - **检索返回 401**　先从失败记录确认报错的是搜索工具还是聊天模型。用 `/omo status` 核对搜索入口和 MCP 来源，再检查对应服务的提供商和凭据。搜索失败的请求不会被自动转发到另一家服务。限流或网络故障的处理见[配置指南](https://github.com/zhouzhaoming/dsh-omo/blob/main/docs/configuration.md)。
 - **关闭与卸载**　取消固定只隐藏入口。关闭 OMO 只影响当前会话。全局停用请在 DSH 插件管理中禁用并重载。已有 MCP、凭据、技能文件和会话记录保留。
-- **从旧版升级**　自 0.7.15 起，文件计划和 `/ulw-execute` 已退出执行流程。旧文件保持原样。将需要继续执行的内容交给 DSH Plan 重新审批，并检查自定义提示词中的旧命令。插件配置遵循 DSH 标准，无需创建 OmO 目录。
+- **计划与配置**　通过 DSH Plan 审批和执行计划。插件配置遵循 DSH 标准，无需创建 OmO 目录。
 
 ## 来源与许可
 

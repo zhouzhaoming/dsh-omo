@@ -44,6 +44,7 @@ function initial() {
     search: 0,
     work: 0,
     shown: false,
+    suggested: new Set<string>(),
     local: false,
     external: false,
     offline: false,
@@ -77,6 +78,7 @@ export class UsageReminders {
     const state = this.state(id);
     state.local = state.external = false;
     state.offline = offline;
+    state.suggested.clear();
     state.mentioned.clear();
     state.loaded.clear();
     if (state.delegated || state.shown) return;
@@ -107,8 +109,9 @@ export class UsageReminders {
     if (local) state.local = true;
     else if (search) state.external = true;
 
-    const usageDue =
-      search && state.search < 3 && !disabled.includes("agent-usage-reminder");
+    const channel = local ? "local" : "external";
+    const usageDue = search && !state.suggested.has(channel) &&
+      state.search < 3 && !disabled.includes("agent-usage-reminder");
     const workDue =
       !state.shown &&
       (role === "sisyphus" || role === "atlas") &&
@@ -134,10 +137,17 @@ export class UsageReminders {
     const messages: string[] = [];
     if (usageDue && (local ? explore : librarian)) {
       state.search++;
+      state.suggested.add(channel);
       messages.push("[Agent Usage Reminder]");
     }
     if (workDue) {
       state.shown = true;
+      if (!usageDue && state.suggested.size && !state.mentioned.size &&
+          !state.loaded.size && (!state.local || state.suggested.has("local")) &&
+          (!state.external || state.suggested.has("external")))
+        return context.canUseSkill
+          ? "[Category+Skill Reminder]\nUse the current DSH skill catalog only for a clear match."
+          : "";
       messages.push("[Category+Skill Reminder]");
       const skills = [...state.mentioned]
         .filter(

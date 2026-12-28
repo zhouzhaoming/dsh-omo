@@ -13,7 +13,7 @@ const readTool =
 export const isNativeSpawn = (name: string) =>
   /^(?:subagent(?:$|_spawn|_fork|_acp)|spawn_agent$)/.test(name);
 export function canRead(name: string) {
-  return readTool.test(name) || readOnlyMcp(name);
+  return name === "omo_directory" || readTool.test(name) || readOnlyMcp(name);
 }
 export function canDelegate(role: string, planningChild = false) {
   return (

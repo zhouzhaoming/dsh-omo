@@ -16,13 +16,23 @@ import {
 
 // Keep the model's dynamic prompt and the native tool's directory in sync.
 // A user-defined "plan" owns that name even when the built-in alias is off.
-export function delegationCatalog(s: Settings, parent: string) {
+export function delegationCatalog(
+  s: Settings,
+  parent: string,
+  restrictions: {
+    offlineOnly?: boolean;
+    solo?: boolean;
+    planning?: boolean;
+  } = {},
+) {
   const alias = planAlias(s);
   const available = auxiliaryRoles(s)
     .filter(
       (id) =>
-        parent !== "prometheus" ||
-        (id !== "prometheus" && !(alias && id === "plan")),
+        !restrictions.solo &&
+        !(restrictions.offlineOnly && id === "librarian") &&
+        (parent !== "prometheus" ||
+          (id !== "prometheus" && !(alias && id === "plan"))),
     )
     .map((name) => {
       const plan = alias && name === "plan";
@@ -44,18 +54,20 @@ export function delegationCatalog(s: Settings, parent: string) {
         },
       };
     });
-  const categories = available.some((a) => a.name === "sisyphus-junior")
-    ? categoryIds(s)
-        .filter((id) => activeCategory(s, id))
-        .map((name) => ({
-          name,
-          description:
-            s.categories[name]?.description?.trim() ||
-            categoryDescriptions[name] ||
+  const categories =
+    !restrictions.planning &&
+    available.some((a) => a.name === "sisyphus-junior")
+      ? categoryIds(s)
+          .filter((id) => activeCategory(s, id))
+          .map((name) => ({
             name,
-          model: s.categories[name]?.model?.model,
-        }))
-    : [];
+            description:
+              s.categories[name]?.description?.trim() ||
+              categoryDescriptions[name] ||
+              name,
+            model: s.categories[name]?.model?.model,
+          }))
+      : [];
   return { available, categories };
 }
 
@@ -109,7 +121,7 @@ export function delegationToolText(
       ".",
     "Direct agents (subagent_type). Check for a specialist match before choosing a category.",
     "Use one owner per independent source. With a shared directory, enumerate immediate entries once to map business labels to real paths. Put exact file or subfolder boundaries in prompts. A separate reviewer should receive selected evidence and check concrete discrepancies only. Reuse delivered Word/Excel conversions and request visual help only for still-unreadable material.",
-    'Batch layout: {subagent_type:"explore",description:"A",prompt:"inspect A",parallel:[{subagent_type:"explore",description:"B",prompt:"inspect B"}]}. The top-level job is index 0. Start parallel at job 1. For a new author supply category="writing" alone as the route. For a continuation supply only session_id as the route and explicitly attach current inputs for every still-required source.',
+    "The top-level job is index 0. Start parallel at job 1. For corrections resume the owner with session_id and the specific gap. Its own result is already in context: never send it back in inputs. Supply only authorized evidence from OTHER workers. After a revision return a consolidated correction that preserves still-valid evidence.",
     ...agents,
     ...(groups.length
       ? [
@@ -119,7 +131,7 @@ export function delegationToolText(
       : ["No task categories are enabled."]),
     "Foreground parallel accepts new jobs. When only some evidence is required, use after:[0] on a sibling to start it after job 0, without waiting for unrelated jobs. Never share unrelated/private evidence or start a final writer before resolving its prerequisites.",
     'For a later child or continuation, explicitly select only needed results with inputs:[{"ref":"<copy handoff.ref>","revision":1,"items":["A1","A3"]}]. Use actual revision. Sections follow ## headings in order, including any preamble. Omit items for all. Limit 24000 serialized characters. Pass conflicts with evidence, keep internal material out of web searches. Reuse these results before messaging or waking another agent.',
-    "For incomplete work or follow-up questions, continue the same direct child with session_id and omit both routes and skills. Use a concise description and detailed instructions with the goal, scope, evidence and acceptance criteria.",
+    "Omit both routes and skills on resume. For a new receiver, references in prose do not grant access. Attach inputs in that same call.",
   ].join("\n");
 }
 

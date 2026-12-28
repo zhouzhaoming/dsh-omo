@@ -9,6 +9,7 @@ import { Continuations } from "./continuation";
 import {
   childGuide,
   publicResult,
+  formalText,
   resultQuality,
   recoveryPrompt,
   type NativeResult,
@@ -58,6 +59,7 @@ import {
 } from "./watchdog";
 import { ChildGuard } from "./child-guard";
 import { SearchCheckpoint } from "./search-checkpoint.ts";
+import { trendGuide } from "./ulw.ts";
 import { ChildResumeGate, ResumeWatch } from "./child-resume";
 import { scopedTools } from "./tool-pool";
 import { pruneDuplicates } from "./pruning";
@@ -97,6 +99,8 @@ import {
   isDisabledMcp,
   mcpServer,
   nativeToolGuide,
+  replacementGuide,
+  replacementUncertain,
   incompleteLocalSearch,
   searchAuthFailure,
   searchRateLimit,
@@ -114,6 +118,7 @@ import { BackgroundLifecycle } from "./background-lifecycle";
 import { bindMonitors } from "./monitor";
 import { bindGateway, resolveHook } from "./gateway";
 import { ReadPermissions } from "./files";
+import { directoryPage } from "./inspection.ts";
 import { approvedPlan, planContext, planIndex } from "./native-plan";
 import { annotateFallback } from "./fallback-title";
 import {
@@ -278,6 +283,7 @@ const retiredRole =
   "OMO disabled. Retire all earlier OMO roles, mode instructions, delegation rules and automatic continuation. Use the native DSH agent.";
 const retiredTeam = "The previous OMO team instructions no longer apply.";
 const retiredMonitors = "No active OMO monitors.";
+const retiredTools = "Earlier OMO tool availability notes have expired.";
 export async function apply(ctx: Context, config: LiveSettings) {
   // The DSH section projection survives restart, but its disposed owners do
   // not. Empty, lower-priority definitions withdraw only previously admitted
@@ -286,6 +292,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
     ["dsh-omo-role", 1, retiredRole],
     ["dsh-omo-monitors", 2, retiredMonitors],
     ["dsh-omo-team", 3, retiredTeam],
+    ["dsh-omo-tools", 4, retiredTools],
   ] as const) {
     ctx.systemPrompt.section({
       name,
@@ -325,6 +332,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
   const controls = new RequestControls();
   const reminders = new UsageReminders();
   const assignments = new Assignments();
+  const refreshDeliveryTool = new Map<string, () => void>();
   const finalSteps = new Map<Agent, Disposer>();
   function releaseFinalStep(agent: Agent) {
     finalSteps.get(agent)?.();
@@ -1095,7 +1103,21 @@ export async function apply(ctx: Context, config: LiveSettings) {
     current?: ModelSelection,
   ) => {
     const s = settings();
-    const { available, categories } = delegationCatalog(s, r.role);
+    const tools = toolsFor(agent);
+    const intent = assignments.current(agent.id)?.intent;
+    const { available, categories } = delegationCatalog(s, r.role, {
+      offlineOnly: intent?.offlineOnly,
+      solo:
+        intent?.solo ||
+        !tools.includes("subagent") ||
+        !canDelegate(r.role, r.planningChild) ||
+        awaitingPlan(agent, r) ||
+        toolPermission(
+          roleDefinition(s, r.role, r.category)?.permission,
+          "subagent",
+        ) === "deny",
+      planning: inPlan(agent) || !!r.planningChild,
+    });
     const skills = enabledSkills()
       .filter((s) => s.name !== "git-master" && !skillExcluded(s.name))
       .map((skill) => ({
@@ -1103,7 +1125,6 @@ export async function apply(ctx: Context, config: LiveSettings) {
         description: skill.description,
         location: "plugin",
       }));
-    const tools = toolsFor(agent);
     const board = !!s.taskSystem && supportsBoard(tools);
     return {
       settings: s,
@@ -1129,6 +1150,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
     const { settings: s, tools, board, categories, skills } = input;
     const content = promptContent(input, promptApi);
     const delegates =
+      input.available.length > 0 &&
       !awaitingPlan(agent, r) &&
       canDelegate(r.role, r.planningChild) &&
       tools.includes("subagent");
@@ -1166,11 +1188,16 @@ export async function apply(ctx: Context, config: LiveSettings) {
         : undefined,
       content.categoryText,
       verification?.guide,
+      r.parent &&
+      (r.role === "librarian" || r.category === "writing") &&
+      assignments.current(agent.id)?.intent.trends
+        ? trendGuide
+        : "",
       r.parent && r.role === "librarian"
         ? "Answer just the assigned external questions. Use the strongest direct source per claim and stop when covered. Group lookups. For differences verify BOTH versions or mark the difference unknown. When a source fails, try a distinct source, never enumerate search permutations."
         : "",
       r.parent && r.role === "explore"
-        ? "Local investigator: cover only your assigned scope. Leave external lookups to Librarian when available. Return a concise answer with file:line evidence as soon as the requested facts are supported. Prefer one batched symbol search then targeted reads. Skip unrelated architecture, generated code, tests, UI and docs unless essential. Do not inventory the repository."
+        ? "Local investigator: cover only your assigned scope. Leave external lookups to Librarian when available. Return findings with file:line evidence directly, never a promise to report later. Prefer one batched symbol search then targeted reads. Empty glob results and restricted tools cannot rule out hidden files or version history. Skip unrelated modules and generated code. Do not inventory the repository."
         : "",
       awaitingPlan(agent, r) &&
       !r.parent &&
@@ -1180,21 +1207,9 @@ export async function apply(ctx: Context, config: LiveSettings) {
       r.parent
         ? "If a required action is blocked, report what is verified and what remains directly to your parent. Never ask the user from a managed child or retry the same unavailable capability."
         : "",
-      assignments
-        .current(agent.id)
-        ?.failedSandboxWorkspaces.has(workspace(agent))
-        ? sandboxFailureGuide
+      r.parent || delegates
+        ? "For evidence-producing work, distinguish verified observations, inferences, unresolved gaps and conflicts. Give compact deltas with source locators. For totals use structured counts or computation and state the unit and coverage. Preserve uncertainty downstream. Verify only consequential gaps, changed facts and conflicts."
         : "",
-      nativeToolGuide(
-        tools.filter((tool) => !isDisabledMcp(tool, s.disabledMcps)),
-        availablePresets(
-          s,
-          readOnlyRoles.has(r.role) || !!r.planningChild,
-          !!activeSkills.get(agent.id)?.has("playwright") &&
-            !skillExcluded("playwright"),
-        ),
-        s.websearch?.provider,
-      ),
       r.parent && analysisRole(r.role) && !r.visualInput
         ? analysisGuide(
             tools,
@@ -1226,7 +1241,10 @@ export async function apply(ctx: Context, config: LiveSettings) {
         ? (assignments.current(agent.id)?.evidenceLog.windowGuide() ?? "")
         : "",
       auto,
-      !r.parent && auto && (r.automatic || autoPrompts.has(agent.id))
+      delegates &&
+      !r.parent &&
+      auto &&
+      (r.automatic || autoPrompts.has(agent.id))
         ? "DSH ULW transport: prefer relevant specialists where useful. Direct work and a single child are both valid. For concurrent scopes put additional jobs in parallel. Use run_in_background=false for a foreground batch. Reuse session_id for gaps and verify the final deliverable."
         : "",
       delegates
@@ -1374,6 +1392,31 @@ export async function apply(ctx: Context, config: LiveSettings) {
           },
         }),
       );
+      // Capability changes (for example an unavailable sandbox) should update
+      // just this small section, without replaying the entire role persona.
+      disposers.push(agent.ctx.systemPrompt.section({
+        name: "dsh-omo-tools",
+        order: agent.ctx.systemPrompt.getSectionOrder("DEPLOYMENT_PERSONA_SUFFIX") + 4,
+        interpolate: false,
+        retirement: retiredTools,
+        replacement: retiredTools,
+        text: () => {
+          const current = roleFor(agent);
+          if (!current || current.role === "off" ||
+              (!current.parent && inPlan(agent) && current.role !== "prometheus")) return "";
+          const s = settings();
+          return [
+            assignments.current(agent.id)?.failedSandboxWorkspaces.has(workspace(agent))
+              ? sandboxFailureGuide : "",
+            nativeToolGuide(
+              toolsFor(agent).filter(tool => !isDisabledMcp(tool, s.disabledMcps)),
+              availablePresets(s, readOnlyRoles.has(current.role) || !!current.planningChild,
+                !!activeSkills.get(agent.id)?.has("playwright") && !skillExcluded("playwright")),
+              s.websearch?.provider,
+            ),
+          ].filter(Boolean).join("\n");
+        },
+      }));
       const known = toolsFor(agent);
       // DSH remounts the executor when the native review closes. Keep the
       // advertised tools aligned with the guard for this particular phase.
@@ -1597,6 +1640,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
             projectRules?.reset();
             snapshots?.forget();
             recentBodies.clear();
+            assignments.current(agent.id)?.collaboration.reset();
           }
         }),
       );
@@ -1717,6 +1761,12 @@ export async function apply(ctx: Context, config: LiveSettings) {
             ?.limits.guard(name, execution.arguments, !!limit);
           if (formatting) return formatting;
           if (limit) return limit;
+          if (!execution.host) {
+            const blocked = assignments
+              .current(agent.id)
+              ?.files.guard(name, execution.arguments ?? {}, execution.callId);
+            if (blocked) return blocked;
+          }
           if (!settings().disabledHooks?.includes("tool-output-truncator")) {
             const stop = assignments
               .current(agent.id)
@@ -1883,6 +1933,10 @@ export async function apply(ctx: Context, config: LiveSettings) {
               work && testCommand(exec.name, exec.arguments?.command)
                 ? work.version
                 : undefined;
+            const waiting =
+              !r.parent &&
+              ["ask_user_question", "question", "ask_user"].includes(exec.name);
+            if (waiting) work?.metrics.userWait(true);
             try {
               const result = await next();
               if (
@@ -1923,6 +1977,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
                     ? textOf(result)
                     : undefined,
                 );
+                if (!exec.host && ok && exec.name === "read")
+                  work.files.readback(exec.arguments.file_path, result.value);
                 if (
                   ok &&
                   r.parent &&
@@ -1933,6 +1989,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
               }
               return result;
             } finally {
+              if (waiting) work?.metrics.userWait(false);
               release?.();
             }
           },
@@ -1986,6 +2043,10 @@ export async function apply(ctx: Context, config: LiveSettings) {
               return decision;
             const content = decision.content ?? outcome.content;
             const body = textOf({ content });
+            if (!exec.host && outcome.isError)
+              assignments
+                .current(agent.id)
+                ?.files.failure(exec.name, exec.arguments ?? {}, body);
             const ignore = settings().disabledHooks ?? [];
             const progress =
               r.parent &&
@@ -2044,11 +2105,41 @@ export async function apply(ctx: Context, config: LiveSettings) {
                 );
               };
               add(progress, "OMO · 检索进度");
-              const review = assignments.current(agent.id)?.verification;
+              const request = assignments.current(agent.id);
+              const review = request?.verification;
+              let lookupNote = "";
+              if (request && !exec.host && !ignore.includes("recent-result-reuse") &&
+                  !("value" in decision) && !decision.content && !r.teamMember) {
+                if (exec.name === "edit" && typeof exec.arguments?.file_path === "string")
+                  add(request.collaboration.editing(agent.id, exec.arguments.file_path), "OMO · 合并修改");
+                const observation = request.collaboration.observe(
+                  agent.id, !r.parent, workspace(agent), exec.name,
+                  exec.arguments ?? {}, body, outcome.meta,
+                  id => sourceAllowed(agent, id) && acceptsInputs(agent) === request,
+                );
+                // Keep parallel lookups and their measurements together.
+                // Do not generate one unlabelled user message per glob.
+                if (exec.name === "glob" && content.length === 1 && content[0]?.type === "text")
+                  lookupNote = observation;
+                else add(observation, "OMO · 取证核对");
+              }
               if (exec.name === "read_image" || exec.name === "look_at")
                 add(review?.imageEvidence(agent.id) ?? "", "OMO · 图像证据");
               if (exec.name === "read") {
-                add(review?.reviewClaim(agent.id, body) ?? "", "OMO · 审批依据");
+                if (
+                  !exec.host &&
+                  !outcome.isError &&
+                  review &&
+                  !review.isOutput(exec.arguments?.file_path)
+                )
+                  add(
+                    review.evidenceBoundary(agent.id, body),
+                    "OMO · 证据边界",
+                  );
+                add(
+                  review?.reviewClaim(agent.id, body) ?? "",
+                  "OMO · 审批依据",
+                );
                 add(
                   review?.testHint(
                     body,
@@ -2241,11 +2332,22 @@ export async function apply(ctx: Context, config: LiveSettings) {
                 if (text !== body)
                   return { ...accepted, content: [{ type: "text", text }] };
               }
+              if (lookupNote)
+                return { ...accepted, content: [...content, { type: "text", text: "OMO · " + lookupNote }] };
               return accepted;
             }
             if ("value" in decision) return decision;
             let note = "";
-            if (workspaceGrantFailed(exec.name, body)) {
+            if (replacementUncertain(exec.name, body)) {
+              // A stale full-file read or a compact reuse notice cannot tell
+              // the writer which revision survived an interrupted replacement.
+              recentBodies.clear();
+              snapshots?.forget();
+              assignments.current(agent.id)?.collaboration.changed();
+              if (!ignore.includes("edit-error-recovery")) note = replacementGuide;
+            } else if (exec.name === "apply_patch" && /rejected before any change/i.test(body)) {
+              note = "No changes applied. Refresh the mismatched hunk only. Retry the grouped edits using exact context once, then use targeted edits if needed.";
+            } else if (workspaceGrantFailed(exec.name, body)) {
               note = sandboxFailureGuide;
             } else if (incompleteLocalSearch(exec.name, body)) {
               note =
@@ -2296,6 +2398,131 @@ export async function apply(ctx: Context, config: LiveSettings) {
         ),
       );
       if (delegates) disposers.push(pool.add(delegateTool(agent)));
+      // Local metadata only, under the same role and skill restrictions as
+      // both native read and glob. Do not mirror a native directory tool.
+      const canList = () => {
+        const available = toolsFor(agent);
+        const allowed = skillTurns.get(agent.id)?.allowedTools;
+        return !ctx.get("workingDirectory")?.host?.(agent.session) &&
+          !available.some(n => ["list_dir", "list_directory", "list_files"].includes(n)) &&
+          ["glob", "read"].every(n => available.includes(n) && !disabled.has(n) &&
+            (!r.skillTools || r.skillTools.includes(n)) && (!allowed || allowed.includes(n)) &&
+            (toolPermission(permission, n) ?? "allow") === "allow");
+      };
+      if (!disabled.has("omo_directory") && !blockedTool("omo_directory") &&
+          typeof ctx.get("fs")?.listDir === "function" && canList()) {
+        disposers.push(pool.add(defineTool({
+          name: "omo_directory",
+          host: "independent",
+          description: "List direct DSH workspace entries including dot names and totals. Relative path, '.' for root. For grouped counts supply child_file_suffix: '.ts' to also count direct matching files in each child directory. No deeper traversal. Group counts cover this page only, use nextOffset for further groups.",
+          parameters: {
+            path: { type: "string", required: true },
+            offset: { type: "number" },
+            child_file_suffix: { type: "string" },
+          },
+          output: {
+            schema: { type: "string" },
+            render: (_, value: string) => [{ type: "text", text: value }],
+          },
+          async execute(args, exec) {
+            if (exec.agent !== agent || !canList()) throw Error("当前角色或工作区不允许列出目录。");
+            return directoryPage(ctx.get("fs"), workspace(agent), args.path,
+              args.offset ?? 0, exec.signal, args.child_file_suffix);
+          },
+        })));
+      }
+      if (
+        !r.parent &&
+        !planning &&
+        !waiting &&
+        !readOnly &&
+        !disabled.has("omo_deliver") &&
+        !known.includes("copy_file") &&
+        typeof agent.ctx.tools.execute === "function" &&
+        ctx.get("fs")
+      ) {
+        let release: Disposer | undefined;
+        const canTransfer = () =>
+          !inPlan(agent) &&
+          !awaitingPlan(agent, r) &&
+          !ctx.get("workingDirectory")?.host?.(agent.session) &&
+          ["read", "write"].every(
+            (n) =>
+              known.includes(n) &&
+              !disabled.has(n) &&
+              (!r.skillTools || r.skillTools.includes(n)) &&
+              (!skillTurns.get(agent.id)?.allowedTools ||
+                skillTurns.get(agent.id)!.allowedTools!.includes(n)) &&
+              toolPermission(permission, n) !== "deny",
+          );
+        const refresh = () => {
+          release?.();
+          release = undefined;
+          const work = assignments.owned(agent.id);
+          if (!work?.intent.desktop || work.limits.inspection || !canTransfer())
+            return;
+          const cwd = workspace(agent);
+          const valid = () =>
+            assignments.owned(agent.id) === work &&
+            !work.lifetime.signal.aborted &&
+            !work.running.size &&
+            workspace(agent) === cwd &&
+            canTransfer();
+          release = pool.add(
+            defineTool({
+              name: "omo_deliver",
+              host: "independent",
+              description:
+                "Deliver a finished workspace .md/.txt/.csv to the requested desktop with the same name via DSH read/write, without overwrite. Call only after the author finishes. No new content, no shell. Set request_approval only if this tool explicitly offered a DSH approval for the same file.",
+              parameters: {
+                file_path: { type: "string", required: true },
+                request_approval: { type: "boolean" },
+              },
+              output: {
+                schema: { type: "string" },
+                render: (_, value: string) => [{ type: "text", text: value }],
+              },
+              async execute(args, exec) {
+                if (exec.agent !== agent || !valid())
+                  throw Error("当前请求无法交付，等待作者结束并确认权限。");
+                return work.files.transfer(
+                  args.file_path,
+                  !!args.request_approval,
+                  ctx.get("fs"),
+                  exec.signal,
+                  async (id, name, input) => {
+                    if (!valid()) throw Error("当前交付上下文已失效。");
+                    const result = await agent.ctx.tools.execute({
+                      agent,
+                      signal: exec.signal,
+                      toolStep: exec.toolStep,
+                      calls: [
+                        {
+                          type: "tool-call",
+                          id,
+                          name,
+                          arguments: JSON.stringify(input),
+                        },
+                      ],
+                    });
+                    const out = result.results[0]?.result;
+                    return !out || out.isError
+                      ? { error: (out && textOf(out)) || "failed" }
+                      : { value: out.value };
+                  },
+                  valid,
+                );
+              },
+            }),
+          );
+        };
+        refreshDeliveryTool.set(agent.id, refresh);
+        refresh();
+        disposers.push(() => {
+          refreshDeliveryTool.delete(agent.id);
+          release?.();
+        });
+      }
       const attachments = ctx.get("attachments");
       if (
         delegates &&
@@ -3005,13 +3232,14 @@ export async function apply(ctx: Context, config: LiveSettings) {
           request?.metrics.filter(part.text.length);
     const output =
       request?.resolve(id, result.stopReason, result.output) ?? result.output;
+    const evidence = result.stopReason === "completed" && sourceAllowed(parent, id)
+      ? acceptsInputs(parent) : undefined;
     return publicResult(
       { ...result, output },
       request?.hasMessage(id),
       request?.wasDenied(id),
-      result.stopReason === "completed" && sourceAllowed(parent, id)
-        ? acceptsInputs(parent)?.handoffs.receipt(id, output)
-        : undefined,
+      evidence?.handoffs.receipt(id, output),
+      evidence?.collaboration.counts(id, formalText(output)),
     );
   }
   const resumes = new ChildResumeGate();
@@ -4830,6 +5058,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
       requestScope(agent, r.role),
     );
     refreshCatalogs.get(agent.id)?.();
+    refreshDeliveryTool.get(agent.id)?.();
     if (inPlan(agent) || awaitingPlan(agent, r)) return;
     const original = temporaryModel.get(agent.id);
     if (original && Date.now() >= (retryAfter.get(agent.id) ?? 0)) {
@@ -5069,6 +5298,35 @@ export async function apply(ctx: Context, config: LiveSettings) {
       const incoming = result.messages.filter(
         (m: any) => m.source?.kind === "user",
       );
+      if (work && !inPlan(agent) && !awaitingPlan(agent, r)) {
+        const files = work.files;
+        if (incoming.length && work.intent.desktop) {
+          await files.prepare(
+            ctx.get("fs"),
+            workspace(agent),
+            signal,
+            !ctx.get("workingDirectory")?.host?.(agent.session),
+          );
+        }
+        const note = incoming.length
+          ? files.guide(
+              work.intent.desktop && toolsFor(agent).includes("omo_deliver"),
+            )
+          : !work.running.size
+            ? files.notice()
+            : "";
+        if (note)
+          messages.push(
+            createUserMessage({
+              content: [{ type: "text", text: note }],
+              source: {
+                kind: "dsh-omo",
+                form: "notice",
+                summary: "OMO · 交付位置",
+              } as any,
+            }),
+          );
+      }
       if (
         work?.limits.hint &&
         !incoming.length &&
@@ -5224,7 +5482,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
             content[1]?.text === "Its closing message:" &&
             sourceAllowed(agent, source.senderSessionId)
           ) {
-            const handoff = acceptsInputs(agent)?.handoffs.receipt(
+            const evidence = acceptsInputs(agent);
+            const handoff = evidence?.handoffs.receipt(
               source.senderSessionId,
               content.slice(2),
             );
@@ -5235,6 +5494,11 @@ export async function apply(ctx: Context, config: LiveSettings) {
                   type: "text",
                   text: "OMO handoff " + JSON.stringify(handoff),
                 },
+                ...(evidence?.collaboration.counts(
+                  source.senderSessionId, formalText(content.slice(2)),
+                ) ?? []).map(count => ({
+                  type: "text", text: "DSH file matches " + JSON.stringify(count),
+                })),
               ];
           }
           if (
@@ -5265,6 +5529,7 @@ export async function apply(ctx: Context, config: LiveSettings) {
           const s = settings();
           const allowed = skillTurns.get(agent.id)?.allowedTools;
           const available =
+            !work?.intent.solo &&
             toolsFor(agent).includes("subagent") &&
             (!r.skillTools || r.skillTools.includes("subagent")) &&
             (!allowed || allowed.includes("subagent")) &&
@@ -5507,7 +5772,8 @@ export async function apply(ctx: Context, config: LiveSettings) {
         try {
           const initial = await wake(agent, id, match[2], signal, false);
           const child = await recoverReply(agent, initial, signal);
-          const delivered = child.output && resultQuality(JSON.parse(child.output));
+          const delivered =
+            child.output && resultQuality(JSON.parse(child.output));
           text =
             (delivered === "failed"
               ? "The named OMO child failed. Disclose the failure. Do not retry through an alias or credit it with your work. Use direct evidence only if available and permitted. State unresolved gaps.\n"

@@ -29,7 +29,7 @@ export function assignmentKey(task: {
 export const inputSchema = {
   type: "array" as const,
   description:
-    "Select delivered results for THIS child only, from the current parent request. Copy ref and revision from a handoff. items selects complete sections by ID (omit for all). Required by default. Never forward private material to a public search.",
+    "For another child's evidence copy ref and revision from this request. items selects complete sections (omit for all). Never include the recipient's own result on resume. Never forward private material to a public search.",
   items: {
     type: "object" as const,
     additionalProperties: false as const,
@@ -228,7 +228,13 @@ export class Handoffs {
     const missing = new Set<string>();
     for (const [ref] of prompt.matchAll(/R[a-f0-9]{11}-[1-9]\d?(?!\d)/g)) {
       if (!ref.startsWith(this.prefix) || supplied.has(ref)) continue;
-      if (prior && !prior.stale && prior.dependencies.includes(ref)) continue;
+      if (
+        prior &&
+        !prior.stale &&
+        (prior.dependencies.includes(ref) ||
+          (prior.ref === ref && prior.parts.length))
+      )
+        continue;
       missing.add(ref);
     }
     if (!missing.size) return;
@@ -282,6 +288,20 @@ export class Handoffs {
       seen.add(input.ref);
       const source = this.sources.get(input.ref);
       const prior = recipient && this.byChild.get(recipient);
+      if (
+        prior &&
+        source === prior &&
+        !prior.stale &&
+        prior.parts.length &&
+        prior.revision === input.revision &&
+        allowed(prior.id) &&
+        input.required !== false
+      )
+        throw Error(
+          "inputs[" +
+            index +
+            "] 是接收者自己的成果。移除此项，保留其他必要授权，用 session_id 和待复核的问题续接；不要建立循环依赖。",
+        );
       if (
         !source?.parts.length ||
         source.revision !== input.revision ||

@@ -234,12 +234,14 @@ export function publicResult(
   sent = false,
   denied = false,
   handoff?: object,
+  counts?: readonly { pattern: string; note: string | null }[],
 ) {
   const text = formalText(result.output);
   const status = quality(result.stopReason, text);
   return JSON.stringify({
     stopReason: result.stopReason,
     ...(handoff ? { handoff } : {}),
+    ...(handoff && counts?.length ? { nativeCounts: counts } : {}),
     output:
       typeof result.output === "string"
         ? text
@@ -266,7 +268,7 @@ export function childGuide(role: string, category?: string) {
     return "Own this file end-to-end. Read only relevant source sections, reconcile conflicts, save once, check the final revision and key claims. Cite each material finding with its actual source URL, version or file location where available. Label unverified claims and omissions. Return path, sources, checks and gaps only. Never send both a duplicate message and a full report. Do not silently upload files or diagrams to conversion services.";
   if (!canRecover(role)) return "";
   return [
-    "Deliver findings in the final answer itself, never just promise to send them to lead. Prefer a compact evidence summary (about 500–1000 characters unless more is required). For separable findings use one ## heading per self-contained item, keeping exact numbers, dates, source URLs or file/section locations, conflicts, limits and explicit no-match scope together. No raw logs, tool transcripts or duplicate messages.",
+    "Deliver findings in the final answer itself, never just promise to send them to lead. DSH forwards it automatically. No agent lookup or separate message is needed for delivery. Prefer a compact evidence summary (about 500–1000 characters unless more is required). For separable findings use one ## heading per self-contained item, keeping exact numbers with units and scope, dates, source URLs or file/section locations, conflicts, limits and explicit no-match scope together. No raw logs, tool transcripts or duplicate messages.",
     role === "explore" &&
       "Use a supplied file path directly. If a directory name is uncertain, list the specified parent once. A business label might differ from the actual folder name. Avoid broad workspace searches, unrelated sources, or redownloading material. Read your scope only. Cite basenames next to their symbols for a call chain.",
     role === "librarian" &&

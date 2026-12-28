@@ -51,6 +51,17 @@ const repository =
   /当前(?:项目|目录|工程)|本地|仓库|源码|源代码|代码库|依赖版本|\b(?:this project|local|repo|codebase)\b/i;
 const publicSurvey =
   /(?:调研|研究|检索|比较|对比|选型|survey|compare|research)/i;
+export function publicQuery(task: string) {
+  return (
+    /(?:github|npm|pypi|开源社区|公开项目)/i.test(task) &&
+    /检索|搜[索集]|调研|热点|热门|最新|榜单|trending|research/i.test(task) &&
+    !/(?:本地|本仓库|当前项目|离线).{0,12}(?:github|npm|pypi)/i.test(task)
+  );
+}
+export const trendGuide =
+  "For trend claims separate totals, gains, ranking windows and hypotheses. Verify important comparisons at original sources. Disjoint observations do not support continuous leadership. State sampling limits in the summary. A fallback such as newly created repositories sorted by stars is a different sample, never an equivalent Trending ranking. Qualify missing evidence instead of repeating searches.";
+export const trendQuery =
+  /趋势|热门|热点|增速|增量|排名|排行|trending|fastest.growing/i;
 function width(c: Capacity) {
   return Math.max(0, c.limit - c.running);
 }
@@ -60,7 +71,10 @@ const lookupGuide =
 const deliveryGuide =
   "Check the final answer against the actual deliverable and source evidence. Keep version and permission conditions. Derive totals and test counts from observed data, round only at the end and omit unsupported numbers. Distinguish unverified facts from confirmed absence.";
 export function ulwDirective(s: Settings, task: string, c: Capacity) {
-  const roles = auxiliaryRoles(s);
+  const localOnly = offline(task);
+  const roles = auxiliaryRoles(s).filter(
+    (name) => !localOnly || name !== "librarian",
+  );
   if (!width(c) || !roles.some((role) => role !== "plan"))
     return [
       "ULW · This user turn only. Delegation is unavailable. Complete permitted work directly, respecting the user's scope and restrictions.",
@@ -78,27 +92,31 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
   );
   const guidance = corpus.test(task)
     ? "Narrow relevant sections locally; split by non-overlapping corpus, check missing and outdated evidence. Keep a single owner for the final file."
-    : !offline(task) &&
-        publicSurvey.test(task) &&
-        !repository.test(task) &&
-        /主流|行业|全网|公开|各大网站|产品|平台|插件|工具|platforms/i.test(task)
-      ? "Compare public sources by distinct questions, without a local code survey. Use enabled researchers for primary evidence, independent limitations and version checks. Reserve decisions until evidence exists."
-      : offline(task)
-        ? "Use local evidence only."
-        : roles.includes("librarian") &&
-            broadNews.test(task) &&
-            !code.test(task)
-          ? "This is a current-events request. Prefer Librarian for public sources. Split independent topics when useful; no local code survey. Require source URLs, dates and the requested time window."
-          : roles.includes("explore") && code.test(task) && deep.test(task)
-            ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Use Explore for independent traces where it helps."
-            : "";
+    : !localOnly && publicQuery(task) && !repository.test(task)
+      ? "Compare public sources by independent questions, no local code survey. Prefer the enabled external research specialist. Identify the selection window, cite original evidence and expose gaps before writing."
+      : !localOnly &&
+          publicSurvey.test(task) &&
+          !repository.test(task) &&
+          /主流|行业|全网|公开|各大网站|产品|平台|插件|工具|platforms/i.test(
+            task,
+          )
+        ? "Compare public sources by distinct questions, without a local code survey. Use enabled researchers for primary evidence, independent limitations and version checks. Reserve decisions until evidence exists."
+        : offline(task)
+          ? "Use local evidence only."
+          : roles.includes("librarian") &&
+              broadNews.test(task) &&
+              !code.test(task)
+            ? "This is a current-events request. Prefer Librarian for public sources. Split independent topics when useful; no local code survey. Require source URLs, dates and the requested time window."
+            : roles.includes("explore") && code.test(task) && deep.test(task)
+              ? "Consider independent subsystem traces, test evidence, constraints and architectural tradeoffs. Use Explore for independent traces where it helps."
+              : "";
   const categories = auxiliaryRole(s, "sisyphus-junior")
     ? categoryIds(s).filter((k) => activeCategory(s, k))
     : [];
   return [
     "ULW · This user turn only. Strongly prefer DSH native subagents for every useful, separable assignment. There is no minimum number of workers.",
     "Classify the actual intent: explanation, investigation, evaluation, planning, implementation, or repair. Distinguish what must be produced from what needs evidence. Use the current request and prior context to infer the intended deliverable, scope, constraints and success checks. Briefly state your approach in the user's language. Do not turn a review into edits.",
-    "Delegate when a specialist, separate context or parallel work improves the outcome. For a simple task, answer or act directly. A single specialist can own a complete task. Split independent scopes concurrently when useful. Never invent a second assignment or repeat a source to increase the count.",
+    "Delegate when a specialist, separate context or parallel work improves the outcome. For a simple task, answer or act directly. A single specialist can own a complete task. Split independent scopes concurrently when useful. Balance by expected work: separate a heavy investigation from unrelated checks, batch tiny related checks. Never invent a second assignment or repeat a source to increase the count.",
     "DSH currently has " +
       width(c) +
       " free slot(s). Excess independent calls queue. For concurrent work, put the first job at top level and only additional jobs in parallel. Omit parallel for one job. Split by unique scope and output, not by agent name. Reuse the same specialist concurrently for distinct scopes. One subagent_type OR category per assignment. Enabled roles: " +
@@ -110,6 +128,11 @@ export function ulwDirective(s: Settings, task: string, c: Capacity) {
     "For code changes verify observable behavior, including failure and cancellation paths when relevant. If execution is unavailable, trace critical state transitions and label that as inspection. Do not claim a test passed without a run.",
     "When the user asks for one worker per independent source, dispatch all named sources in the SAME first batch. Job 0 belongs at top level only. Give each child one source boundary and forbid reading siblings' files. For local Office data partition by document or worksheet. For parallel edits use file tools, then have one owner run the shared verification after all edits finish.",
     localAddition(task) ? deltaGuide : guidance,
+    ...(!localOnly &&
+    trendQuery.test(task) &&
+    (publicQuery(task) || publicSurvey.test(task) || broadNews.test(task))
+      ? [trendGuide]
+      : []),
     ...(sources.length >= 2
       ? [
           "For local histories, consider separate Explore scopes for " +

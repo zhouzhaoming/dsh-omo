@@ -170,7 +170,7 @@ for (const l of rows) {
   if (["REMINDERS", "NO_REMINDERS"].includes(tag)) {
     assert.equal(
       notices.match(/\[Agent Usage Reminder\]/g)?.length ?? 0,
-      tag === "REMINDERS" ? 3 : 0,
+      tag === "REMINDERS" ? 1 : 0,
     );
     assert.equal(
       notices.match(/\[Category\+Skill Reminder\]/g)?.length ?? 0,

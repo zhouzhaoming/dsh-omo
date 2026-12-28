@@ -6,6 +6,7 @@ export class SearchCheckpoint {
   private seen = new Set<string>();
   private recent: boolean[] = [];
   private scanned = 0;
+  private scanSize = 0;
   private data = 0;
   private touched = false;
   private fresh = false;
@@ -38,6 +39,7 @@ export class SearchCheckpoint {
     if (local) {
       if (name === "grep" || name === "glob") {
         this.scanned++;
+        this.scanSize += size;
         this.touched = true;
         return;
       }
@@ -94,7 +96,10 @@ export class SearchCheckpoint {
     const local = this.role === "explore";
     const stall = this.recent.length === 7 && !this.recent.some(Boolean);
     const returning = local
-      ? this.batches >= 12 &&
+      ? (this.batches >= 12 ||
+          (this.batches >= 5 &&
+            this.seen.size >= 3 &&
+            this.data + this.scanSize >= 48000)) &&
         (this.scanned >= 5 || this.repeats >= 3) &&
         this.seen.size >= 2 &&
         this.data >= 24000
@@ -116,6 +121,11 @@ export class SearchCheckpoint {
       return "Return the evidence gathered so far to your parent NOW. Include precise locations or source links, the answer and any unverified point. Distinguish gaps from negative findings. Do not claim completion of missing checks.";
     if (!this.pending) return "";
     this.pending = false;
-    return "Time to hand back findings. Answer the original question with evidence now, including specific unresolved gaps. Avoid broadening scope or pursuing optional details. If a critical fact is missing, use only a targeted check before returning.";
+    return (
+      "Time to hand back findings. Your parent receives this answer as your result. Include concrete findings, sources and unresolved gaps in this response, never just a progress update or promise to send the report. If a critical fact is missing, use only a targeted check before returning." +
+      (this.role === "explore"
+        ? " An ignored, hidden or timed-out path is not evidence of absence. Skip generated copies, dependency trees and unrelated samples. Cite only the decisive files and lines."
+        : "")
+    );
   }
 }
