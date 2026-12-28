@@ -402,7 +402,8 @@ for (const l of rows) {
     assert.match(notices, /narrow the corpus/);
     assert.equal(notices.match(/Reassess the remaining document/g)?.length, 1);
   } else if (tag === "DELIVERY_CHECK") {
-    assert.equal(notices.match(/Changes lack a successful check/g)?.length, 1);
+    assert.equal(notices.match(/Check the current behavior and a regression case/g)?.length, 1);
+    assert.match(notices, /Report exactly which checks ran or remain unverified/);
   } else if (tag === "DELIVERY_SOLO" || tag === "DELIVERY_OFFLINE") {
     assert.equal(owned.length, 0);
     assert.match(body, /独立完成|离线处理/);
